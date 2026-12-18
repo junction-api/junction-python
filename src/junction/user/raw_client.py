@@ -11,6 +11,7 @@ from ..core.parse_error import ParsingError
 from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
 from ..errors.bad_request_error import BadRequestError
+from ..errors.not_found_error import NotFoundError
 from ..errors.unprocessable_entity_error import UnprocessableEntityError
 from ..types.client_facing_device import ClientFacingDevice
 from ..types.client_facing_insurance import ClientFacingInsurance
@@ -23,6 +24,7 @@ from ..types.guarantor_details import GuarantorDetails
 from ..types.http_validation_error import HttpValidationError
 from ..types.metrics_result import MetricsResult
 from ..types.paginated_users_response import PaginatedUsersResponse
+from ..types.preferred_language import PreferredLanguage
 from ..types.providers import Providers
 from ..types.race import Race
 from ..types.responsible_relationship import ResponsibleRelationship
@@ -117,10 +119,11 @@ class RawUserClient:
         fallback_birth_date: typing.Optional[str] = OMIT,
         ingestion_start: typing.Optional[str] = OMIT,
         ingestion_end: typing.Optional[str] = OMIT,
+        preferred_language: typing.Optional[PreferredLanguage] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[ClientFacingUser]:
         """
-        POST Create a Vital user given a client_user_id and returns the user_id.
+        POST Create a Junction user given a client_user_id and returns the user_id.
 
         Parameters
         ----------
@@ -137,10 +140,13 @@ class RawUserClient:
             Fallback date of birth of the user, in YYYY-mm-dd format. Used for calculating max heartrate for providers that don not provide users' age.
 
         ingestion_start : typing.Optional[str]
-            Starting bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+            Starting bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
 
         ingestion_end : typing.Optional[str]
-            Ending bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+            Ending bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
+
+        preferred_language : typing.Optional[PreferredLanguage]
+            Language the patient prefers to be contacted in and to see the patient portal in, as a BCP 47 tag. Junction adds it to the patient portal links it generates, except embedded launch links, where the embedding partner sets the language. ℹ️ This enum is non-exhaustive.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -159,6 +165,7 @@ class RawUserClient:
                 "fallback_birth_date": fallback_birth_date,
                 "ingestion_start": ingestion_start,
                 "ingestion_end": ingestion_end,
+                "preferred_language": preferred_language,
             },
             headers={
                 "content-type": "application/json",
@@ -331,6 +338,17 @@ class RawUserClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 422:
                 raise UnprocessableEntityError(
                     headers=dict(_response.headers),
@@ -831,6 +849,7 @@ class RawUserClient:
         ingestion_start: typing.Optional[str] = OMIT,
         ingestion_end: typing.Optional[str] = OMIT,
         client_user_id: typing.Optional[str] = OMIT,
+        preferred_language: typing.Optional[PreferredLanguage] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[None]:
         """
@@ -848,13 +867,16 @@ class RawUserClient:
             Fallback date of birth of the user, in YYYY-mm-dd format. Used for calculating max heartrate for providers that don not provide users' age.
 
         ingestion_start : typing.Optional[str]
-            Starting bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+            Starting bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
 
         ingestion_end : typing.Optional[str]
-            Ending bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+            Ending bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
 
         client_user_id : typing.Optional[str]
             A unique ID representing the end user. Typically this will be a user ID from your application. Personally identifiable information, such as an email address or phone number, should not be used in the client_user_id.
+
+        preferred_language : typing.Optional[PreferredLanguage]
+            Language the patient prefers to be contacted in and to see the patient portal in, as a BCP 47 tag. Junction adds it to the patient portal links it generates, except embedded launch links, where the embedding partner sets the language. ℹ️ This enum is non-exhaustive.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -872,6 +894,7 @@ class RawUserClient:
                 "ingestion_start": ingestion_start,
                 "ingestion_end": ingestion_end,
                 "client_user_id": client_user_id,
+                "preferred_language": preferred_language,
             },
             headers={
                 "content-type": "application/json",
@@ -1345,10 +1368,11 @@ class AsyncRawUserClient:
         fallback_birth_date: typing.Optional[str] = OMIT,
         ingestion_start: typing.Optional[str] = OMIT,
         ingestion_end: typing.Optional[str] = OMIT,
+        preferred_language: typing.Optional[PreferredLanguage] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[ClientFacingUser]:
         """
-        POST Create a Vital user given a client_user_id and returns the user_id.
+        POST Create a Junction user given a client_user_id and returns the user_id.
 
         Parameters
         ----------
@@ -1365,10 +1389,13 @@ class AsyncRawUserClient:
             Fallback date of birth of the user, in YYYY-mm-dd format. Used for calculating max heartrate for providers that don not provide users' age.
 
         ingestion_start : typing.Optional[str]
-            Starting bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+            Starting bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
 
         ingestion_end : typing.Optional[str]
-            Ending bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+            Ending bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
+
+        preferred_language : typing.Optional[PreferredLanguage]
+            Language the patient prefers to be contacted in and to see the patient portal in, as a BCP 47 tag. Junction adds it to the patient portal links it generates, except embedded launch links, where the embedding partner sets the language. ℹ️ This enum is non-exhaustive.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -1387,6 +1414,7 @@ class AsyncRawUserClient:
                 "fallback_birth_date": fallback_birth_date,
                 "ingestion_start": ingestion_start,
                 "ingestion_end": ingestion_end,
+                "preferred_language": preferred_language,
             },
             headers={
                 "content-type": "application/json",
@@ -1559,6 +1587,17 @@ class AsyncRawUserClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 422:
                 raise UnprocessableEntityError(
                     headers=dict(_response.headers),
@@ -2059,6 +2098,7 @@ class AsyncRawUserClient:
         ingestion_start: typing.Optional[str] = OMIT,
         ingestion_end: typing.Optional[str] = OMIT,
         client_user_id: typing.Optional[str] = OMIT,
+        preferred_language: typing.Optional[PreferredLanguage] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[None]:
         """
@@ -2076,13 +2116,16 @@ class AsyncRawUserClient:
             Fallback date of birth of the user, in YYYY-mm-dd format. Used for calculating max heartrate for providers that don not provide users' age.
 
         ingestion_start : typing.Optional[str]
-            Starting bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+            Starting bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
 
         ingestion_end : typing.Optional[str]
-            Ending bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+            Ending bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
 
         client_user_id : typing.Optional[str]
             A unique ID representing the end user. Typically this will be a user ID from your application. Personally identifiable information, such as an email address or phone number, should not be used in the client_user_id.
+
+        preferred_language : typing.Optional[PreferredLanguage]
+            Language the patient prefers to be contacted in and to see the patient portal in, as a BCP 47 tag. Junction adds it to the patient portal links it generates, except embedded launch links, where the embedding partner sets the language. ℹ️ This enum is non-exhaustive.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -2100,6 +2143,7 @@ class AsyncRawUserClient:
                 "ingestion_start": ingestion_start,
                 "ingestion_end": ingestion_end,
                 "client_user_id": client_user_id,
+                "preferred_language": preferred_language,
             },
             headers={
                 "content-type": "application/json",

@@ -31,6 +31,7 @@ if typing.TYPE_CHECKING:
     from .ao_e_answer import AoEAnswer
     from .appointment_availability_slots import AppointmentAvailabilitySlots
     from .appointment_booking_request import AppointmentBookingRequest
+    from .appointment_event_cancellation_reason import AppointmentEventCancellationReason
     from .appointment_event_status import AppointmentEventStatus
     from .appointment_location import AppointmentLocation
     from .appointment_provider import AppointmentProvider
@@ -65,13 +66,24 @@ if typing.TYPE_CHECKING:
     from .cervical_mucus_entry import CervicalMucusEntry
     from .cervical_mucus_entry_quality import CervicalMucusEntryQuality
     from .checkout_appointment_hold_status import CheckoutAppointmentHoldStatus
+    from .checkout_patient_experience import CheckoutPatientExperience
     from .checkout_quote import CheckoutQuote
     from .checkout_quote_line_item import CheckoutQuoteLineItem
     from .checkout_quote_line_item_code import CheckoutQuoteLineItemCode
+    from .checkout_quote_line_payee import CheckoutQuoteLinePayee
+    from .checkout_quote_payee_type import CheckoutQuotePayeeType
     from .checkout_session import CheckoutSession
+    from .checkout_session_appointment import CheckoutSessionAppointment
     from .checkout_session_payment import CheckoutSessionPayment
-    from .checkout_session_payment_method import CheckoutSessionPaymentMethod
+    from .checkout_session_payment_flow import CheckoutSessionPaymentFlow
+    from .checkout_session_payment_handoff import (
+        CheckoutSessionPaymentHandoff,
+        CheckoutSessionPaymentHandoff_HostedCheckout,
+        CheckoutSessionPaymentHandoff_StripePaymentIntent,
+    )
     from .checkout_session_status import CheckoutSessionStatus
+    from .checkout_spt_redemption import CheckoutSptRedemption
+    from .checkout_spt_redemption_status import CheckoutSptRedemptionStatus
     from .chronotype_value_macro_expr import ChronotypeValueMacroExpr
     from .client_activity_response import ClientActivityResponse
     from .client_body_response import ClientBodyResponse
@@ -80,15 +92,20 @@ if typing.TYPE_CHECKING:
     from .client_facing_activity_changed import ClientFacingActivityChanged
     from .client_facing_activity_changed_event_type import ClientFacingActivityChangedEventType
     from .client_facing_activity_historical_pull_completed import ClientFacingActivityHistoricalPullCompleted
+    from .client_facing_activity_historical_pull_in_progress import ClientFacingActivityHistoricalPullInProgress
     from .client_facing_afib_burden_changed import ClientFacingAfibBurdenChanged
     from .client_facing_afib_burden_changed_event_type import ClientFacingAfibBurdenChangedEventType
     from .client_facing_afib_burden_historical_pull_completed import ClientFacingAfibBurdenHistoricalPullCompleted
+    from .client_facing_afib_burden_historical_pull_in_progress import ClientFacingAfibBurdenHistoricalPullInProgress
     from .client_facing_api_key import ClientFacingApiKey
     from .client_facing_appointment import ClientFacingAppointment
     from .client_facing_appointment_cancellation_reason import ClientFacingAppointmentCancellationReason
     from .client_facing_appointment_changed import ClientFacingAppointmentChanged
     from .client_facing_appointment_changed_event_type import ClientFacingAppointmentChangedEventType
     from .client_facing_appointment_event import ClientFacingAppointmentEvent
+    from .client_facing_assigned_order_changed import ClientFacingAssignedOrderChanged
+    from .client_facing_assigned_order_changed_data import ClientFacingAssignedOrderChangedData
+    from .client_facing_assigned_order_changed_event_type import ClientFacingAssignedOrderChangedEventType
     from .client_facing_at_home_phlebotomy_order import ClientFacingAtHomePhlebotomyOrder
     from .client_facing_at_home_phlebotomy_order_details import ClientFacingAtHomePhlebotomyOrderDetails
     from .client_facing_basal_body_temperature_changed import ClientFacingBasalBodyTemperatureChanged
@@ -98,24 +115,35 @@ if typing.TYPE_CHECKING:
     from .client_facing_basal_body_temperature_historical_pull_completed import (
         ClientFacingBasalBodyTemperatureHistoricalPullCompleted,
     )
+    from .client_facing_basal_body_temperature_historical_pull_in_progress import (
+        ClientFacingBasalBodyTemperatureHistoricalPullInProgress,
+    )
     from .client_facing_basal_body_temperature_sample import ClientFacingBasalBodyTemperatureSample
     from .client_facing_blood_oxygen_changed import ClientFacingBloodOxygenChanged
     from .client_facing_blood_oxygen_changed_event_type import ClientFacingBloodOxygenChangedEventType
     from .client_facing_blood_oxygen_historical_pull_completed import ClientFacingBloodOxygenHistoricalPullCompleted
+    from .client_facing_blood_oxygen_historical_pull_in_progress import ClientFacingBloodOxygenHistoricalPullInProgress
     from .client_facing_blood_oxygen_timeseries import ClientFacingBloodOxygenTimeseries
     from .client_facing_blood_pressure_changed import ClientFacingBloodPressureChanged
     from .client_facing_blood_pressure_changed_event_type import ClientFacingBloodPressureChangedEventType
     from .client_facing_blood_pressure_historical_pull_completed import ClientFacingBloodPressureHistoricalPullCompleted
+    from .client_facing_blood_pressure_historical_pull_in_progress import (
+        ClientFacingBloodPressureHistoricalPullInProgress,
+    )
     from .client_facing_blood_pressure_timeseries import ClientFacingBloodPressureTimeseries
     from .client_facing_body import ClientFacingBody
     from .client_facing_body_changed import ClientFacingBodyChanged
     from .client_facing_body_changed_event_type import ClientFacingBodyChangedEventType
     from .client_facing_body_fat_timeseries import ClientFacingBodyFatTimeseries
     from .client_facing_body_historical_pull_completed import ClientFacingBodyHistoricalPullCompleted
+    from .client_facing_body_historical_pull_in_progress import ClientFacingBodyHistoricalPullInProgress
     from .client_facing_body_mass_index_changed import ClientFacingBodyMassIndexChanged
     from .client_facing_body_mass_index_changed_event_type import ClientFacingBodyMassIndexChangedEventType
     from .client_facing_body_mass_index_historical_pull_completed import (
         ClientFacingBodyMassIndexHistoricalPullCompleted,
+    )
+    from .client_facing_body_mass_index_historical_pull_in_progress import (
+        ClientFacingBodyMassIndexHistoricalPullInProgress,
     )
     from .client_facing_body_mass_index_sample import ClientFacingBodyMassIndexSample
     from .client_facing_body_temperature_changed import ClientFacingBodyTemperatureChanged
@@ -127,6 +155,9 @@ if typing.TYPE_CHECKING:
     from .client_facing_body_temperature_delta_historical_pull_completed import (
         ClientFacingBodyTemperatureDeltaHistoricalPullCompleted,
     )
+    from .client_facing_body_temperature_delta_historical_pull_in_progress import (
+        ClientFacingBodyTemperatureDeltaHistoricalPullInProgress,
+    )
     from .client_facing_body_temperature_delta_sample import ClientFacingBodyTemperatureDeltaSample
     from .client_facing_body_temperature_delta_sample_sensor_location import (
         ClientFacingBodyTemperatureDeltaSampleSensorLocation,
@@ -134,26 +165,39 @@ if typing.TYPE_CHECKING:
     from .client_facing_body_temperature_historical_pull_completed import (
         ClientFacingBodyTemperatureHistoricalPullCompleted,
     )
+    from .client_facing_body_temperature_historical_pull_in_progress import (
+        ClientFacingBodyTemperatureHistoricalPullInProgress,
+    )
     from .client_facing_body_temperature_sample import ClientFacingBodyTemperatureSample
     from .client_facing_body_temperature_sample_sensor_location import ClientFacingBodyTemperatureSampleSensorLocation
     from .client_facing_body_weight_timeseries import ClientFacingBodyWeightTimeseries
     from .client_facing_caffeine_changed import ClientFacingCaffeineChanged
     from .client_facing_caffeine_changed_event_type import ClientFacingCaffeineChangedEventType
     from .client_facing_caffeine_historical_pull_completed import ClientFacingCaffeineHistoricalPullCompleted
+    from .client_facing_caffeine_historical_pull_in_progress import ClientFacingCaffeineHistoricalPullInProgress
     from .client_facing_caffeine_timeseries import ClientFacingCaffeineTimeseries
     from .client_facing_calories_active_changed import ClientFacingCaloriesActiveChanged
     from .client_facing_calories_active_changed_event_type import ClientFacingCaloriesActiveChangedEventType
     from .client_facing_calories_active_historical_pull_completed import (
         ClientFacingCaloriesActiveHistoricalPullCompleted,
     )
+    from .client_facing_calories_active_historical_pull_in_progress import (
+        ClientFacingCaloriesActiveHistoricalPullInProgress,
+    )
     from .client_facing_calories_active_timeseries import ClientFacingCaloriesActiveTimeseries
     from .client_facing_calories_basal_changed import ClientFacingCaloriesBasalChanged
     from .client_facing_calories_basal_changed_event_type import ClientFacingCaloriesBasalChangedEventType
     from .client_facing_calories_basal_historical_pull_completed import ClientFacingCaloriesBasalHistoricalPullCompleted
+    from .client_facing_calories_basal_historical_pull_in_progress import (
+        ClientFacingCaloriesBasalHistoricalPullInProgress,
+    )
     from .client_facing_calories_basal_timeseries import ClientFacingCaloriesBasalTimeseries
     from .client_facing_carbohydrates_changed import ClientFacingCarbohydratesChanged
     from .client_facing_carbohydrates_changed_event_type import ClientFacingCarbohydratesChangedEventType
     from .client_facing_carbohydrates_historical_pull_completed import ClientFacingCarbohydratesHistoricalPullCompleted
+    from .client_facing_carbohydrates_historical_pull_in_progress import (
+        ClientFacingCarbohydratesHistoricalPullInProgress,
+    )
     from .client_facing_carbohydrates_sample import ClientFacingCarbohydratesSample
     from .client_facing_checkout_quote_created import ClientFacingCheckoutQuoteCreated
     from .client_facing_checkout_session_created import ClientFacingCheckoutSessionCreated
@@ -161,6 +205,7 @@ if typing.TYPE_CHECKING:
     from .client_facing_cholesterol_changed import ClientFacingCholesterolChanged
     from .client_facing_cholesterol_changed_event_type import ClientFacingCholesterolChangedEventType
     from .client_facing_cholesterol_historical_pull_completed import ClientFacingCholesterolHistoricalPullCompleted
+    from .client_facing_cholesterol_historical_pull_in_progress import ClientFacingCholesterolHistoricalPullInProgress
     from .client_facing_cholesterol_timeseries import ClientFacingCholesterolTimeseries
     from .client_facing_connection_error_details import ClientFacingConnectionErrorDetails
     from .client_facing_connection_error_details_error_type import ClientFacingConnectionErrorDetailsErrorType
@@ -172,15 +217,22 @@ if typing.TYPE_CHECKING:
     from .client_facing_daylight_exposure_historical_pull_completed import (
         ClientFacingDaylightExposureHistoricalPullCompleted,
     )
+    from .client_facing_daylight_exposure_historical_pull_in_progress import (
+        ClientFacingDaylightExposureHistoricalPullInProgress,
+    )
     from .client_facing_daylight_exposure_sample import ClientFacingDaylightExposureSample
     from .client_facing_device import ClientFacingDevice
     from .client_facing_device_changed import ClientFacingDeviceChanged
     from .client_facing_device_changed_event_type import ClientFacingDeviceChangedEventType
+    from .client_facing_device_legacy_historical_pull_in_progress import (
+        ClientFacingDeviceLegacyHistoricalPullInProgress,
+    )
     from .client_facing_device_source_type import ClientFacingDeviceSourceType
     from .client_facing_diagnosis_information import ClientFacingDiagnosisInformation
     from .client_facing_distance_changed import ClientFacingDistanceChanged
     from .client_facing_distance_changed_event_type import ClientFacingDistanceChangedEventType
     from .client_facing_distance_historical_pull_completed import ClientFacingDistanceHistoricalPullCompleted
+    from .client_facing_distance_historical_pull_in_progress import ClientFacingDistanceHistoricalPullInProgress
     from .client_facing_distance_timeseries import ClientFacingDistanceTimeseries
     from .client_facing_electrocardiogram import ClientFacingElectrocardiogram
     from .client_facing_electrocardiogram_changed import ClientFacingElectrocardiogramChanged
@@ -188,6 +240,9 @@ if typing.TYPE_CHECKING:
     from .client_facing_electrocardiogram_classification import ClientFacingElectrocardiogramClassification
     from .client_facing_electrocardiogram_historical_pull_completed import (
         ClientFacingElectrocardiogramHistoricalPullCompleted,
+    )
+    from .client_facing_electrocardiogram_historical_pull_in_progress import (
+        ClientFacingElectrocardiogramHistoricalPullInProgress,
     )
     from .client_facing_electrocardiogram_inconclusive_cause import ClientFacingElectrocardiogramInconclusiveCause
     from .client_facing_electrocardiogram_response import ClientFacingElectrocardiogramResponse
@@ -200,17 +255,25 @@ if typing.TYPE_CHECKING:
     from .client_facing_electrocardiogram_voltage_historical_pull_completed import (
         ClientFacingElectrocardiogramVoltageHistoricalPullCompleted,
     )
+    from .client_facing_electrocardiogram_voltage_historical_pull_in_progress import (
+        ClientFacingElectrocardiogramVoltageHistoricalPullInProgress,
+    )
     from .client_facing_electrocardiogram_voltage_timeseries import ClientFacingElectrocardiogramVoltageTimeseries
     from .client_facing_fall_changed import ClientFacingFallChanged
     from .client_facing_fall_changed_event_type import ClientFacingFallChangedEventType
     from .client_facing_fall_historical_pull_completed import ClientFacingFallHistoricalPullCompleted
+    from .client_facing_fall_historical_pull_in_progress import ClientFacingFallHistoricalPullInProgress
     from .client_facing_fall_sample import ClientFacingFallSample
     from .client_facing_fat_changed import ClientFacingFatChanged
     from .client_facing_fat_changed_event_type import ClientFacingFatChangedEventType
     from .client_facing_fat_historical_pull_completed import ClientFacingFatHistoricalPullCompleted
+    from .client_facing_fat_historical_pull_in_progress import ClientFacingFatHistoricalPullInProgress
     from .client_facing_floors_climbed_changed import ClientFacingFloorsClimbedChanged
     from .client_facing_floors_climbed_changed_event_type import ClientFacingFloorsClimbedChangedEventType
     from .client_facing_floors_climbed_historical_pull_completed import ClientFacingFloorsClimbedHistoricalPullCompleted
+    from .client_facing_floors_climbed_historical_pull_in_progress import (
+        ClientFacingFloorsClimbedHistoricalPullInProgress,
+    )
     from .client_facing_floors_climbed_timeseries import ClientFacingFloorsClimbedTimeseries
     from .client_facing_food import ClientFacingFood
     from .client_facing_forced_expiratory_volume1changed import ClientFacingForcedExpiratoryVolume1Changed
@@ -220,26 +283,37 @@ if typing.TYPE_CHECKING:
     from .client_facing_forced_expiratory_volume1historical_pull_completed import (
         ClientFacingForcedExpiratoryVolume1HistoricalPullCompleted,
     )
+    from .client_facing_forced_expiratory_volume1historical_pull_in_progress import (
+        ClientFacingForcedExpiratoryVolume1HistoricalPullInProgress,
+    )
     from .client_facing_forced_expiratory_volume1sample import ClientFacingForcedExpiratoryVolume1Sample
     from .client_facing_forced_vital_capacity_changed import ClientFacingForcedVitalCapacityChanged
     from .client_facing_forced_vital_capacity_changed_event_type import ClientFacingForcedVitalCapacityChangedEventType
     from .client_facing_forced_vital_capacity_historical_pull_completed import (
         ClientFacingForcedVitalCapacityHistoricalPullCompleted,
     )
+    from .client_facing_forced_vital_capacity_historical_pull_in_progress import (
+        ClientFacingForcedVitalCapacityHistoricalPullInProgress,
+    )
     from .client_facing_forced_vital_capacity_sample import ClientFacingForcedVitalCapacitySample
     from .client_facing_glucose_changed import ClientFacingGlucoseChanged
     from .client_facing_glucose_changed_event_type import ClientFacingGlucoseChangedEventType
     from .client_facing_glucose_historical_pull_completed import ClientFacingGlucoseHistoricalPullCompleted
+    from .client_facing_glucose_historical_pull_in_progress import ClientFacingGlucoseHistoricalPullInProgress
     from .client_facing_glucose_timeseries import ClientFacingGlucoseTimeseries
     from .client_facing_handwashing_changed import ClientFacingHandwashingChanged
     from .client_facing_handwashing_changed_event_type import ClientFacingHandwashingChangedEventType
     from .client_facing_handwashing_historical_pull_completed import ClientFacingHandwashingHistoricalPullCompleted
+    from .client_facing_handwashing_historical_pull_in_progress import ClientFacingHandwashingHistoricalPullInProgress
     from .client_facing_handwashing_sample import ClientFacingHandwashingSample
     from .client_facing_heart_rate import ClientFacingHeartRate
     from .client_facing_heart_rate_alert_changed import ClientFacingHeartRateAlertChanged
     from .client_facing_heart_rate_alert_changed_event_type import ClientFacingHeartRateAlertChangedEventType
     from .client_facing_heart_rate_alert_historical_pull_completed import (
         ClientFacingHeartRateAlertHistoricalPullCompleted,
+    )
+    from .client_facing_heart_rate_alert_historical_pull_in_progress import (
+        ClientFacingHeartRateAlertHistoricalPullInProgress,
     )
     from .client_facing_heart_rate_alert_sample import ClientFacingHeartRateAlertSample
     from .client_facing_heart_rate_alert_sample_type import ClientFacingHeartRateAlertSampleType
@@ -250,31 +324,44 @@ if typing.TYPE_CHECKING:
     from .client_facing_heart_rate_recovery_one_minute_historical_pull_completed import (
         ClientFacingHeartRateRecoveryOneMinuteHistoricalPullCompleted,
     )
+    from .client_facing_heart_rate_recovery_one_minute_historical_pull_in_progress import (
+        ClientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgress,
+    )
     from .client_facing_heart_rate_recovery_one_minute_sample import ClientFacingHeartRateRecoveryOneMinuteSample
     from .client_facing_heart_rate_timeseries import ClientFacingHeartRateTimeseries
     from .client_facing_heartrate_changed import ClientFacingHeartrateChanged
     from .client_facing_heartrate_changed_event_type import ClientFacingHeartrateChangedEventType
     from .client_facing_heartrate_historical_pull_completed import ClientFacingHeartrateHistoricalPullCompleted
+    from .client_facing_heartrate_historical_pull_in_progress import ClientFacingHeartrateHistoricalPullInProgress
     from .client_facing_hrv_changed import ClientFacingHrvChanged
     from .client_facing_hrv_changed_event_type import ClientFacingHrvChangedEventType
     from .client_facing_hrv_historical_pull_completed import ClientFacingHrvHistoricalPullCompleted
+    from .client_facing_hrv_historical_pull_in_progress import ClientFacingHrvHistoricalPullInProgress
     from .client_facing_hrv_timeseries import ClientFacingHrvTimeseries
     from .client_facing_ige_changed import ClientFacingIgeChanged
     from .client_facing_ige_changed_event_type import ClientFacingIgeChangedEventType
     from .client_facing_ige_historical_pull_completed import ClientFacingIgeHistoricalPullCompleted
+    from .client_facing_ige_historical_pull_in_progress import ClientFacingIgeHistoricalPullInProgress
     from .client_facing_ige_timeseries import ClientFacingIgeTimeseries
     from .client_facing_igg_changed import ClientFacingIggChanged
     from .client_facing_igg_changed_event_type import ClientFacingIggChangedEventType
     from .client_facing_igg_historical_pull_completed import ClientFacingIggHistoricalPullCompleted
+    from .client_facing_igg_historical_pull_in_progress import ClientFacingIggHistoricalPullInProgress
     from .client_facing_igg_timeseries import ClientFacingIggTimeseries
     from .client_facing_inhaler_usage_changed import ClientFacingInhalerUsageChanged
     from .client_facing_inhaler_usage_changed_event_type import ClientFacingInhalerUsageChangedEventType
     from .client_facing_inhaler_usage_historical_pull_completed import ClientFacingInhalerUsageHistoricalPullCompleted
+    from .client_facing_inhaler_usage_historical_pull_in_progress import (
+        ClientFacingInhalerUsageHistoricalPullInProgress,
+    )
     from .client_facing_inhaler_usage_sample import ClientFacingInhalerUsageSample
     from .client_facing_insulin_injection_changed import ClientFacingInsulinInjectionChanged
     from .client_facing_insulin_injection_changed_event_type import ClientFacingInsulinInjectionChangedEventType
     from .client_facing_insulin_injection_historical_pull_completed import (
         ClientFacingInsulinInjectionHistoricalPullCompleted,
+    )
+    from .client_facing_insulin_injection_historical_pull_in_progress import (
+        ClientFacingInsulinInjectionHistoricalPullInProgress,
     )
     from .client_facing_insulin_injection_sample import ClientFacingInsulinInjectionSample
     from .client_facing_insulin_injection_sample_bolus_purpose import ClientFacingInsulinInjectionSampleBolusPurpose
@@ -292,6 +379,9 @@ if typing.TYPE_CHECKING:
     from .client_facing_lean_body_mass_changed import ClientFacingLeanBodyMassChanged
     from .client_facing_lean_body_mass_changed_event_type import ClientFacingLeanBodyMassChangedEventType
     from .client_facing_lean_body_mass_historical_pull_completed import ClientFacingLeanBodyMassHistoricalPullCompleted
+    from .client_facing_lean_body_mass_historical_pull_in_progress import (
+        ClientFacingLeanBodyMassHistoricalPullInProgress,
+    )
     from .client_facing_lean_body_mass_sample import ClientFacingLeanBodyMassSample
     from .client_facing_loinc import ClientFacingLoinc
     from .client_facing_marker import ClientFacingMarker
@@ -301,12 +391,16 @@ if typing.TYPE_CHECKING:
     from .client_facing_meal_changed import ClientFacingMealChanged
     from .client_facing_meal_changed_event_type import ClientFacingMealChangedEventType
     from .client_facing_meal_historical_pull_completed import ClientFacingMealHistoricalPullCompleted
+    from .client_facing_meal_historical_pull_in_progress import ClientFacingMealHistoricalPullInProgress
     from .client_facing_meal_response import ClientFacingMealResponse
     from .client_facing_menstrual_cycle import ClientFacingMenstrualCycle
     from .client_facing_menstrual_cycle_changed import ClientFacingMenstrualCycleChanged
     from .client_facing_menstrual_cycle_changed_event_type import ClientFacingMenstrualCycleChangedEventType
     from .client_facing_menstrual_cycle_historical_pull_completed import (
         ClientFacingMenstrualCycleHistoricalPullCompleted,
+    )
+    from .client_facing_menstrual_cycle_historical_pull_in_progress import (
+        ClientFacingMenstrualCycleHistoricalPullInProgress,
     )
     from .client_facing_menstrual_cycle_source_provider import ClientFacingMenstrualCycleSourceProvider
     from .client_facing_menstrual_cycle_source_type import ClientFacingMenstrualCycleSourceType
@@ -315,17 +409,21 @@ if typing.TYPE_CHECKING:
     from .client_facing_mindfulness_minutes_historical_pull_completed import (
         ClientFacingMindfulnessMinutesHistoricalPullCompleted,
     )
+    from .client_facing_mindfulness_minutes_historical_pull_in_progress import (
+        ClientFacingMindfulnessMinutesHistoricalPullInProgress,
+    )
     from .client_facing_mindfulness_minutes_timeseries import ClientFacingMindfulnessMinutesTimeseries
     from .client_facing_note_changed import ClientFacingNoteChanged
     from .client_facing_note_changed_event_type import ClientFacingNoteChangedEventType
     from .client_facing_note_historical_pull_completed import ClientFacingNoteHistoricalPullCompleted
+    from .client_facing_note_historical_pull_in_progress import ClientFacingNoteHistoricalPullInProgress
     from .client_facing_note_sample import ClientFacingNoteSample
     from .client_facing_note_sample_tags_item import ClientFacingNoteSampleTagsItem
     from .client_facing_on_site_collection_order import ClientFacingOnSiteCollectionOrder
     from .client_facing_on_site_collection_order_details import ClientFacingOnSiteCollectionOrderDetails
     from .client_facing_order import ClientFacingOrder
     from .client_facing_order_changed import ClientFacingOrderChanged
-    from .client_facing_order_changed_event_type import ClientFacingOrderChangedEventType
+    from .client_facing_order_communication import ClientFacingOrderCommunication
     from .client_facing_order_details import (
         ClientFacingOrderDetails,
         ClientFacingOrderDetails_AtHomePhlebotomy,
@@ -349,12 +447,19 @@ if typing.TYPE_CHECKING:
     from .client_facing_peak_expiratory_flow_rate_historical_pull_completed import (
         ClientFacingPeakExpiratoryFlowRateHistoricalPullCompleted,
     )
+    from .client_facing_peak_expiratory_flow_rate_historical_pull_in_progress import (
+        ClientFacingPeakExpiratoryFlowRateHistoricalPullInProgress,
+    )
     from .client_facing_peak_expiratory_flow_rate_sample import ClientFacingPeakExpiratoryFlowRateSample
+    from .client_facing_phlebotomy_appointment_cancellation_reason import (
+        ClientFacingPhlebotomyAppointmentCancellationReason,
+    )
     from .client_facing_physician import ClientFacingPhysician
     from .client_facing_profile import ClientFacingProfile
     from .client_facing_profile_changed import ClientFacingProfileChanged
     from .client_facing_profile_changed_event_type import ClientFacingProfileChangedEventType
     from .client_facing_profile_historical_pull_completed import ClientFacingProfileHistoricalPullCompleted
+    from .client_facing_profile_historical_pull_in_progress import ClientFacingProfileHistoricalPullInProgress
     from .client_facing_provider import ClientFacingProvider
     from .client_facing_provider_connection_created_event import ClientFacingProviderConnectionCreatedEvent
     from .client_facing_provider_connection_error_event import ClientFacingProviderConnectionErrorEvent
@@ -365,6 +470,9 @@ if typing.TYPE_CHECKING:
     from .client_facing_respiratory_rate_changed_event_type import ClientFacingRespiratoryRateChangedEventType
     from .client_facing_respiratory_rate_historical_pull_completed import (
         ClientFacingRespiratoryRateHistoricalPullCompleted,
+    )
+    from .client_facing_respiratory_rate_historical_pull_in_progress import (
+        ClientFacingRespiratoryRateHistoricalPullInProgress,
     )
     from .client_facing_respiratory_rate_timeseries import ClientFacingRespiratoryRateTimeseries
     from .client_facing_result import ClientFacingResult
@@ -377,6 +485,9 @@ if typing.TYPE_CHECKING:
     from .client_facing_sleep_apnea_alert_historical_pull_completed import (
         ClientFacingSleepApneaAlertHistoricalPullCompleted,
     )
+    from .client_facing_sleep_apnea_alert_historical_pull_in_progress import (
+        ClientFacingSleepApneaAlertHistoricalPullInProgress,
+    )
     from .client_facing_sleep_apnea_alert_sample import ClientFacingSleepApneaAlertSample
     from .client_facing_sleep_breathing_disturbance_changed import ClientFacingSleepBreathingDisturbanceChanged
     from .client_facing_sleep_breathing_disturbance_changed_event_type import (
@@ -384,6 +495,9 @@ if typing.TYPE_CHECKING:
     )
     from .client_facing_sleep_breathing_disturbance_historical_pull_completed import (
         ClientFacingSleepBreathingDisturbanceHistoricalPullCompleted,
+    )
+    from .client_facing_sleep_breathing_disturbance_historical_pull_in_progress import (
+        ClientFacingSleepBreathingDisturbanceHistoricalPullInProgress,
     )
     from .client_facing_sleep_breathing_disturbance_sample import ClientFacingSleepBreathingDisturbanceSample
     from .client_facing_sleep_breathing_disturbance_sample_type import ClientFacingSleepBreathingDisturbanceSampleType
@@ -393,24 +507,31 @@ if typing.TYPE_CHECKING:
     from .client_facing_sleep_cycle_changed import ClientFacingSleepCycleChanged
     from .client_facing_sleep_cycle_changed_event_type import ClientFacingSleepCycleChangedEventType
     from .client_facing_sleep_cycle_historical_pull_completed import ClientFacingSleepCycleHistoricalPullCompleted
+    from .client_facing_sleep_cycle_historical_pull_in_progress import ClientFacingSleepCycleHistoricalPullInProgress
     from .client_facing_sleep_cycle_source_provider import ClientFacingSleepCycleSourceProvider
     from .client_facing_sleep_cycle_source_type import ClientFacingSleepCycleSourceType
     from .client_facing_sleep_historical_pull_completed import ClientFacingSleepHistoricalPullCompleted
+    from .client_facing_sleep_historical_pull_in_progress import ClientFacingSleepHistoricalPullInProgress
     from .client_facing_sleep_stream import ClientFacingSleepStream
     from .client_facing_source import ClientFacingSource
     from .client_facing_sport import ClientFacingSport
     from .client_facing_stand_duration_changed import ClientFacingStandDurationChanged
     from .client_facing_stand_duration_changed_event_type import ClientFacingStandDurationChangedEventType
     from .client_facing_stand_duration_historical_pull_completed import ClientFacingStandDurationHistoricalPullCompleted
+    from .client_facing_stand_duration_historical_pull_in_progress import (
+        ClientFacingStandDurationHistoricalPullInProgress,
+    )
     from .client_facing_stand_duration_sample import ClientFacingStandDurationSample
     from .client_facing_stand_hour_changed import ClientFacingStandHourChanged
     from .client_facing_stand_hour_changed_event_type import ClientFacingStandHourChangedEventType
     from .client_facing_stand_hour_historical_pull_completed import ClientFacingStandHourHistoricalPullCompleted
+    from .client_facing_stand_hour_historical_pull_in_progress import ClientFacingStandHourHistoricalPullInProgress
     from .client_facing_stand_hour_sample import ClientFacingStandHourSample
     from .client_facing_stand_hour_sample_type import ClientFacingStandHourSampleType
     from .client_facing_steps_changed import ClientFacingStepsChanged
     from .client_facing_steps_changed_event_type import ClientFacingStepsChangedEventType
     from .client_facing_steps_historical_pull_completed import ClientFacingStepsHistoricalPullCompleted
+    from .client_facing_steps_historical_pull_in_progress import ClientFacingStepsHistoricalPullInProgress
     from .client_facing_steps_timeseries import ClientFacingStepsTimeseries
     from .client_facing_stream import ClientFacingStream
     from .client_facing_stream_altitude import ClientFacingStreamAltitude
@@ -426,23 +547,42 @@ if typing.TYPE_CHECKING:
     from .client_facing_stress_level_changed import ClientFacingStressLevelChanged
     from .client_facing_stress_level_changed_event_type import ClientFacingStressLevelChangedEventType
     from .client_facing_stress_level_historical_pull_completed import ClientFacingStressLevelHistoricalPullCompleted
+    from .client_facing_stress_level_historical_pull_in_progress import ClientFacingStressLevelHistoricalPullInProgress
     from .client_facing_stress_level_timeseries import ClientFacingStressLevelTimeseries
     from .client_facing_team import ClientFacingTeam
     from .client_facing_test_kit_order_details import ClientFacingTestKitOrderDetails
+    from .client_facing_testkit_fulfillment import ClientFacingTestkitFulfillment
+    from .client_facing_testkit_fulfillment_cancellation_failed_event import (
+        ClientFacingTestkitFulfillmentCancellationFailedEvent,
+    )
+    from .client_facing_testkit_fulfillment_created import ClientFacingTestkitFulfillmentCreated
+    from .client_facing_testkit_fulfillment_item import ClientFacingTestkitFulfillmentItem
+    from .client_facing_testkit_fulfillment_parcel import ClientFacingTestkitFulfillmentParcel
+    from .client_facing_testkit_fulfillment_shipment import ClientFacingTestkitFulfillmentShipment
+    from .client_facing_testkit_fulfillment_summary import ClientFacingTestkitFulfillmentSummary
+    from .client_facing_testkit_fulfillment_updated import ClientFacingTestkitFulfillmentUpdated
     from .client_facing_testkit_order import ClientFacingTestkitOrder
+    from .client_facing_unassigned_order_changed import ClientFacingUnassignedOrderChanged
+    from .client_facing_unassigned_order_changed_data import ClientFacingUnassignedOrderChangedData
+    from .client_facing_unassigned_order_changed_event_type import ClientFacingUnassignedOrderChangedEventType
     from .client_facing_user import ClientFacingUser
     from .client_facing_uv_exposure_changed import ClientFacingUvExposureChanged
     from .client_facing_uv_exposure_changed_event_type import ClientFacingUvExposureChangedEventType
     from .client_facing_uv_exposure_historical_pull_completed import ClientFacingUvExposureHistoricalPullCompleted
+    from .client_facing_uv_exposure_historical_pull_in_progress import ClientFacingUvExposureHistoricalPullInProgress
     from .client_facing_uv_exposure_sample import ClientFacingUvExposureSample
     from .client_facing_vo2max_changed import ClientFacingVo2MaxChanged
     from .client_facing_vo2max_changed_event_type import ClientFacingVo2MaxChangedEventType
     from .client_facing_vo2max_historical_pull_completed import ClientFacingVo2MaxHistoricalPullCompleted
+    from .client_facing_vo2max_historical_pull_in_progress import ClientFacingVo2MaxHistoricalPullInProgress
     from .client_facing_vo2max_timeseries import ClientFacingVo2MaxTimeseries
     from .client_facing_waist_circumference_changed import ClientFacingWaistCircumferenceChanged
     from .client_facing_waist_circumference_changed_event_type import ClientFacingWaistCircumferenceChangedEventType
     from .client_facing_waist_circumference_historical_pull_completed import (
         ClientFacingWaistCircumferenceHistoricalPullCompleted,
+    )
+    from .client_facing_waist_circumference_historical_pull_in_progress import (
+        ClientFacingWaistCircumferenceHistoricalPullInProgress,
     )
     from .client_facing_waist_circumference_sample import ClientFacingWaistCircumferenceSample
     from .client_facing_walk_in_order_details import ClientFacingWalkInOrderDetails
@@ -450,14 +590,19 @@ if typing.TYPE_CHECKING:
     from .client_facing_water_changed import ClientFacingWaterChanged
     from .client_facing_water_changed_event_type import ClientFacingWaterChangedEventType
     from .client_facing_water_historical_pull_completed import ClientFacingWaterHistoricalPullCompleted
+    from .client_facing_water_historical_pull_in_progress import ClientFacingWaterHistoricalPullInProgress
     from .client_facing_water_timeseries import ClientFacingWaterTimeseries
     from .client_facing_weight_changed import ClientFacingWeightChanged
     from .client_facing_weight_changed_event_type import ClientFacingWeightChangedEventType
     from .client_facing_weight_historical_pull_completed import ClientFacingWeightHistoricalPullCompleted
+    from .client_facing_weight_historical_pull_in_progress import ClientFacingWeightHistoricalPullInProgress
     from .client_facing_wheelchair_push_changed import ClientFacingWheelchairPushChanged
     from .client_facing_wheelchair_push_changed_event_type import ClientFacingWheelchairPushChangedEventType
     from .client_facing_wheelchair_push_historical_pull_completed import (
         ClientFacingWheelchairPushHistoricalPullCompleted,
+    )
+    from .client_facing_wheelchair_push_historical_pull_in_progress import (
+        ClientFacingWheelchairPushHistoricalPullInProgress,
     )
     from .client_facing_wheelchair_push_sample import ClientFacingWheelchairPushSample
     from .client_facing_workout import ClientFacingWorkout
@@ -466,11 +611,17 @@ if typing.TYPE_CHECKING:
     from .client_facing_workout_distance_historical_pull_completed import (
         ClientFacingWorkoutDistanceHistoricalPullCompleted,
     )
+    from .client_facing_workout_distance_historical_pull_in_progress import (
+        ClientFacingWorkoutDistanceHistoricalPullInProgress,
+    )
     from .client_facing_workout_distance_sample import ClientFacingWorkoutDistanceSample
     from .client_facing_workout_duration_changed import ClientFacingWorkoutDurationChanged
     from .client_facing_workout_duration_changed_event_type import ClientFacingWorkoutDurationChangedEventType
     from .client_facing_workout_duration_historical_pull_completed import (
         ClientFacingWorkoutDurationHistoricalPullCompleted,
+    )
+    from .client_facing_workout_duration_historical_pull_in_progress import (
+        ClientFacingWorkoutDurationHistoricalPullInProgress,
     )
     from .client_facing_workout_duration_sample import ClientFacingWorkoutDurationSample
     from .client_facing_workout_duration_sample_intensity import ClientFacingWorkoutDurationSampleIntensity
@@ -478,6 +629,9 @@ if typing.TYPE_CHECKING:
     from .client_facing_workout_stream_changed import ClientFacingWorkoutStreamChanged
     from .client_facing_workout_stream_changed_event_type import ClientFacingWorkoutStreamChangedEventType
     from .client_facing_workout_stream_historical_pull_completed import ClientFacingWorkoutStreamHistoricalPullCompleted
+    from .client_facing_workout_stream_historical_pull_in_progress import (
+        ClientFacingWorkoutStreamHistoricalPullInProgress,
+    )
     from .client_facing_workout_swimming_stroke_changed import ClientFacingWorkoutSwimmingStrokeChanged
     from .client_facing_workout_swimming_stroke_changed_event_type import (
         ClientFacingWorkoutSwimmingStrokeChangedEventType,
@@ -485,16 +639,37 @@ if typing.TYPE_CHECKING:
     from .client_facing_workout_swimming_stroke_historical_pull_completed import (
         ClientFacingWorkoutSwimmingStrokeHistoricalPullCompleted,
     )
+    from .client_facing_workout_swimming_stroke_historical_pull_in_progress import (
+        ClientFacingWorkoutSwimmingStrokeHistoricalPullInProgress,
+    )
     from .client_facing_workout_swimming_stroke_sample import ClientFacingWorkoutSwimmingStrokeSample
     from .client_facing_workouts_changed import ClientFacingWorkoutsChanged
     from .client_facing_workouts_changed_event_type import ClientFacingWorkoutsChangedEventType
     from .client_facing_workouts_historical_pull_completed import ClientFacingWorkoutsHistoricalPullCompleted
+    from .client_facing_workouts_historical_pull_in_progress import ClientFacingWorkoutsHistoricalPullInProgress
     from .client_sleep_cycle_response import ClientSleepCycleResponse
     from .client_sleep_response import ClientSleepResponse
     from .client_user_id_conflict import ClientUserIdConflict
     from .client_user_id_conflict_response import ClientUserIdConflictResponse
     from .client_workout_response import ClientWorkoutResponse
     from .clinical_information import ClinicalInformation
+    from .clinical_report import ClinicalReport
+    from .clinical_report_address import ClinicalReportAddress
+    from .clinical_report_code import ClinicalReportCode
+    from .clinical_report_information import ClinicalReportInformation
+    from .clinical_report_laboratory import ClinicalReportLaboratory
+    from .clinical_report_name import ClinicalReportName
+    from .clinical_report_observation import ClinicalReportObservation
+    from .clinical_report_observation_interpretation import ClinicalReportObservationInterpretation
+    from .clinical_report_ordered_test import ClinicalReportOrderedTest
+    from .clinical_report_patient import ClinicalReportPatient
+    from .clinical_report_provider import ClinicalReportProvider
+    from .clinical_report_relationship import ClinicalReportRelationship
+    from .clinical_report_relationship_type import ClinicalReportRelationshipType
+    from .clinical_report_specimen import ClinicalReportSpecimen
+    from .clinical_report_specimen_details import ClinicalReportSpecimenDetails
+    from .clinical_report_time import ClinicalReportTime
+    from .clinical_report_time_precision import ClinicalReportTimePrecision
     from .collection_inference_source import CollectionInferenceSource
     from .company_details import CompanyDetails
     from .compendium_search_labs import CompendiumSearchLabs
@@ -510,9 +685,18 @@ if typing.TYPE_CHECKING:
     from .contraceptive_entry import ContraceptiveEntry
     from .contraceptive_entry_type import ContraceptiveEntryType
     from .convert_compendium_response import ConvertCompendiumResponse
+    from .create_file_url_response import CreateFileUrlResponse
+    from .create_testkit_fulfillment_error_response import CreateTestkitFulfillmentErrorResponse
+    from .create_testkit_fulfillment_error_response_error_type import CreateTestkitFulfillmentErrorResponseErrorType
+    from .create_testkit_fulfillment_item_body import CreateTestkitFulfillmentItemBody
+    from .create_testkit_fulfillment_response import CreateTestkitFulfillmentResponse
+    from .create_testkit_fulfillment_shipping_details import CreateTestkitFulfillmentShippingDetails
     from .create_unmatched_result_test_response import CreateUnmatchedResultTestResponse
     from .create_user_portal_url_response import CreateUserPortalUrlResponse
     from .critical_care_pricing_condition import CriticalCarePricingCondition
+    from .critical_match_review_details import CriticalMatchReviewDetails
+    from .critical_match_review_marker import CriticalMatchReviewMarker
+    from .critical_match_review_marker_sources_item import CriticalMatchReviewMarkerSourcesItem
     from .date_part_expr import DatePartExpr
     from .date_part_expr_arg import DatePartExprArg
     from .date_part_expr_date_part import DatePartExprDatePart
@@ -546,9 +730,16 @@ if typing.TYPE_CHECKING:
     from .gender_identity import GenderIdentity
     from .generic_pricing_component import GenericPricingComponent
     from .generic_pricing_component_pricing import GenericPricingComponentPricing
+    from .get_lab_test_collection_instructions_response import GetLabTestCollectionInstructionsResponse
     from .get_lab_test_pricing_response import GetLabTestPricingResponse
+    from .get_lab_test_version_history_response import GetLabTestVersionHistoryResponse
     from .get_markers_response import GetMarkersResponse
+    from .get_order_clinical_report_response import GetOrderClinicalReportResponse
     from .get_order_communication_settings_response import GetOrderCommunicationSettingsResponse
+    from .get_order_communications_response import GetOrderCommunicationsResponse
+    from .get_order_phlebotomy_appointment_cancellation_reasons_response import (
+        GetOrderPhlebotomyAppointmentCancellationReasonsResponse,
+    )
     from .get_order_transaction_response import GetOrderTransactionResponse
     from .get_orders_response import GetOrdersResponse
     from .get_team_lab_accounts_response import GetTeamLabAccountsResponse
@@ -664,6 +855,7 @@ if typing.TYPE_CHECKING:
         HealthInsuranceCreateRequestPatientSignatureImage,
     )
     from .historical_pull_completed import HistoricalPullCompleted
+    from .historical_pull_in_progress import HistoricalPullInProgress
     from .historical_pull_non_retriable_error_details import HistoricalPullNonRetriableErrorDetails
     from .historical_pull_retriable_error_details import HistoricalPullRetriableErrorDetails
     from .historical_pull_status import HistoricalPullStatus
@@ -672,6 +864,7 @@ if typing.TYPE_CHECKING:
     from .home_pregnancy_test_entry_test_result import HomePregnancyTestEntryTestResult
     from .home_progesterone_test_entry import HomeProgesteroneTestEntry
     from .home_progesterone_test_entry_test_result import HomeProgesteroneTestEntryTestResult
+    from .hosted_checkout_payment import HostedCheckoutPayment
     from .http_validation_error import HttpValidationError
     from .icd_excludes_violation import IcdExcludesViolation
     from .icd_excludes_warning import IcdExcludesWarning
@@ -686,6 +879,8 @@ if typing.TYPE_CHECKING:
     from .interval_timeseries_expr_timeseries import IntervalTimeseriesExprTimeseries
     from .jpeg import Jpeg
     from .lab_account_delegated_flow import LabAccountDelegatedFlow
+    from .lab_account_owner import LabAccountOwner
+    from .lab_account_selection_state import LabAccountSelectionState
     from .lab_account_status import LabAccountStatus
     from .lab_charge_pricing_component import LabChargePricingComponent
     from .lab_charge_pricing_component_marker_breakdown_value import LabChargePricingComponentMarkerBreakdownValue
@@ -704,23 +899,33 @@ if typing.TYPE_CHECKING:
     from .lab_test_collection_method import LabTestCollectionMethod
     from .lab_test_generation_method_filter import LabTestGenerationMethodFilter
     from .lab_test_panel_pricing import LabTestPanelPricing
+    from .lab_test_panel_pricing_components_item import LabTestPanelPricingComponentsItem
     from .lab_test_panel_pricing_marker_breakdown_value import LabTestPanelPricingMarkerBreakdownValue
     from .lab_test_panel_pricing_pricing import LabTestPanelPricingPricing
+    from .lab_test_promotion import LabTestPromotion
+    from .lab_test_promotion_source import LabTestPromotionSource
     from .lab_test_resources_response import LabTestResourcesResponse
     from .lab_test_sample_type import LabTestSampleType
     from .lab_test_status import LabTestStatus
+    from .lab_test_version_marker_summary import LabTestVersionMarkerSummary
+    from .lab_test_version_summary import LabTestVersionSummary
     from .labs import Labs
     from .last_attempt import LastAttempt
     from .libre_config import LibreConfig
     from .link_token_exchange_response import LinkTokenExchangeResponse
+    from .list_testkit_fulfillment_orders_response import ListTestkitFulfillmentOrdersResponse
+    from .list_testkit_fulfillments_response import ListTestkitFulfillmentsResponse
+    from .list_unmatched_result_physicians_response import ListUnmatchedResultPhysiciansResponse
     from .list_unmatched_result_response import ListUnmatchedResultResponse
     from .list_unmatched_result_test_cases_response import ListUnmatchedResultTestCasesResponse
+    from .list_unmatched_result_updates_response import ListUnmatchedResultUpdatesResponse
     from .lng_lat import LngLat
     from .loinc_match import LoincMatch
     from .macros import Macros
     from .marker_pricing_conditions import MarkerPricingConditions
     from .marker_pricing_response import MarkerPricingResponse
     from .marker_pricing_response_data_value import MarkerPricingResponseDataValue
+    from .marker_restriction import MarkerRestriction
     from .marker_type import MarkerType
     from .match_candidate_confidence_level import MatchCandidateConfidenceLevel
     from .match_candidate_reason_code import MatchCandidateReasonCode
@@ -731,9 +936,11 @@ if typing.TYPE_CHECKING:
     from .match_review_lab import MatchReviewLab
     from .match_review_marker import MatchReviewMarker
     from .match_review_patient import MatchReviewPatient
+    from .match_review_physician import MatchReviewPhysician
     from .match_review_resolution_action import MatchReviewResolutionAction
     from .match_review_status import MatchReviewStatus
     from .match_review_status_filter import MatchReviewStatusFilter
+    from .match_review_transition_status import MatchReviewTransitionStatus
     from .match_review_webhook_payload import MatchReviewWebhookPayload
     from .match_sub_reason_code import MatchSubReasonCode
     from .mc_basal_body_temperature_field_expr import McBasalBodyTemperatureFieldExpr
@@ -771,18 +978,24 @@ if typing.TYPE_CHECKING:
     from .micros import Micros
     from .minerals import Minerals
     from .missing_biomarker_result import MissingBiomarkerResult
-    from .not_found_error_body import NotFoundErrorBody
     from .note_timeseries_expr import NoteTimeseriesExpr
     from .note_timeseries_expr_field import NoteTimeseriesExprField
     from .o_auth_providers import OAuthProviders
     from .order_activation_type import OrderActivationType
+    from .order_communication_failure_reason import OrderCommunicationFailureReason
+    from .order_communication_message_type import OrderCommunicationMessageType
+    from .order_communication_status import OrderCommunicationStatus
+    from .order_communication_type import OrderCommunicationType
     from .order_low_level_status import OrderLowLevelStatus
     from .order_marker_tracking_status import OrderMarkerTrackingStatus
     from .order_origin import OrderOrigin
+    from .order_set_fasting_requirement import OrderSetFastingRequirement
+    from .order_set_parameters import OrderSetParameters
     from .order_set_pricing import OrderSetPricing
     from .order_set_pricing_aggregate_pricing import OrderSetPricingAggregatePricing
     from .order_set_pricing_components_item import OrderSetPricingComponentsItem
     from .order_set_request import OrderSetRequest
+    from .order_state_incompatible_response import OrderStateIncompatibleResponse
     from .order_status import OrderStatus
     from .order_status_detail import OrderStatusDetail
     from .order_summary import OrderSummary
@@ -810,12 +1023,21 @@ if typing.TYPE_CHECKING:
     from .patient_address import PatientAddress
     from .patient_address_compatible import PatientAddressCompatible
     from .patient_address_with_validation import PatientAddressWithValidation
+    from .patient_communication_channel import PatientCommunicationChannel
+    from .patient_communication_override import PatientCommunicationOverride
     from .patient_details_with_validation import PatientDetailsWithValidation
+    from .patient_phone_number_not_found_response import PatientPhoneNumberNotFoundResponse
     from .payor_code_external_provider import PayorCodeExternalProvider
+    from .payout_tier import PayoutTier
     from .per_lab_candidate import PerLabCandidate
     from .performing_laboratory import PerformingLaboratory
     from .period import Period
     from .period_unit import PeriodUnit
+    from .phlebotomy_appointment_availability_invalid_response import PhlebotomyAppointmentAvailabilityInvalidResponse
+    from .phlebotomy_appointment_availability_invalid_response_error_type import (
+        PhlebotomyAppointmentAvailabilityInvalidResponseErrorType,
+    )
+    from .phlebotomy_appointment_cancellation_reason_code import PhlebotomyAppointmentCancellationReasonCode
     from .phlebotomy_area_info import PhlebotomyAreaInfo
     from .phlebotomy_provider_info import PhlebotomyProviderInfo
     from .physician_create_request import PhysicianCreateRequest
@@ -824,6 +1046,7 @@ if typing.TYPE_CHECKING:
     from .placeholder import Placeholder
     from .png import Png
     from .post_order_response import PostOrderResponse
+    from .preferred_language import PreferredLanguage
     from .pricing_component_id import PricingComponentId
     from .pricing_modifier_component_pricing_conditions import PricingModifierComponentPricingConditions
     from .pricing_modifier_component_pricing_conditions_delta_amount_minor import (
@@ -848,6 +1071,11 @@ if typing.TYPE_CHECKING:
     from .provider_mfa_request import ProviderMfaRequest
     from .provider_mfa_request_method import ProviderMfaRequestMethod
     from .providers import Providers
+    from .psc_appointment_availability_invalid_response import PscAppointmentAvailabilityInvalidResponse
+    from .psc_appointment_availability_not_found_response import PscAppointmentAvailabilityNotFoundResponse
+    from .psc_appointment_availability_not_found_response_error_type import (
+        PscAppointmentAvailabilityNotFoundResponseErrorType,
+    )
     from .psc_area_info import PscAreaInfo
     from .psc_area_info_details import PscAreaInfoDetails
     from .psc_info import PscInfo
@@ -866,6 +1094,7 @@ if typing.TYPE_CHECKING:
     from .raw_device import RawDevice
     from .raw_devices_response import RawDevicesResponse
     from .raw_profile import RawProfile
+    from .raw_result_patient_address import RawResultPatientAddress
     from .raw_sleep import RawSleep
     from .raw_sleep_response import RawSleepResponse
     from .raw_workout import RawWorkout
@@ -877,6 +1106,7 @@ if typing.TYPE_CHECKING:
     from .reliability_column_expr import ReliabilityColumnExpr
     from .reliability_column_expr_reliability import ReliabilityColumnExprReliability
     from .resend_webhook_response import ResendWebhookResponse
+    from .resolve_lab_test_template_response import ResolveLabTestTemplateResponse
     from .resource_availability import ResourceAvailability
     from .responsible_relationship import ResponsibleRelationship
     from .result_metadata import ResultMetadata
@@ -901,6 +1131,9 @@ if typing.TYPE_CHECKING:
     from .sexual_orientation import SexualOrientation
     from .shipping_address import ShippingAddress
     from .shipping_address_with_validation import ShippingAddressWithValidation
+    from .simulate_order_process_response import SimulateOrderProcessResponse
+    from .simulate_order_process_response_error_type import SimulateOrderProcessResponseErrorType
+    from .simulation_data_source import SimulationDataSource
     from .simulation_flags import SimulationFlags
     from .single_historical_pull_statistics import SingleHistoricalPullStatistics
     from .single_historical_pull_statistics_error_details import SingleHistoricalPullStatisticsErrorDetails
@@ -921,15 +1154,22 @@ if typing.TYPE_CHECKING:
     from .source_type import SourceType
     from .specified_pricing_component_pricing_conditions import SpecifiedPricingComponentPricingConditions
     from .specified_pricing_marker_pricing_conditions import SpecifiedPricingMarkerPricingConditions
+    from .stripe_payment_intent_payment import StripePaymentIntentPayment
     from .team_config import TeamConfig
     from .temperature_timeseries_expr import TemperatureTimeseriesExpr
     from .temperature_timeseries_expr_field import TemperatureTimeseriesExprField
     from .temperature_timeseries_expr_timeseries import TemperatureTimeseriesExprTimeseries
+    from .testkit_fulfillment_cancellation_failed import TestkitFulfillmentCancellationFailed
+    from .testkit_fulfillment_delivery_status import TestkitFulfillmentDeliveryStatus
+    from .testkit_fulfillment_status import TestkitFulfillmentStatus
+    from .testkit_fulfillment_submission_status import TestkitFulfillmentSubmissionStatus
     from .time_slot import TimeSlot
     from .timeseries_metric_point import TimeseriesMetricPoint
     from .timeseries_resource import TimeseriesResource
     from .trace_elements import TraceElements
     from .unmatched_result import UnmatchedResult
+    from .unmatched_result_latest_activity_actor_type import UnmatchedResultLatestActivityActorType
+    from .unmatched_result_physician_count import UnmatchedResultPhysicianCount
     from .unmatched_result_resolution_action import UnmatchedResultResolutionAction
     from .unmatched_result_test_case import UnmatchedResultTestCase
     from .unmatched_result_test_case_definition import UnmatchedResultTestCaseDefinition
@@ -938,6 +1178,9 @@ if typing.TYPE_CHECKING:
     from .unmatched_result_test_order_source import UnmatchedResultTestOrderSource
     from .unmatched_result_test_run_status import UnmatchedResultTestRunStatus
     from .unmatched_result_test_stage import UnmatchedResultTestStage
+    from .unmatched_result_update import UnmatchedResultUpdate
+    from .unmatched_result_update_actor_type import UnmatchedResultUpdateActorType
+    from .unmatched_result_update_status import UnmatchedResultUpdateStatus
     from .unnest_expr import UnnestExpr
     from .unnest_expr_unnest import UnnestExprUnnest
     from .unrecognized_value_macro_expr import UnrecognizedValueMacroExpr
@@ -947,6 +1190,7 @@ if typing.TYPE_CHECKING:
     from .us_state import UsState
     from .us_state_pricing_condition import UsStatePricingCondition
     from .user_address import UserAddress
+    from .user_demographics_not_found_response import UserDemographicsNotFoundResponse
     from .user_historical_pulls_response import UserHistoricalPullsResponse
     from .user_info import UserInfo
     from .user_refresh_error_response import UserRefreshErrorResponse
@@ -967,6 +1211,8 @@ if typing.TYPE_CHECKING:
     from .vital_sleep_stage import VitalSleepStage
     from .vital_token_created_response import VitalTokenCreatedResponse
     from .vitamins import Vitamins
+    from .volume_assumption import VolumeAssumption
+    from .volume_pricing_tier import VolumePricingTier
     from .walk_in_collection_network_slug import WalkInCollectionNetworkSlug
     from .workout_column_expr import WorkoutColumnExpr
     from .workout_column_expr_workout import WorkoutColumnExprWorkout
@@ -996,6 +1242,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "AoEAnswer": ".ao_e_answer",
     "AppointmentAvailabilitySlots": ".appointment_availability_slots",
     "AppointmentBookingRequest": ".appointment_booking_request",
+    "AppointmentEventCancellationReason": ".appointment_event_cancellation_reason",
     "AppointmentEventStatus": ".appointment_event_status",
     "AppointmentLocation": ".appointment_location",
     "AppointmentProvider": ".appointment_provider",
@@ -1030,13 +1277,22 @@ _dynamic_imports: typing.Dict[str, str] = {
     "CervicalMucusEntry": ".cervical_mucus_entry",
     "CervicalMucusEntryQuality": ".cervical_mucus_entry_quality",
     "CheckoutAppointmentHoldStatus": ".checkout_appointment_hold_status",
+    "CheckoutPatientExperience": ".checkout_patient_experience",
     "CheckoutQuote": ".checkout_quote",
     "CheckoutQuoteLineItem": ".checkout_quote_line_item",
     "CheckoutQuoteLineItemCode": ".checkout_quote_line_item_code",
+    "CheckoutQuoteLinePayee": ".checkout_quote_line_payee",
+    "CheckoutQuotePayeeType": ".checkout_quote_payee_type",
     "CheckoutSession": ".checkout_session",
+    "CheckoutSessionAppointment": ".checkout_session_appointment",
     "CheckoutSessionPayment": ".checkout_session_payment",
-    "CheckoutSessionPaymentMethod": ".checkout_session_payment_method",
+    "CheckoutSessionPaymentFlow": ".checkout_session_payment_flow",
+    "CheckoutSessionPaymentHandoff": ".checkout_session_payment_handoff",
+    "CheckoutSessionPaymentHandoff_HostedCheckout": ".checkout_session_payment_handoff",
+    "CheckoutSessionPaymentHandoff_StripePaymentIntent": ".checkout_session_payment_handoff",
     "CheckoutSessionStatus": ".checkout_session_status",
+    "CheckoutSptRedemption": ".checkout_spt_redemption",
+    "CheckoutSptRedemptionStatus": ".checkout_spt_redemption_status",
     "ChronotypeValueMacroExpr": ".chronotype_value_macro_expr",
     "ClientActivityResponse": ".client_activity_response",
     "ClientBodyResponse": ".client_body_response",
@@ -1045,64 +1301,80 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ClientFacingActivityChanged": ".client_facing_activity_changed",
     "ClientFacingActivityChangedEventType": ".client_facing_activity_changed_event_type",
     "ClientFacingActivityHistoricalPullCompleted": ".client_facing_activity_historical_pull_completed",
+    "ClientFacingActivityHistoricalPullInProgress": ".client_facing_activity_historical_pull_in_progress",
     "ClientFacingAfibBurdenChanged": ".client_facing_afib_burden_changed",
     "ClientFacingAfibBurdenChangedEventType": ".client_facing_afib_burden_changed_event_type",
     "ClientFacingAfibBurdenHistoricalPullCompleted": ".client_facing_afib_burden_historical_pull_completed",
+    "ClientFacingAfibBurdenHistoricalPullInProgress": ".client_facing_afib_burden_historical_pull_in_progress",
     "ClientFacingApiKey": ".client_facing_api_key",
     "ClientFacingAppointment": ".client_facing_appointment",
     "ClientFacingAppointmentCancellationReason": ".client_facing_appointment_cancellation_reason",
     "ClientFacingAppointmentChanged": ".client_facing_appointment_changed",
     "ClientFacingAppointmentChangedEventType": ".client_facing_appointment_changed_event_type",
     "ClientFacingAppointmentEvent": ".client_facing_appointment_event",
+    "ClientFacingAssignedOrderChanged": ".client_facing_assigned_order_changed",
+    "ClientFacingAssignedOrderChangedData": ".client_facing_assigned_order_changed_data",
+    "ClientFacingAssignedOrderChangedEventType": ".client_facing_assigned_order_changed_event_type",
     "ClientFacingAtHomePhlebotomyOrder": ".client_facing_at_home_phlebotomy_order",
     "ClientFacingAtHomePhlebotomyOrderDetails": ".client_facing_at_home_phlebotomy_order_details",
     "ClientFacingBasalBodyTemperatureChanged": ".client_facing_basal_body_temperature_changed",
     "ClientFacingBasalBodyTemperatureChangedEventType": ".client_facing_basal_body_temperature_changed_event_type",
     "ClientFacingBasalBodyTemperatureHistoricalPullCompleted": ".client_facing_basal_body_temperature_historical_pull_completed",
+    "ClientFacingBasalBodyTemperatureHistoricalPullInProgress": ".client_facing_basal_body_temperature_historical_pull_in_progress",
     "ClientFacingBasalBodyTemperatureSample": ".client_facing_basal_body_temperature_sample",
     "ClientFacingBloodOxygenChanged": ".client_facing_blood_oxygen_changed",
     "ClientFacingBloodOxygenChangedEventType": ".client_facing_blood_oxygen_changed_event_type",
     "ClientFacingBloodOxygenHistoricalPullCompleted": ".client_facing_blood_oxygen_historical_pull_completed",
+    "ClientFacingBloodOxygenHistoricalPullInProgress": ".client_facing_blood_oxygen_historical_pull_in_progress",
     "ClientFacingBloodOxygenTimeseries": ".client_facing_blood_oxygen_timeseries",
     "ClientFacingBloodPressureChanged": ".client_facing_blood_pressure_changed",
     "ClientFacingBloodPressureChangedEventType": ".client_facing_blood_pressure_changed_event_type",
     "ClientFacingBloodPressureHistoricalPullCompleted": ".client_facing_blood_pressure_historical_pull_completed",
+    "ClientFacingBloodPressureHistoricalPullInProgress": ".client_facing_blood_pressure_historical_pull_in_progress",
     "ClientFacingBloodPressureTimeseries": ".client_facing_blood_pressure_timeseries",
     "ClientFacingBody": ".client_facing_body",
     "ClientFacingBodyChanged": ".client_facing_body_changed",
     "ClientFacingBodyChangedEventType": ".client_facing_body_changed_event_type",
     "ClientFacingBodyFatTimeseries": ".client_facing_body_fat_timeseries",
     "ClientFacingBodyHistoricalPullCompleted": ".client_facing_body_historical_pull_completed",
+    "ClientFacingBodyHistoricalPullInProgress": ".client_facing_body_historical_pull_in_progress",
     "ClientFacingBodyMassIndexChanged": ".client_facing_body_mass_index_changed",
     "ClientFacingBodyMassIndexChangedEventType": ".client_facing_body_mass_index_changed_event_type",
     "ClientFacingBodyMassIndexHistoricalPullCompleted": ".client_facing_body_mass_index_historical_pull_completed",
+    "ClientFacingBodyMassIndexHistoricalPullInProgress": ".client_facing_body_mass_index_historical_pull_in_progress",
     "ClientFacingBodyMassIndexSample": ".client_facing_body_mass_index_sample",
     "ClientFacingBodyTemperatureChanged": ".client_facing_body_temperature_changed",
     "ClientFacingBodyTemperatureChangedEventType": ".client_facing_body_temperature_changed_event_type",
     "ClientFacingBodyTemperatureDeltaChanged": ".client_facing_body_temperature_delta_changed",
     "ClientFacingBodyTemperatureDeltaChangedEventType": ".client_facing_body_temperature_delta_changed_event_type",
     "ClientFacingBodyTemperatureDeltaHistoricalPullCompleted": ".client_facing_body_temperature_delta_historical_pull_completed",
+    "ClientFacingBodyTemperatureDeltaHistoricalPullInProgress": ".client_facing_body_temperature_delta_historical_pull_in_progress",
     "ClientFacingBodyTemperatureDeltaSample": ".client_facing_body_temperature_delta_sample",
     "ClientFacingBodyTemperatureDeltaSampleSensorLocation": ".client_facing_body_temperature_delta_sample_sensor_location",
     "ClientFacingBodyTemperatureHistoricalPullCompleted": ".client_facing_body_temperature_historical_pull_completed",
+    "ClientFacingBodyTemperatureHistoricalPullInProgress": ".client_facing_body_temperature_historical_pull_in_progress",
     "ClientFacingBodyTemperatureSample": ".client_facing_body_temperature_sample",
     "ClientFacingBodyTemperatureSampleSensorLocation": ".client_facing_body_temperature_sample_sensor_location",
     "ClientFacingBodyWeightTimeseries": ".client_facing_body_weight_timeseries",
     "ClientFacingCaffeineChanged": ".client_facing_caffeine_changed",
     "ClientFacingCaffeineChangedEventType": ".client_facing_caffeine_changed_event_type",
     "ClientFacingCaffeineHistoricalPullCompleted": ".client_facing_caffeine_historical_pull_completed",
+    "ClientFacingCaffeineHistoricalPullInProgress": ".client_facing_caffeine_historical_pull_in_progress",
     "ClientFacingCaffeineTimeseries": ".client_facing_caffeine_timeseries",
     "ClientFacingCaloriesActiveChanged": ".client_facing_calories_active_changed",
     "ClientFacingCaloriesActiveChangedEventType": ".client_facing_calories_active_changed_event_type",
     "ClientFacingCaloriesActiveHistoricalPullCompleted": ".client_facing_calories_active_historical_pull_completed",
+    "ClientFacingCaloriesActiveHistoricalPullInProgress": ".client_facing_calories_active_historical_pull_in_progress",
     "ClientFacingCaloriesActiveTimeseries": ".client_facing_calories_active_timeseries",
     "ClientFacingCaloriesBasalChanged": ".client_facing_calories_basal_changed",
     "ClientFacingCaloriesBasalChangedEventType": ".client_facing_calories_basal_changed_event_type",
     "ClientFacingCaloriesBasalHistoricalPullCompleted": ".client_facing_calories_basal_historical_pull_completed",
+    "ClientFacingCaloriesBasalHistoricalPullInProgress": ".client_facing_calories_basal_historical_pull_in_progress",
     "ClientFacingCaloriesBasalTimeseries": ".client_facing_calories_basal_timeseries",
     "ClientFacingCarbohydratesChanged": ".client_facing_carbohydrates_changed",
     "ClientFacingCarbohydratesChangedEventType": ".client_facing_carbohydrates_changed_event_type",
     "ClientFacingCarbohydratesHistoricalPullCompleted": ".client_facing_carbohydrates_historical_pull_completed",
+    "ClientFacingCarbohydratesHistoricalPullInProgress": ".client_facing_carbohydrates_historical_pull_in_progress",
     "ClientFacingCarbohydratesSample": ".client_facing_carbohydrates_sample",
     "ClientFacingCheckoutQuoteCreated": ".client_facing_checkout_quote_created",
     "ClientFacingCheckoutSessionCreated": ".client_facing_checkout_session_created",
@@ -1110,6 +1382,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ClientFacingCholesterolChanged": ".client_facing_cholesterol_changed",
     "ClientFacingCholesterolChangedEventType": ".client_facing_cholesterol_changed_event_type",
     "ClientFacingCholesterolHistoricalPullCompleted": ".client_facing_cholesterol_historical_pull_completed",
+    "ClientFacingCholesterolHistoricalPullInProgress": ".client_facing_cholesterol_historical_pull_in_progress",
     "ClientFacingCholesterolTimeseries": ".client_facing_cholesterol_timeseries",
     "ClientFacingConnectionErrorDetails": ".client_facing_connection_error_details",
     "ClientFacingConnectionErrorDetailsErrorType": ".client_facing_connection_error_details_error_type",
@@ -1119,21 +1392,25 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ClientFacingDaylightExposureChanged": ".client_facing_daylight_exposure_changed",
     "ClientFacingDaylightExposureChangedEventType": ".client_facing_daylight_exposure_changed_event_type",
     "ClientFacingDaylightExposureHistoricalPullCompleted": ".client_facing_daylight_exposure_historical_pull_completed",
+    "ClientFacingDaylightExposureHistoricalPullInProgress": ".client_facing_daylight_exposure_historical_pull_in_progress",
     "ClientFacingDaylightExposureSample": ".client_facing_daylight_exposure_sample",
     "ClientFacingDevice": ".client_facing_device",
     "ClientFacingDeviceChanged": ".client_facing_device_changed",
     "ClientFacingDeviceChangedEventType": ".client_facing_device_changed_event_type",
+    "ClientFacingDeviceLegacyHistoricalPullInProgress": ".client_facing_device_legacy_historical_pull_in_progress",
     "ClientFacingDeviceSourceType": ".client_facing_device_source_type",
     "ClientFacingDiagnosisInformation": ".client_facing_diagnosis_information",
     "ClientFacingDistanceChanged": ".client_facing_distance_changed",
     "ClientFacingDistanceChangedEventType": ".client_facing_distance_changed_event_type",
     "ClientFacingDistanceHistoricalPullCompleted": ".client_facing_distance_historical_pull_completed",
+    "ClientFacingDistanceHistoricalPullInProgress": ".client_facing_distance_historical_pull_in_progress",
     "ClientFacingDistanceTimeseries": ".client_facing_distance_timeseries",
     "ClientFacingElectrocardiogram": ".client_facing_electrocardiogram",
     "ClientFacingElectrocardiogramChanged": ".client_facing_electrocardiogram_changed",
     "ClientFacingElectrocardiogramChangedEventType": ".client_facing_electrocardiogram_changed_event_type",
     "ClientFacingElectrocardiogramClassification": ".client_facing_electrocardiogram_classification",
     "ClientFacingElectrocardiogramHistoricalPullCompleted": ".client_facing_electrocardiogram_historical_pull_completed",
+    "ClientFacingElectrocardiogramHistoricalPullInProgress": ".client_facing_electrocardiogram_historical_pull_in_progress",
     "ClientFacingElectrocardiogramInconclusiveCause": ".client_facing_electrocardiogram_inconclusive_cause",
     "ClientFacingElectrocardiogramResponse": ".client_facing_electrocardiogram_response",
     "ClientFacingElectrocardiogramSourceProvider": ".client_facing_electrocardiogram_source_provider",
@@ -1141,68 +1418,84 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ClientFacingElectrocardiogramVoltageChanged": ".client_facing_electrocardiogram_voltage_changed",
     "ClientFacingElectrocardiogramVoltageChangedEventType": ".client_facing_electrocardiogram_voltage_changed_event_type",
     "ClientFacingElectrocardiogramVoltageHistoricalPullCompleted": ".client_facing_electrocardiogram_voltage_historical_pull_completed",
+    "ClientFacingElectrocardiogramVoltageHistoricalPullInProgress": ".client_facing_electrocardiogram_voltage_historical_pull_in_progress",
     "ClientFacingElectrocardiogramVoltageTimeseries": ".client_facing_electrocardiogram_voltage_timeseries",
     "ClientFacingFallChanged": ".client_facing_fall_changed",
     "ClientFacingFallChangedEventType": ".client_facing_fall_changed_event_type",
     "ClientFacingFallHistoricalPullCompleted": ".client_facing_fall_historical_pull_completed",
+    "ClientFacingFallHistoricalPullInProgress": ".client_facing_fall_historical_pull_in_progress",
     "ClientFacingFallSample": ".client_facing_fall_sample",
     "ClientFacingFatChanged": ".client_facing_fat_changed",
     "ClientFacingFatChangedEventType": ".client_facing_fat_changed_event_type",
     "ClientFacingFatHistoricalPullCompleted": ".client_facing_fat_historical_pull_completed",
+    "ClientFacingFatHistoricalPullInProgress": ".client_facing_fat_historical_pull_in_progress",
     "ClientFacingFloorsClimbedChanged": ".client_facing_floors_climbed_changed",
     "ClientFacingFloorsClimbedChangedEventType": ".client_facing_floors_climbed_changed_event_type",
     "ClientFacingFloorsClimbedHistoricalPullCompleted": ".client_facing_floors_climbed_historical_pull_completed",
+    "ClientFacingFloorsClimbedHistoricalPullInProgress": ".client_facing_floors_climbed_historical_pull_in_progress",
     "ClientFacingFloorsClimbedTimeseries": ".client_facing_floors_climbed_timeseries",
     "ClientFacingFood": ".client_facing_food",
     "ClientFacingForcedExpiratoryVolume1Changed": ".client_facing_forced_expiratory_volume1changed",
     "ClientFacingForcedExpiratoryVolume1ChangedEventType": ".client_facing_forced_expiratory_volume1changed_event_type",
     "ClientFacingForcedExpiratoryVolume1HistoricalPullCompleted": ".client_facing_forced_expiratory_volume1historical_pull_completed",
+    "ClientFacingForcedExpiratoryVolume1HistoricalPullInProgress": ".client_facing_forced_expiratory_volume1historical_pull_in_progress",
     "ClientFacingForcedExpiratoryVolume1Sample": ".client_facing_forced_expiratory_volume1sample",
     "ClientFacingForcedVitalCapacityChanged": ".client_facing_forced_vital_capacity_changed",
     "ClientFacingForcedVitalCapacityChangedEventType": ".client_facing_forced_vital_capacity_changed_event_type",
     "ClientFacingForcedVitalCapacityHistoricalPullCompleted": ".client_facing_forced_vital_capacity_historical_pull_completed",
+    "ClientFacingForcedVitalCapacityHistoricalPullInProgress": ".client_facing_forced_vital_capacity_historical_pull_in_progress",
     "ClientFacingForcedVitalCapacitySample": ".client_facing_forced_vital_capacity_sample",
     "ClientFacingGlucoseChanged": ".client_facing_glucose_changed",
     "ClientFacingGlucoseChangedEventType": ".client_facing_glucose_changed_event_type",
     "ClientFacingGlucoseHistoricalPullCompleted": ".client_facing_glucose_historical_pull_completed",
+    "ClientFacingGlucoseHistoricalPullInProgress": ".client_facing_glucose_historical_pull_in_progress",
     "ClientFacingGlucoseTimeseries": ".client_facing_glucose_timeseries",
     "ClientFacingHandwashingChanged": ".client_facing_handwashing_changed",
     "ClientFacingHandwashingChangedEventType": ".client_facing_handwashing_changed_event_type",
     "ClientFacingHandwashingHistoricalPullCompleted": ".client_facing_handwashing_historical_pull_completed",
+    "ClientFacingHandwashingHistoricalPullInProgress": ".client_facing_handwashing_historical_pull_in_progress",
     "ClientFacingHandwashingSample": ".client_facing_handwashing_sample",
     "ClientFacingHeartRate": ".client_facing_heart_rate",
     "ClientFacingHeartRateAlertChanged": ".client_facing_heart_rate_alert_changed",
     "ClientFacingHeartRateAlertChangedEventType": ".client_facing_heart_rate_alert_changed_event_type",
     "ClientFacingHeartRateAlertHistoricalPullCompleted": ".client_facing_heart_rate_alert_historical_pull_completed",
+    "ClientFacingHeartRateAlertHistoricalPullInProgress": ".client_facing_heart_rate_alert_historical_pull_in_progress",
     "ClientFacingHeartRateAlertSample": ".client_facing_heart_rate_alert_sample",
     "ClientFacingHeartRateAlertSampleType": ".client_facing_heart_rate_alert_sample_type",
     "ClientFacingHeartRateRecoveryOneMinuteChanged": ".client_facing_heart_rate_recovery_one_minute_changed",
     "ClientFacingHeartRateRecoveryOneMinuteChangedEventType": ".client_facing_heart_rate_recovery_one_minute_changed_event_type",
     "ClientFacingHeartRateRecoveryOneMinuteHistoricalPullCompleted": ".client_facing_heart_rate_recovery_one_minute_historical_pull_completed",
+    "ClientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgress": ".client_facing_heart_rate_recovery_one_minute_historical_pull_in_progress",
     "ClientFacingHeartRateRecoveryOneMinuteSample": ".client_facing_heart_rate_recovery_one_minute_sample",
     "ClientFacingHeartRateTimeseries": ".client_facing_heart_rate_timeseries",
     "ClientFacingHeartrateChanged": ".client_facing_heartrate_changed",
     "ClientFacingHeartrateChangedEventType": ".client_facing_heartrate_changed_event_type",
     "ClientFacingHeartrateHistoricalPullCompleted": ".client_facing_heartrate_historical_pull_completed",
+    "ClientFacingHeartrateHistoricalPullInProgress": ".client_facing_heartrate_historical_pull_in_progress",
     "ClientFacingHrvChanged": ".client_facing_hrv_changed",
     "ClientFacingHrvChangedEventType": ".client_facing_hrv_changed_event_type",
     "ClientFacingHrvHistoricalPullCompleted": ".client_facing_hrv_historical_pull_completed",
+    "ClientFacingHrvHistoricalPullInProgress": ".client_facing_hrv_historical_pull_in_progress",
     "ClientFacingHrvTimeseries": ".client_facing_hrv_timeseries",
     "ClientFacingIgeChanged": ".client_facing_ige_changed",
     "ClientFacingIgeChangedEventType": ".client_facing_ige_changed_event_type",
     "ClientFacingIgeHistoricalPullCompleted": ".client_facing_ige_historical_pull_completed",
+    "ClientFacingIgeHistoricalPullInProgress": ".client_facing_ige_historical_pull_in_progress",
     "ClientFacingIgeTimeseries": ".client_facing_ige_timeseries",
     "ClientFacingIggChanged": ".client_facing_igg_changed",
     "ClientFacingIggChangedEventType": ".client_facing_igg_changed_event_type",
     "ClientFacingIggHistoricalPullCompleted": ".client_facing_igg_historical_pull_completed",
+    "ClientFacingIggHistoricalPullInProgress": ".client_facing_igg_historical_pull_in_progress",
     "ClientFacingIggTimeseries": ".client_facing_igg_timeseries",
     "ClientFacingInhalerUsageChanged": ".client_facing_inhaler_usage_changed",
     "ClientFacingInhalerUsageChangedEventType": ".client_facing_inhaler_usage_changed_event_type",
     "ClientFacingInhalerUsageHistoricalPullCompleted": ".client_facing_inhaler_usage_historical_pull_completed",
+    "ClientFacingInhalerUsageHistoricalPullInProgress": ".client_facing_inhaler_usage_historical_pull_in_progress",
     "ClientFacingInhalerUsageSample": ".client_facing_inhaler_usage_sample",
     "ClientFacingInsulinInjectionChanged": ".client_facing_insulin_injection_changed",
     "ClientFacingInsulinInjectionChangedEventType": ".client_facing_insulin_injection_changed_event_type",
     "ClientFacingInsulinInjectionHistoricalPullCompleted": ".client_facing_insulin_injection_historical_pull_completed",
+    "ClientFacingInsulinInjectionHistoricalPullInProgress": ".client_facing_insulin_injection_historical_pull_in_progress",
     "ClientFacingInsulinInjectionSample": ".client_facing_insulin_injection_sample",
     "ClientFacingInsulinInjectionSampleBolusPurpose": ".client_facing_insulin_injection_sample_bolus_purpose",
     "ClientFacingInsulinInjectionSampleDeliveryForm": ".client_facing_insulin_injection_sample_delivery_form",
@@ -1219,6 +1512,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ClientFacingLeanBodyMassChanged": ".client_facing_lean_body_mass_changed",
     "ClientFacingLeanBodyMassChangedEventType": ".client_facing_lean_body_mass_changed_event_type",
     "ClientFacingLeanBodyMassHistoricalPullCompleted": ".client_facing_lean_body_mass_historical_pull_completed",
+    "ClientFacingLeanBodyMassHistoricalPullInProgress": ".client_facing_lean_body_mass_historical_pull_in_progress",
     "ClientFacingLeanBodyMassSample": ".client_facing_lean_body_mass_sample",
     "ClientFacingLoinc": ".client_facing_loinc",
     "ClientFacingMarker": ".client_facing_marker",
@@ -1228,27 +1522,31 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ClientFacingMealChanged": ".client_facing_meal_changed",
     "ClientFacingMealChangedEventType": ".client_facing_meal_changed_event_type",
     "ClientFacingMealHistoricalPullCompleted": ".client_facing_meal_historical_pull_completed",
+    "ClientFacingMealHistoricalPullInProgress": ".client_facing_meal_historical_pull_in_progress",
     "ClientFacingMealResponse": ".client_facing_meal_response",
     "ClientFacingMenstrualCycle": ".client_facing_menstrual_cycle",
     "ClientFacingMenstrualCycleChanged": ".client_facing_menstrual_cycle_changed",
     "ClientFacingMenstrualCycleChangedEventType": ".client_facing_menstrual_cycle_changed_event_type",
     "ClientFacingMenstrualCycleHistoricalPullCompleted": ".client_facing_menstrual_cycle_historical_pull_completed",
+    "ClientFacingMenstrualCycleHistoricalPullInProgress": ".client_facing_menstrual_cycle_historical_pull_in_progress",
     "ClientFacingMenstrualCycleSourceProvider": ".client_facing_menstrual_cycle_source_provider",
     "ClientFacingMenstrualCycleSourceType": ".client_facing_menstrual_cycle_source_type",
     "ClientFacingMindfulnessMinutesChanged": ".client_facing_mindfulness_minutes_changed",
     "ClientFacingMindfulnessMinutesChangedEventType": ".client_facing_mindfulness_minutes_changed_event_type",
     "ClientFacingMindfulnessMinutesHistoricalPullCompleted": ".client_facing_mindfulness_minutes_historical_pull_completed",
+    "ClientFacingMindfulnessMinutesHistoricalPullInProgress": ".client_facing_mindfulness_minutes_historical_pull_in_progress",
     "ClientFacingMindfulnessMinutesTimeseries": ".client_facing_mindfulness_minutes_timeseries",
     "ClientFacingNoteChanged": ".client_facing_note_changed",
     "ClientFacingNoteChangedEventType": ".client_facing_note_changed_event_type",
     "ClientFacingNoteHistoricalPullCompleted": ".client_facing_note_historical_pull_completed",
+    "ClientFacingNoteHistoricalPullInProgress": ".client_facing_note_historical_pull_in_progress",
     "ClientFacingNoteSample": ".client_facing_note_sample",
     "ClientFacingNoteSampleTagsItem": ".client_facing_note_sample_tags_item",
     "ClientFacingOnSiteCollectionOrder": ".client_facing_on_site_collection_order",
     "ClientFacingOnSiteCollectionOrderDetails": ".client_facing_on_site_collection_order_details",
     "ClientFacingOrder": ".client_facing_order",
     "ClientFacingOrderChanged": ".client_facing_order_changed",
-    "ClientFacingOrderChangedEventType": ".client_facing_order_changed_event_type",
+    "ClientFacingOrderCommunication": ".client_facing_order_communication",
     "ClientFacingOrderDetails": ".client_facing_order_details",
     "ClientFacingOrderDetails_AtHomePhlebotomy": ".client_facing_order_details",
     "ClientFacingOrderDetails_OnSiteCollection": ".client_facing_order_details",
@@ -1266,12 +1564,15 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ClientFacingPeakExpiratoryFlowRateChanged": ".client_facing_peak_expiratory_flow_rate_changed",
     "ClientFacingPeakExpiratoryFlowRateChangedEventType": ".client_facing_peak_expiratory_flow_rate_changed_event_type",
     "ClientFacingPeakExpiratoryFlowRateHistoricalPullCompleted": ".client_facing_peak_expiratory_flow_rate_historical_pull_completed",
+    "ClientFacingPeakExpiratoryFlowRateHistoricalPullInProgress": ".client_facing_peak_expiratory_flow_rate_historical_pull_in_progress",
     "ClientFacingPeakExpiratoryFlowRateSample": ".client_facing_peak_expiratory_flow_rate_sample",
+    "ClientFacingPhlebotomyAppointmentCancellationReason": ".client_facing_phlebotomy_appointment_cancellation_reason",
     "ClientFacingPhysician": ".client_facing_physician",
     "ClientFacingProfile": ".client_facing_profile",
     "ClientFacingProfileChanged": ".client_facing_profile_changed",
     "ClientFacingProfileChangedEventType": ".client_facing_profile_changed_event_type",
     "ClientFacingProfileHistoricalPullCompleted": ".client_facing_profile_historical_pull_completed",
+    "ClientFacingProfileHistoricalPullInProgress": ".client_facing_profile_historical_pull_in_progress",
     "ClientFacingProvider": ".client_facing_provider",
     "ClientFacingProviderConnectionCreatedEvent": ".client_facing_provider_connection_created_event",
     "ClientFacingProviderConnectionErrorEvent": ".client_facing_provider_connection_error_event",
@@ -1281,6 +1582,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ClientFacingRespiratoryRateChanged": ".client_facing_respiratory_rate_changed",
     "ClientFacingRespiratoryRateChangedEventType": ".client_facing_respiratory_rate_changed_event_type",
     "ClientFacingRespiratoryRateHistoricalPullCompleted": ".client_facing_respiratory_rate_historical_pull_completed",
+    "ClientFacingRespiratoryRateHistoricalPullInProgress": ".client_facing_respiratory_rate_historical_pull_in_progress",
     "ClientFacingRespiratoryRateTimeseries": ".client_facing_respiratory_rate_timeseries",
     "ClientFacingResult": ".client_facing_result",
     "ClientFacingSampleGroupingKeys": ".client_facing_sample_grouping_keys",
@@ -1290,10 +1592,12 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ClientFacingSleepApneaAlertChanged": ".client_facing_sleep_apnea_alert_changed",
     "ClientFacingSleepApneaAlertChangedEventType": ".client_facing_sleep_apnea_alert_changed_event_type",
     "ClientFacingSleepApneaAlertHistoricalPullCompleted": ".client_facing_sleep_apnea_alert_historical_pull_completed",
+    "ClientFacingSleepApneaAlertHistoricalPullInProgress": ".client_facing_sleep_apnea_alert_historical_pull_in_progress",
     "ClientFacingSleepApneaAlertSample": ".client_facing_sleep_apnea_alert_sample",
     "ClientFacingSleepBreathingDisturbanceChanged": ".client_facing_sleep_breathing_disturbance_changed",
     "ClientFacingSleepBreathingDisturbanceChangedEventType": ".client_facing_sleep_breathing_disturbance_changed_event_type",
     "ClientFacingSleepBreathingDisturbanceHistoricalPullCompleted": ".client_facing_sleep_breathing_disturbance_historical_pull_completed",
+    "ClientFacingSleepBreathingDisturbanceHistoricalPullInProgress": ".client_facing_sleep_breathing_disturbance_historical_pull_in_progress",
     "ClientFacingSleepBreathingDisturbanceSample": ".client_facing_sleep_breathing_disturbance_sample",
     "ClientFacingSleepBreathingDisturbanceSampleType": ".client_facing_sleep_breathing_disturbance_sample_type",
     "ClientFacingSleepChanged": ".client_facing_sleep_changed",
@@ -1302,24 +1606,29 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ClientFacingSleepCycleChanged": ".client_facing_sleep_cycle_changed",
     "ClientFacingSleepCycleChangedEventType": ".client_facing_sleep_cycle_changed_event_type",
     "ClientFacingSleepCycleHistoricalPullCompleted": ".client_facing_sleep_cycle_historical_pull_completed",
+    "ClientFacingSleepCycleHistoricalPullInProgress": ".client_facing_sleep_cycle_historical_pull_in_progress",
     "ClientFacingSleepCycleSourceProvider": ".client_facing_sleep_cycle_source_provider",
     "ClientFacingSleepCycleSourceType": ".client_facing_sleep_cycle_source_type",
     "ClientFacingSleepHistoricalPullCompleted": ".client_facing_sleep_historical_pull_completed",
+    "ClientFacingSleepHistoricalPullInProgress": ".client_facing_sleep_historical_pull_in_progress",
     "ClientFacingSleepStream": ".client_facing_sleep_stream",
     "ClientFacingSource": ".client_facing_source",
     "ClientFacingSport": ".client_facing_sport",
     "ClientFacingStandDurationChanged": ".client_facing_stand_duration_changed",
     "ClientFacingStandDurationChangedEventType": ".client_facing_stand_duration_changed_event_type",
     "ClientFacingStandDurationHistoricalPullCompleted": ".client_facing_stand_duration_historical_pull_completed",
+    "ClientFacingStandDurationHistoricalPullInProgress": ".client_facing_stand_duration_historical_pull_in_progress",
     "ClientFacingStandDurationSample": ".client_facing_stand_duration_sample",
     "ClientFacingStandHourChanged": ".client_facing_stand_hour_changed",
     "ClientFacingStandHourChangedEventType": ".client_facing_stand_hour_changed_event_type",
     "ClientFacingStandHourHistoricalPullCompleted": ".client_facing_stand_hour_historical_pull_completed",
+    "ClientFacingStandHourHistoricalPullInProgress": ".client_facing_stand_hour_historical_pull_in_progress",
     "ClientFacingStandHourSample": ".client_facing_stand_hour_sample",
     "ClientFacingStandHourSampleType": ".client_facing_stand_hour_sample_type",
     "ClientFacingStepsChanged": ".client_facing_steps_changed",
     "ClientFacingStepsChangedEventType": ".client_facing_steps_changed_event_type",
     "ClientFacingStepsHistoricalPullCompleted": ".client_facing_steps_historical_pull_completed",
+    "ClientFacingStepsHistoricalPullInProgress": ".client_facing_steps_historical_pull_in_progress",
     "ClientFacingStepsTimeseries": ".client_facing_steps_timeseries",
     "ClientFacingStream": ".client_facing_stream",
     "ClientFacingStreamAltitude": ".client_facing_stream_altitude",
@@ -1335,63 +1644,103 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ClientFacingStressLevelChanged": ".client_facing_stress_level_changed",
     "ClientFacingStressLevelChangedEventType": ".client_facing_stress_level_changed_event_type",
     "ClientFacingStressLevelHistoricalPullCompleted": ".client_facing_stress_level_historical_pull_completed",
+    "ClientFacingStressLevelHistoricalPullInProgress": ".client_facing_stress_level_historical_pull_in_progress",
     "ClientFacingStressLevelTimeseries": ".client_facing_stress_level_timeseries",
     "ClientFacingTeam": ".client_facing_team",
     "ClientFacingTestKitOrderDetails": ".client_facing_test_kit_order_details",
+    "ClientFacingTestkitFulfillment": ".client_facing_testkit_fulfillment",
+    "ClientFacingTestkitFulfillmentCancellationFailedEvent": ".client_facing_testkit_fulfillment_cancellation_failed_event",
+    "ClientFacingTestkitFulfillmentCreated": ".client_facing_testkit_fulfillment_created",
+    "ClientFacingTestkitFulfillmentItem": ".client_facing_testkit_fulfillment_item",
+    "ClientFacingTestkitFulfillmentParcel": ".client_facing_testkit_fulfillment_parcel",
+    "ClientFacingTestkitFulfillmentShipment": ".client_facing_testkit_fulfillment_shipment",
+    "ClientFacingTestkitFulfillmentSummary": ".client_facing_testkit_fulfillment_summary",
+    "ClientFacingTestkitFulfillmentUpdated": ".client_facing_testkit_fulfillment_updated",
     "ClientFacingTestkitOrder": ".client_facing_testkit_order",
+    "ClientFacingUnassignedOrderChanged": ".client_facing_unassigned_order_changed",
+    "ClientFacingUnassignedOrderChangedData": ".client_facing_unassigned_order_changed_data",
+    "ClientFacingUnassignedOrderChangedEventType": ".client_facing_unassigned_order_changed_event_type",
     "ClientFacingUser": ".client_facing_user",
     "ClientFacingUvExposureChanged": ".client_facing_uv_exposure_changed",
     "ClientFacingUvExposureChangedEventType": ".client_facing_uv_exposure_changed_event_type",
     "ClientFacingUvExposureHistoricalPullCompleted": ".client_facing_uv_exposure_historical_pull_completed",
+    "ClientFacingUvExposureHistoricalPullInProgress": ".client_facing_uv_exposure_historical_pull_in_progress",
     "ClientFacingUvExposureSample": ".client_facing_uv_exposure_sample",
     "ClientFacingVo2MaxChanged": ".client_facing_vo2max_changed",
     "ClientFacingVo2MaxChangedEventType": ".client_facing_vo2max_changed_event_type",
     "ClientFacingVo2MaxHistoricalPullCompleted": ".client_facing_vo2max_historical_pull_completed",
+    "ClientFacingVo2MaxHistoricalPullInProgress": ".client_facing_vo2max_historical_pull_in_progress",
     "ClientFacingVo2MaxTimeseries": ".client_facing_vo2max_timeseries",
     "ClientFacingWaistCircumferenceChanged": ".client_facing_waist_circumference_changed",
     "ClientFacingWaistCircumferenceChangedEventType": ".client_facing_waist_circumference_changed_event_type",
     "ClientFacingWaistCircumferenceHistoricalPullCompleted": ".client_facing_waist_circumference_historical_pull_completed",
+    "ClientFacingWaistCircumferenceHistoricalPullInProgress": ".client_facing_waist_circumference_historical_pull_in_progress",
     "ClientFacingWaistCircumferenceSample": ".client_facing_waist_circumference_sample",
     "ClientFacingWalkInOrderDetails": ".client_facing_walk_in_order_details",
     "ClientFacingWalkInTestOrder": ".client_facing_walk_in_test_order",
     "ClientFacingWaterChanged": ".client_facing_water_changed",
     "ClientFacingWaterChangedEventType": ".client_facing_water_changed_event_type",
     "ClientFacingWaterHistoricalPullCompleted": ".client_facing_water_historical_pull_completed",
+    "ClientFacingWaterHistoricalPullInProgress": ".client_facing_water_historical_pull_in_progress",
     "ClientFacingWaterTimeseries": ".client_facing_water_timeseries",
     "ClientFacingWeightChanged": ".client_facing_weight_changed",
     "ClientFacingWeightChangedEventType": ".client_facing_weight_changed_event_type",
     "ClientFacingWeightHistoricalPullCompleted": ".client_facing_weight_historical_pull_completed",
+    "ClientFacingWeightHistoricalPullInProgress": ".client_facing_weight_historical_pull_in_progress",
     "ClientFacingWheelchairPushChanged": ".client_facing_wheelchair_push_changed",
     "ClientFacingWheelchairPushChangedEventType": ".client_facing_wheelchair_push_changed_event_type",
     "ClientFacingWheelchairPushHistoricalPullCompleted": ".client_facing_wheelchair_push_historical_pull_completed",
+    "ClientFacingWheelchairPushHistoricalPullInProgress": ".client_facing_wheelchair_push_historical_pull_in_progress",
     "ClientFacingWheelchairPushSample": ".client_facing_wheelchair_push_sample",
     "ClientFacingWorkout": ".client_facing_workout",
     "ClientFacingWorkoutDistanceChanged": ".client_facing_workout_distance_changed",
     "ClientFacingWorkoutDistanceChangedEventType": ".client_facing_workout_distance_changed_event_type",
     "ClientFacingWorkoutDistanceHistoricalPullCompleted": ".client_facing_workout_distance_historical_pull_completed",
+    "ClientFacingWorkoutDistanceHistoricalPullInProgress": ".client_facing_workout_distance_historical_pull_in_progress",
     "ClientFacingWorkoutDistanceSample": ".client_facing_workout_distance_sample",
     "ClientFacingWorkoutDurationChanged": ".client_facing_workout_duration_changed",
     "ClientFacingWorkoutDurationChangedEventType": ".client_facing_workout_duration_changed_event_type",
     "ClientFacingWorkoutDurationHistoricalPullCompleted": ".client_facing_workout_duration_historical_pull_completed",
+    "ClientFacingWorkoutDurationHistoricalPullInProgress": ".client_facing_workout_duration_historical_pull_in_progress",
     "ClientFacingWorkoutDurationSample": ".client_facing_workout_duration_sample",
     "ClientFacingWorkoutDurationSampleIntensity": ".client_facing_workout_duration_sample_intensity",
     "ClientFacingWorkoutMap": ".client_facing_workout_map",
     "ClientFacingWorkoutStreamChanged": ".client_facing_workout_stream_changed",
     "ClientFacingWorkoutStreamChangedEventType": ".client_facing_workout_stream_changed_event_type",
     "ClientFacingWorkoutStreamHistoricalPullCompleted": ".client_facing_workout_stream_historical_pull_completed",
+    "ClientFacingWorkoutStreamHistoricalPullInProgress": ".client_facing_workout_stream_historical_pull_in_progress",
     "ClientFacingWorkoutSwimmingStrokeChanged": ".client_facing_workout_swimming_stroke_changed",
     "ClientFacingWorkoutSwimmingStrokeChangedEventType": ".client_facing_workout_swimming_stroke_changed_event_type",
     "ClientFacingWorkoutSwimmingStrokeHistoricalPullCompleted": ".client_facing_workout_swimming_stroke_historical_pull_completed",
+    "ClientFacingWorkoutSwimmingStrokeHistoricalPullInProgress": ".client_facing_workout_swimming_stroke_historical_pull_in_progress",
     "ClientFacingWorkoutSwimmingStrokeSample": ".client_facing_workout_swimming_stroke_sample",
     "ClientFacingWorkoutsChanged": ".client_facing_workouts_changed",
     "ClientFacingWorkoutsChangedEventType": ".client_facing_workouts_changed_event_type",
     "ClientFacingWorkoutsHistoricalPullCompleted": ".client_facing_workouts_historical_pull_completed",
+    "ClientFacingWorkoutsHistoricalPullInProgress": ".client_facing_workouts_historical_pull_in_progress",
     "ClientSleepCycleResponse": ".client_sleep_cycle_response",
     "ClientSleepResponse": ".client_sleep_response",
     "ClientUserIdConflict": ".client_user_id_conflict",
     "ClientUserIdConflictResponse": ".client_user_id_conflict_response",
     "ClientWorkoutResponse": ".client_workout_response",
     "ClinicalInformation": ".clinical_information",
+    "ClinicalReport": ".clinical_report",
+    "ClinicalReportAddress": ".clinical_report_address",
+    "ClinicalReportCode": ".clinical_report_code",
+    "ClinicalReportInformation": ".clinical_report_information",
+    "ClinicalReportLaboratory": ".clinical_report_laboratory",
+    "ClinicalReportName": ".clinical_report_name",
+    "ClinicalReportObservation": ".clinical_report_observation",
+    "ClinicalReportObservationInterpretation": ".clinical_report_observation_interpretation",
+    "ClinicalReportOrderedTest": ".clinical_report_ordered_test",
+    "ClinicalReportPatient": ".clinical_report_patient",
+    "ClinicalReportProvider": ".clinical_report_provider",
+    "ClinicalReportRelationship": ".clinical_report_relationship",
+    "ClinicalReportRelationshipType": ".clinical_report_relationship_type",
+    "ClinicalReportSpecimen": ".clinical_report_specimen",
+    "ClinicalReportSpecimenDetails": ".clinical_report_specimen_details",
+    "ClinicalReportTime": ".clinical_report_time",
+    "ClinicalReportTimePrecision": ".clinical_report_time_precision",
     "CollectionInferenceSource": ".collection_inference_source",
     "CompanyDetails": ".company_details",
     "CompendiumSearchLabs": ".compendium_search_labs",
@@ -1407,9 +1756,18 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ContraceptiveEntry": ".contraceptive_entry",
     "ContraceptiveEntryType": ".contraceptive_entry_type",
     "ConvertCompendiumResponse": ".convert_compendium_response",
+    "CreateFileUrlResponse": ".create_file_url_response",
+    "CreateTestkitFulfillmentErrorResponse": ".create_testkit_fulfillment_error_response",
+    "CreateTestkitFulfillmentErrorResponseErrorType": ".create_testkit_fulfillment_error_response_error_type",
+    "CreateTestkitFulfillmentItemBody": ".create_testkit_fulfillment_item_body",
+    "CreateTestkitFulfillmentResponse": ".create_testkit_fulfillment_response",
+    "CreateTestkitFulfillmentShippingDetails": ".create_testkit_fulfillment_shipping_details",
     "CreateUnmatchedResultTestResponse": ".create_unmatched_result_test_response",
     "CreateUserPortalUrlResponse": ".create_user_portal_url_response",
     "CriticalCarePricingCondition": ".critical_care_pricing_condition",
+    "CriticalMatchReviewDetails": ".critical_match_review_details",
+    "CriticalMatchReviewMarker": ".critical_match_review_marker",
+    "CriticalMatchReviewMarkerSourcesItem": ".critical_match_review_marker_sources_item",
     "DatePartExpr": ".date_part_expr",
     "DatePartExprArg": ".date_part_expr_arg",
     "DatePartExprDatePart": ".date_part_expr_date_part",
@@ -1443,9 +1801,14 @@ _dynamic_imports: typing.Dict[str, str] = {
     "GenderIdentity": ".gender_identity",
     "GenericPricingComponent": ".generic_pricing_component",
     "GenericPricingComponentPricing": ".generic_pricing_component_pricing",
+    "GetLabTestCollectionInstructionsResponse": ".get_lab_test_collection_instructions_response",
     "GetLabTestPricingResponse": ".get_lab_test_pricing_response",
+    "GetLabTestVersionHistoryResponse": ".get_lab_test_version_history_response",
     "GetMarkersResponse": ".get_markers_response",
+    "GetOrderClinicalReportResponse": ".get_order_clinical_report_response",
     "GetOrderCommunicationSettingsResponse": ".get_order_communication_settings_response",
+    "GetOrderCommunicationsResponse": ".get_order_communications_response",
+    "GetOrderPhlebotomyAppointmentCancellationReasonsResponse": ".get_order_phlebotomy_appointment_cancellation_reasons_response",
     "GetOrderTransactionResponse": ".get_order_transaction_response",
     "GetOrdersResponse": ".get_orders_response",
     "GetTeamLabAccountsResponse": ".get_team_lab_accounts_response",
@@ -1559,6 +1922,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "HealthInsuranceCreateRequestFrontImage": ".health_insurance_create_request_front_image",
     "HealthInsuranceCreateRequestPatientSignatureImage": ".health_insurance_create_request_patient_signature_image",
     "HistoricalPullCompleted": ".historical_pull_completed",
+    "HistoricalPullInProgress": ".historical_pull_in_progress",
     "HistoricalPullNonRetriableErrorDetails": ".historical_pull_non_retriable_error_details",
     "HistoricalPullRetriableErrorDetails": ".historical_pull_retriable_error_details",
     "HistoricalPullStatus": ".historical_pull_status",
@@ -1567,6 +1931,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "HomePregnancyTestEntryTestResult": ".home_pregnancy_test_entry_test_result",
     "HomeProgesteroneTestEntry": ".home_progesterone_test_entry",
     "HomeProgesteroneTestEntryTestResult": ".home_progesterone_test_entry_test_result",
+    "HostedCheckoutPayment": ".hosted_checkout_payment",
     "HttpValidationError": ".http_validation_error",
     "IcdExcludesViolation": ".icd_excludes_violation",
     "IcdExcludesWarning": ".icd_excludes_warning",
@@ -1581,6 +1946,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "IntervalTimeseriesExprTimeseries": ".interval_timeseries_expr_timeseries",
     "Jpeg": ".jpeg",
     "LabAccountDelegatedFlow": ".lab_account_delegated_flow",
+    "LabAccountOwner": ".lab_account_owner",
+    "LabAccountSelectionState": ".lab_account_selection_state",
     "LabAccountStatus": ".lab_account_status",
     "LabChargePricingComponent": ".lab_charge_pricing_component",
     "LabChargePricingComponentMarkerBreakdownValue": ".lab_charge_pricing_component_marker_breakdown_value",
@@ -1599,23 +1966,33 @@ _dynamic_imports: typing.Dict[str, str] = {
     "LabTestCollectionMethod": ".lab_test_collection_method",
     "LabTestGenerationMethodFilter": ".lab_test_generation_method_filter",
     "LabTestPanelPricing": ".lab_test_panel_pricing",
+    "LabTestPanelPricingComponentsItem": ".lab_test_panel_pricing_components_item",
     "LabTestPanelPricingMarkerBreakdownValue": ".lab_test_panel_pricing_marker_breakdown_value",
     "LabTestPanelPricingPricing": ".lab_test_panel_pricing_pricing",
+    "LabTestPromotion": ".lab_test_promotion",
+    "LabTestPromotionSource": ".lab_test_promotion_source",
     "LabTestResourcesResponse": ".lab_test_resources_response",
     "LabTestSampleType": ".lab_test_sample_type",
     "LabTestStatus": ".lab_test_status",
+    "LabTestVersionMarkerSummary": ".lab_test_version_marker_summary",
+    "LabTestVersionSummary": ".lab_test_version_summary",
     "Labs": ".labs",
     "LastAttempt": ".last_attempt",
     "LibreConfig": ".libre_config",
     "LinkTokenExchangeResponse": ".link_token_exchange_response",
+    "ListTestkitFulfillmentOrdersResponse": ".list_testkit_fulfillment_orders_response",
+    "ListTestkitFulfillmentsResponse": ".list_testkit_fulfillments_response",
+    "ListUnmatchedResultPhysiciansResponse": ".list_unmatched_result_physicians_response",
     "ListUnmatchedResultResponse": ".list_unmatched_result_response",
     "ListUnmatchedResultTestCasesResponse": ".list_unmatched_result_test_cases_response",
+    "ListUnmatchedResultUpdatesResponse": ".list_unmatched_result_updates_response",
     "LngLat": ".lng_lat",
     "LoincMatch": ".loinc_match",
     "Macros": ".macros",
     "MarkerPricingConditions": ".marker_pricing_conditions",
     "MarkerPricingResponse": ".marker_pricing_response",
     "MarkerPricingResponseDataValue": ".marker_pricing_response_data_value",
+    "MarkerRestriction": ".marker_restriction",
     "MarkerType": ".marker_type",
     "MatchCandidateConfidenceLevel": ".match_candidate_confidence_level",
     "MatchCandidateReasonCode": ".match_candidate_reason_code",
@@ -1626,9 +2003,11 @@ _dynamic_imports: typing.Dict[str, str] = {
     "MatchReviewLab": ".match_review_lab",
     "MatchReviewMarker": ".match_review_marker",
     "MatchReviewPatient": ".match_review_patient",
+    "MatchReviewPhysician": ".match_review_physician",
     "MatchReviewResolutionAction": ".match_review_resolution_action",
     "MatchReviewStatus": ".match_review_status",
     "MatchReviewStatusFilter": ".match_review_status_filter",
+    "MatchReviewTransitionStatus": ".match_review_transition_status",
     "MatchReviewWebhookPayload": ".match_review_webhook_payload",
     "MatchSubReasonCode": ".match_sub_reason_code",
     "McBasalBodyTemperatureFieldExpr": ".mc_basal_body_temperature_field_expr",
@@ -1662,18 +2041,24 @@ _dynamic_imports: typing.Dict[str, str] = {
     "Micros": ".micros",
     "Minerals": ".minerals",
     "MissingBiomarkerResult": ".missing_biomarker_result",
-    "NotFoundErrorBody": ".not_found_error_body",
     "NoteTimeseriesExpr": ".note_timeseries_expr",
     "NoteTimeseriesExprField": ".note_timeseries_expr_field",
     "OAuthProviders": ".o_auth_providers",
     "OrderActivationType": ".order_activation_type",
+    "OrderCommunicationFailureReason": ".order_communication_failure_reason",
+    "OrderCommunicationMessageType": ".order_communication_message_type",
+    "OrderCommunicationStatus": ".order_communication_status",
+    "OrderCommunicationType": ".order_communication_type",
     "OrderLowLevelStatus": ".order_low_level_status",
     "OrderMarkerTrackingStatus": ".order_marker_tracking_status",
     "OrderOrigin": ".order_origin",
+    "OrderSetFastingRequirement": ".order_set_fasting_requirement",
+    "OrderSetParameters": ".order_set_parameters",
     "OrderSetPricing": ".order_set_pricing",
     "OrderSetPricingAggregatePricing": ".order_set_pricing_aggregate_pricing",
     "OrderSetPricingComponentsItem": ".order_set_pricing_components_item",
     "OrderSetRequest": ".order_set_request",
+    "OrderStateIncompatibleResponse": ".order_state_incompatible_response",
     "OrderStatus": ".order_status",
     "OrderStatusDetail": ".order_status_detail",
     "OrderSummary": ".order_summary",
@@ -1701,12 +2086,19 @@ _dynamic_imports: typing.Dict[str, str] = {
     "PatientAddress": ".patient_address",
     "PatientAddressCompatible": ".patient_address_compatible",
     "PatientAddressWithValidation": ".patient_address_with_validation",
+    "PatientCommunicationChannel": ".patient_communication_channel",
+    "PatientCommunicationOverride": ".patient_communication_override",
     "PatientDetailsWithValidation": ".patient_details_with_validation",
+    "PatientPhoneNumberNotFoundResponse": ".patient_phone_number_not_found_response",
     "PayorCodeExternalProvider": ".payor_code_external_provider",
+    "PayoutTier": ".payout_tier",
     "PerLabCandidate": ".per_lab_candidate",
     "PerformingLaboratory": ".performing_laboratory",
     "Period": ".period",
     "PeriodUnit": ".period_unit",
+    "PhlebotomyAppointmentAvailabilityInvalidResponse": ".phlebotomy_appointment_availability_invalid_response",
+    "PhlebotomyAppointmentAvailabilityInvalidResponseErrorType": ".phlebotomy_appointment_availability_invalid_response_error_type",
+    "PhlebotomyAppointmentCancellationReasonCode": ".phlebotomy_appointment_cancellation_reason_code",
     "PhlebotomyAreaInfo": ".phlebotomy_area_info",
     "PhlebotomyProviderInfo": ".phlebotomy_provider_info",
     "PhysicianCreateRequest": ".physician_create_request",
@@ -1715,6 +2107,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "Placeholder": ".placeholder",
     "Png": ".png",
     "PostOrderResponse": ".post_order_response",
+    "PreferredLanguage": ".preferred_language",
     "PricingComponentId": ".pricing_component_id",
     "PricingModifierComponentPricingConditions": ".pricing_modifier_component_pricing_conditions",
     "PricingModifierComponentPricingConditionsDeltaAmountMinor": ".pricing_modifier_component_pricing_conditions_delta_amount_minor",
@@ -1735,6 +2128,9 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ProviderMfaRequest": ".provider_mfa_request",
     "ProviderMfaRequestMethod": ".provider_mfa_request_method",
     "Providers": ".providers",
+    "PscAppointmentAvailabilityInvalidResponse": ".psc_appointment_availability_invalid_response",
+    "PscAppointmentAvailabilityNotFoundResponse": ".psc_appointment_availability_not_found_response",
+    "PscAppointmentAvailabilityNotFoundResponseErrorType": ".psc_appointment_availability_not_found_response_error_type",
     "PscAreaInfo": ".psc_area_info",
     "PscAreaInfoDetails": ".psc_area_info_details",
     "PscInfo": ".psc_info",
@@ -1753,6 +2149,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "RawDevice": ".raw_device",
     "RawDevicesResponse": ".raw_devices_response",
     "RawProfile": ".raw_profile",
+    "RawResultPatientAddress": ".raw_result_patient_address",
     "RawSleep": ".raw_sleep",
     "RawSleepResponse": ".raw_sleep_response",
     "RawWorkout": ".raw_workout",
@@ -1764,6 +2161,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "ReliabilityColumnExpr": ".reliability_column_expr",
     "ReliabilityColumnExprReliability": ".reliability_column_expr_reliability",
     "ResendWebhookResponse": ".resend_webhook_response",
+    "ResolveLabTestTemplateResponse": ".resolve_lab_test_template_response",
     "ResourceAvailability": ".resource_availability",
     "ResponsibleRelationship": ".responsible_relationship",
     "ResultMetadata": ".result_metadata",
@@ -1788,6 +2186,9 @@ _dynamic_imports: typing.Dict[str, str] = {
     "SexualOrientation": ".sexual_orientation",
     "ShippingAddress": ".shipping_address",
     "ShippingAddressWithValidation": ".shipping_address_with_validation",
+    "SimulateOrderProcessResponse": ".simulate_order_process_response",
+    "SimulateOrderProcessResponseErrorType": ".simulate_order_process_response_error_type",
+    "SimulationDataSource": ".simulation_data_source",
     "SimulationFlags": ".simulation_flags",
     "SingleHistoricalPullStatistics": ".single_historical_pull_statistics",
     "SingleHistoricalPullStatisticsErrorDetails": ".single_historical_pull_statistics_error_details",
@@ -1808,15 +2209,22 @@ _dynamic_imports: typing.Dict[str, str] = {
     "SourceType": ".source_type",
     "SpecifiedPricingComponentPricingConditions": ".specified_pricing_component_pricing_conditions",
     "SpecifiedPricingMarkerPricingConditions": ".specified_pricing_marker_pricing_conditions",
+    "StripePaymentIntentPayment": ".stripe_payment_intent_payment",
     "TeamConfig": ".team_config",
     "TemperatureTimeseriesExpr": ".temperature_timeseries_expr",
     "TemperatureTimeseriesExprField": ".temperature_timeseries_expr_field",
     "TemperatureTimeseriesExprTimeseries": ".temperature_timeseries_expr_timeseries",
+    "TestkitFulfillmentCancellationFailed": ".testkit_fulfillment_cancellation_failed",
+    "TestkitFulfillmentDeliveryStatus": ".testkit_fulfillment_delivery_status",
+    "TestkitFulfillmentStatus": ".testkit_fulfillment_status",
+    "TestkitFulfillmentSubmissionStatus": ".testkit_fulfillment_submission_status",
     "TimeSlot": ".time_slot",
     "TimeseriesMetricPoint": ".timeseries_metric_point",
     "TimeseriesResource": ".timeseries_resource",
     "TraceElements": ".trace_elements",
     "UnmatchedResult": ".unmatched_result",
+    "UnmatchedResultLatestActivityActorType": ".unmatched_result_latest_activity_actor_type",
+    "UnmatchedResultPhysicianCount": ".unmatched_result_physician_count",
     "UnmatchedResultResolutionAction": ".unmatched_result_resolution_action",
     "UnmatchedResultTestCase": ".unmatched_result_test_case",
     "UnmatchedResultTestCaseDefinition": ".unmatched_result_test_case_definition",
@@ -1825,6 +2233,9 @@ _dynamic_imports: typing.Dict[str, str] = {
     "UnmatchedResultTestOrderSource": ".unmatched_result_test_order_source",
     "UnmatchedResultTestRunStatus": ".unmatched_result_test_run_status",
     "UnmatchedResultTestStage": ".unmatched_result_test_stage",
+    "UnmatchedResultUpdate": ".unmatched_result_update",
+    "UnmatchedResultUpdateActorType": ".unmatched_result_update_actor_type",
+    "UnmatchedResultUpdateStatus": ".unmatched_result_update_status",
     "UnnestExpr": ".unnest_expr",
     "UnnestExprUnnest": ".unnest_expr_unnest",
     "UnrecognizedValueMacroExpr": ".unrecognized_value_macro_expr",
@@ -1834,6 +2245,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "UsState": ".us_state",
     "UsStatePricingCondition": ".us_state_pricing_condition",
     "UserAddress": ".user_address",
+    "UserDemographicsNotFoundResponse": ".user_demographics_not_found_response",
     "UserHistoricalPullsResponse": ".user_historical_pulls_response",
     "UserInfo": ".user_info",
     "UserRefreshErrorResponse": ".user_refresh_error_response",
@@ -1850,6 +2262,8 @@ _dynamic_imports: typing.Dict[str, str] = {
     "VitalSleepStage": ".vital_sleep_stage",
     "VitalTokenCreatedResponse": ".vital_token_created_response",
     "Vitamins": ".vitamins",
+    "VolumeAssumption": ".volume_assumption",
+    "VolumePricingTier": ".volume_pricing_tier",
     "WalkInCollectionNetworkSlug": ".walk_in_collection_network_slug",
     "WorkoutColumnExpr": ".workout_column_expr",
     "WorkoutColumnExprWorkout": ".workout_column_expr_workout",
@@ -1903,6 +2317,7 @@ __all__ = [
     "AoEAnswer",
     "AppointmentAvailabilitySlots",
     "AppointmentBookingRequest",
+    "AppointmentEventCancellationReason",
     "AppointmentEventStatus",
     "AppointmentLocation",
     "AppointmentProvider",
@@ -1937,13 +2352,22 @@ __all__ = [
     "CervicalMucusEntry",
     "CervicalMucusEntryQuality",
     "CheckoutAppointmentHoldStatus",
+    "CheckoutPatientExperience",
     "CheckoutQuote",
     "CheckoutQuoteLineItem",
     "CheckoutQuoteLineItemCode",
+    "CheckoutQuoteLinePayee",
+    "CheckoutQuotePayeeType",
     "CheckoutSession",
+    "CheckoutSessionAppointment",
     "CheckoutSessionPayment",
-    "CheckoutSessionPaymentMethod",
+    "CheckoutSessionPaymentFlow",
+    "CheckoutSessionPaymentHandoff",
+    "CheckoutSessionPaymentHandoff_HostedCheckout",
+    "CheckoutSessionPaymentHandoff_StripePaymentIntent",
     "CheckoutSessionStatus",
+    "CheckoutSptRedemption",
+    "CheckoutSptRedemptionStatus",
     "ChronotypeValueMacroExpr",
     "ClientActivityResponse",
     "ClientBodyResponse",
@@ -1952,64 +2376,80 @@ __all__ = [
     "ClientFacingActivityChanged",
     "ClientFacingActivityChangedEventType",
     "ClientFacingActivityHistoricalPullCompleted",
+    "ClientFacingActivityHistoricalPullInProgress",
     "ClientFacingAfibBurdenChanged",
     "ClientFacingAfibBurdenChangedEventType",
     "ClientFacingAfibBurdenHistoricalPullCompleted",
+    "ClientFacingAfibBurdenHistoricalPullInProgress",
     "ClientFacingApiKey",
     "ClientFacingAppointment",
     "ClientFacingAppointmentCancellationReason",
     "ClientFacingAppointmentChanged",
     "ClientFacingAppointmentChangedEventType",
     "ClientFacingAppointmentEvent",
+    "ClientFacingAssignedOrderChanged",
+    "ClientFacingAssignedOrderChangedData",
+    "ClientFacingAssignedOrderChangedEventType",
     "ClientFacingAtHomePhlebotomyOrder",
     "ClientFacingAtHomePhlebotomyOrderDetails",
     "ClientFacingBasalBodyTemperatureChanged",
     "ClientFacingBasalBodyTemperatureChangedEventType",
     "ClientFacingBasalBodyTemperatureHistoricalPullCompleted",
+    "ClientFacingBasalBodyTemperatureHistoricalPullInProgress",
     "ClientFacingBasalBodyTemperatureSample",
     "ClientFacingBloodOxygenChanged",
     "ClientFacingBloodOxygenChangedEventType",
     "ClientFacingBloodOxygenHistoricalPullCompleted",
+    "ClientFacingBloodOxygenHistoricalPullInProgress",
     "ClientFacingBloodOxygenTimeseries",
     "ClientFacingBloodPressureChanged",
     "ClientFacingBloodPressureChangedEventType",
     "ClientFacingBloodPressureHistoricalPullCompleted",
+    "ClientFacingBloodPressureHistoricalPullInProgress",
     "ClientFacingBloodPressureTimeseries",
     "ClientFacingBody",
     "ClientFacingBodyChanged",
     "ClientFacingBodyChangedEventType",
     "ClientFacingBodyFatTimeseries",
     "ClientFacingBodyHistoricalPullCompleted",
+    "ClientFacingBodyHistoricalPullInProgress",
     "ClientFacingBodyMassIndexChanged",
     "ClientFacingBodyMassIndexChangedEventType",
     "ClientFacingBodyMassIndexHistoricalPullCompleted",
+    "ClientFacingBodyMassIndexHistoricalPullInProgress",
     "ClientFacingBodyMassIndexSample",
     "ClientFacingBodyTemperatureChanged",
     "ClientFacingBodyTemperatureChangedEventType",
     "ClientFacingBodyTemperatureDeltaChanged",
     "ClientFacingBodyTemperatureDeltaChangedEventType",
     "ClientFacingBodyTemperatureDeltaHistoricalPullCompleted",
+    "ClientFacingBodyTemperatureDeltaHistoricalPullInProgress",
     "ClientFacingBodyTemperatureDeltaSample",
     "ClientFacingBodyTemperatureDeltaSampleSensorLocation",
     "ClientFacingBodyTemperatureHistoricalPullCompleted",
+    "ClientFacingBodyTemperatureHistoricalPullInProgress",
     "ClientFacingBodyTemperatureSample",
     "ClientFacingBodyTemperatureSampleSensorLocation",
     "ClientFacingBodyWeightTimeseries",
     "ClientFacingCaffeineChanged",
     "ClientFacingCaffeineChangedEventType",
     "ClientFacingCaffeineHistoricalPullCompleted",
+    "ClientFacingCaffeineHistoricalPullInProgress",
     "ClientFacingCaffeineTimeseries",
     "ClientFacingCaloriesActiveChanged",
     "ClientFacingCaloriesActiveChangedEventType",
     "ClientFacingCaloriesActiveHistoricalPullCompleted",
+    "ClientFacingCaloriesActiveHistoricalPullInProgress",
     "ClientFacingCaloriesActiveTimeseries",
     "ClientFacingCaloriesBasalChanged",
     "ClientFacingCaloriesBasalChangedEventType",
     "ClientFacingCaloriesBasalHistoricalPullCompleted",
+    "ClientFacingCaloriesBasalHistoricalPullInProgress",
     "ClientFacingCaloriesBasalTimeseries",
     "ClientFacingCarbohydratesChanged",
     "ClientFacingCarbohydratesChangedEventType",
     "ClientFacingCarbohydratesHistoricalPullCompleted",
+    "ClientFacingCarbohydratesHistoricalPullInProgress",
     "ClientFacingCarbohydratesSample",
     "ClientFacingCheckoutQuoteCreated",
     "ClientFacingCheckoutSessionCreated",
@@ -2017,6 +2457,7 @@ __all__ = [
     "ClientFacingCholesterolChanged",
     "ClientFacingCholesterolChangedEventType",
     "ClientFacingCholesterolHistoricalPullCompleted",
+    "ClientFacingCholesterolHistoricalPullInProgress",
     "ClientFacingCholesterolTimeseries",
     "ClientFacingConnectionErrorDetails",
     "ClientFacingConnectionErrorDetailsErrorType",
@@ -2026,21 +2467,25 @@ __all__ = [
     "ClientFacingDaylightExposureChanged",
     "ClientFacingDaylightExposureChangedEventType",
     "ClientFacingDaylightExposureHistoricalPullCompleted",
+    "ClientFacingDaylightExposureHistoricalPullInProgress",
     "ClientFacingDaylightExposureSample",
     "ClientFacingDevice",
     "ClientFacingDeviceChanged",
     "ClientFacingDeviceChangedEventType",
+    "ClientFacingDeviceLegacyHistoricalPullInProgress",
     "ClientFacingDeviceSourceType",
     "ClientFacingDiagnosisInformation",
     "ClientFacingDistanceChanged",
     "ClientFacingDistanceChangedEventType",
     "ClientFacingDistanceHistoricalPullCompleted",
+    "ClientFacingDistanceHistoricalPullInProgress",
     "ClientFacingDistanceTimeseries",
     "ClientFacingElectrocardiogram",
     "ClientFacingElectrocardiogramChanged",
     "ClientFacingElectrocardiogramChangedEventType",
     "ClientFacingElectrocardiogramClassification",
     "ClientFacingElectrocardiogramHistoricalPullCompleted",
+    "ClientFacingElectrocardiogramHistoricalPullInProgress",
     "ClientFacingElectrocardiogramInconclusiveCause",
     "ClientFacingElectrocardiogramResponse",
     "ClientFacingElectrocardiogramSourceProvider",
@@ -2048,68 +2493,84 @@ __all__ = [
     "ClientFacingElectrocardiogramVoltageChanged",
     "ClientFacingElectrocardiogramVoltageChangedEventType",
     "ClientFacingElectrocardiogramVoltageHistoricalPullCompleted",
+    "ClientFacingElectrocardiogramVoltageHistoricalPullInProgress",
     "ClientFacingElectrocardiogramVoltageTimeseries",
     "ClientFacingFallChanged",
     "ClientFacingFallChangedEventType",
     "ClientFacingFallHistoricalPullCompleted",
+    "ClientFacingFallHistoricalPullInProgress",
     "ClientFacingFallSample",
     "ClientFacingFatChanged",
     "ClientFacingFatChangedEventType",
     "ClientFacingFatHistoricalPullCompleted",
+    "ClientFacingFatHistoricalPullInProgress",
     "ClientFacingFloorsClimbedChanged",
     "ClientFacingFloorsClimbedChangedEventType",
     "ClientFacingFloorsClimbedHistoricalPullCompleted",
+    "ClientFacingFloorsClimbedHistoricalPullInProgress",
     "ClientFacingFloorsClimbedTimeseries",
     "ClientFacingFood",
     "ClientFacingForcedExpiratoryVolume1Changed",
     "ClientFacingForcedExpiratoryVolume1ChangedEventType",
     "ClientFacingForcedExpiratoryVolume1HistoricalPullCompleted",
+    "ClientFacingForcedExpiratoryVolume1HistoricalPullInProgress",
     "ClientFacingForcedExpiratoryVolume1Sample",
     "ClientFacingForcedVitalCapacityChanged",
     "ClientFacingForcedVitalCapacityChangedEventType",
     "ClientFacingForcedVitalCapacityHistoricalPullCompleted",
+    "ClientFacingForcedVitalCapacityHistoricalPullInProgress",
     "ClientFacingForcedVitalCapacitySample",
     "ClientFacingGlucoseChanged",
     "ClientFacingGlucoseChangedEventType",
     "ClientFacingGlucoseHistoricalPullCompleted",
+    "ClientFacingGlucoseHistoricalPullInProgress",
     "ClientFacingGlucoseTimeseries",
     "ClientFacingHandwashingChanged",
     "ClientFacingHandwashingChangedEventType",
     "ClientFacingHandwashingHistoricalPullCompleted",
+    "ClientFacingHandwashingHistoricalPullInProgress",
     "ClientFacingHandwashingSample",
     "ClientFacingHeartRate",
     "ClientFacingHeartRateAlertChanged",
     "ClientFacingHeartRateAlertChangedEventType",
     "ClientFacingHeartRateAlertHistoricalPullCompleted",
+    "ClientFacingHeartRateAlertHistoricalPullInProgress",
     "ClientFacingHeartRateAlertSample",
     "ClientFacingHeartRateAlertSampleType",
     "ClientFacingHeartRateRecoveryOneMinuteChanged",
     "ClientFacingHeartRateRecoveryOneMinuteChangedEventType",
     "ClientFacingHeartRateRecoveryOneMinuteHistoricalPullCompleted",
+    "ClientFacingHeartRateRecoveryOneMinuteHistoricalPullInProgress",
     "ClientFacingHeartRateRecoveryOneMinuteSample",
     "ClientFacingHeartRateTimeseries",
     "ClientFacingHeartrateChanged",
     "ClientFacingHeartrateChangedEventType",
     "ClientFacingHeartrateHistoricalPullCompleted",
+    "ClientFacingHeartrateHistoricalPullInProgress",
     "ClientFacingHrvChanged",
     "ClientFacingHrvChangedEventType",
     "ClientFacingHrvHistoricalPullCompleted",
+    "ClientFacingHrvHistoricalPullInProgress",
     "ClientFacingHrvTimeseries",
     "ClientFacingIgeChanged",
     "ClientFacingIgeChangedEventType",
     "ClientFacingIgeHistoricalPullCompleted",
+    "ClientFacingIgeHistoricalPullInProgress",
     "ClientFacingIgeTimeseries",
     "ClientFacingIggChanged",
     "ClientFacingIggChangedEventType",
     "ClientFacingIggHistoricalPullCompleted",
+    "ClientFacingIggHistoricalPullInProgress",
     "ClientFacingIggTimeseries",
     "ClientFacingInhalerUsageChanged",
     "ClientFacingInhalerUsageChangedEventType",
     "ClientFacingInhalerUsageHistoricalPullCompleted",
+    "ClientFacingInhalerUsageHistoricalPullInProgress",
     "ClientFacingInhalerUsageSample",
     "ClientFacingInsulinInjectionChanged",
     "ClientFacingInsulinInjectionChangedEventType",
     "ClientFacingInsulinInjectionHistoricalPullCompleted",
+    "ClientFacingInsulinInjectionHistoricalPullInProgress",
     "ClientFacingInsulinInjectionSample",
     "ClientFacingInsulinInjectionSampleBolusPurpose",
     "ClientFacingInsulinInjectionSampleDeliveryForm",
@@ -2126,6 +2587,7 @@ __all__ = [
     "ClientFacingLeanBodyMassChanged",
     "ClientFacingLeanBodyMassChangedEventType",
     "ClientFacingLeanBodyMassHistoricalPullCompleted",
+    "ClientFacingLeanBodyMassHistoricalPullInProgress",
     "ClientFacingLeanBodyMassSample",
     "ClientFacingLoinc",
     "ClientFacingMarker",
@@ -2135,27 +2597,31 @@ __all__ = [
     "ClientFacingMealChanged",
     "ClientFacingMealChangedEventType",
     "ClientFacingMealHistoricalPullCompleted",
+    "ClientFacingMealHistoricalPullInProgress",
     "ClientFacingMealResponse",
     "ClientFacingMenstrualCycle",
     "ClientFacingMenstrualCycleChanged",
     "ClientFacingMenstrualCycleChangedEventType",
     "ClientFacingMenstrualCycleHistoricalPullCompleted",
+    "ClientFacingMenstrualCycleHistoricalPullInProgress",
     "ClientFacingMenstrualCycleSourceProvider",
     "ClientFacingMenstrualCycleSourceType",
     "ClientFacingMindfulnessMinutesChanged",
     "ClientFacingMindfulnessMinutesChangedEventType",
     "ClientFacingMindfulnessMinutesHistoricalPullCompleted",
+    "ClientFacingMindfulnessMinutesHistoricalPullInProgress",
     "ClientFacingMindfulnessMinutesTimeseries",
     "ClientFacingNoteChanged",
     "ClientFacingNoteChangedEventType",
     "ClientFacingNoteHistoricalPullCompleted",
+    "ClientFacingNoteHistoricalPullInProgress",
     "ClientFacingNoteSample",
     "ClientFacingNoteSampleTagsItem",
     "ClientFacingOnSiteCollectionOrder",
     "ClientFacingOnSiteCollectionOrderDetails",
     "ClientFacingOrder",
     "ClientFacingOrderChanged",
-    "ClientFacingOrderChangedEventType",
+    "ClientFacingOrderCommunication",
     "ClientFacingOrderDetails",
     "ClientFacingOrderDetails_AtHomePhlebotomy",
     "ClientFacingOrderDetails_OnSiteCollection",
@@ -2173,12 +2639,15 @@ __all__ = [
     "ClientFacingPeakExpiratoryFlowRateChanged",
     "ClientFacingPeakExpiratoryFlowRateChangedEventType",
     "ClientFacingPeakExpiratoryFlowRateHistoricalPullCompleted",
+    "ClientFacingPeakExpiratoryFlowRateHistoricalPullInProgress",
     "ClientFacingPeakExpiratoryFlowRateSample",
+    "ClientFacingPhlebotomyAppointmentCancellationReason",
     "ClientFacingPhysician",
     "ClientFacingProfile",
     "ClientFacingProfileChanged",
     "ClientFacingProfileChangedEventType",
     "ClientFacingProfileHistoricalPullCompleted",
+    "ClientFacingProfileHistoricalPullInProgress",
     "ClientFacingProvider",
     "ClientFacingProviderConnectionCreatedEvent",
     "ClientFacingProviderConnectionErrorEvent",
@@ -2188,6 +2657,7 @@ __all__ = [
     "ClientFacingRespiratoryRateChanged",
     "ClientFacingRespiratoryRateChangedEventType",
     "ClientFacingRespiratoryRateHistoricalPullCompleted",
+    "ClientFacingRespiratoryRateHistoricalPullInProgress",
     "ClientFacingRespiratoryRateTimeseries",
     "ClientFacingResult",
     "ClientFacingSampleGroupingKeys",
@@ -2197,10 +2667,12 @@ __all__ = [
     "ClientFacingSleepApneaAlertChanged",
     "ClientFacingSleepApneaAlertChangedEventType",
     "ClientFacingSleepApneaAlertHistoricalPullCompleted",
+    "ClientFacingSleepApneaAlertHistoricalPullInProgress",
     "ClientFacingSleepApneaAlertSample",
     "ClientFacingSleepBreathingDisturbanceChanged",
     "ClientFacingSleepBreathingDisturbanceChangedEventType",
     "ClientFacingSleepBreathingDisturbanceHistoricalPullCompleted",
+    "ClientFacingSleepBreathingDisturbanceHistoricalPullInProgress",
     "ClientFacingSleepBreathingDisturbanceSample",
     "ClientFacingSleepBreathingDisturbanceSampleType",
     "ClientFacingSleepChanged",
@@ -2209,24 +2681,29 @@ __all__ = [
     "ClientFacingSleepCycleChanged",
     "ClientFacingSleepCycleChangedEventType",
     "ClientFacingSleepCycleHistoricalPullCompleted",
+    "ClientFacingSleepCycleHistoricalPullInProgress",
     "ClientFacingSleepCycleSourceProvider",
     "ClientFacingSleepCycleSourceType",
     "ClientFacingSleepHistoricalPullCompleted",
+    "ClientFacingSleepHistoricalPullInProgress",
     "ClientFacingSleepStream",
     "ClientFacingSource",
     "ClientFacingSport",
     "ClientFacingStandDurationChanged",
     "ClientFacingStandDurationChangedEventType",
     "ClientFacingStandDurationHistoricalPullCompleted",
+    "ClientFacingStandDurationHistoricalPullInProgress",
     "ClientFacingStandDurationSample",
     "ClientFacingStandHourChanged",
     "ClientFacingStandHourChangedEventType",
     "ClientFacingStandHourHistoricalPullCompleted",
+    "ClientFacingStandHourHistoricalPullInProgress",
     "ClientFacingStandHourSample",
     "ClientFacingStandHourSampleType",
     "ClientFacingStepsChanged",
     "ClientFacingStepsChangedEventType",
     "ClientFacingStepsHistoricalPullCompleted",
+    "ClientFacingStepsHistoricalPullInProgress",
     "ClientFacingStepsTimeseries",
     "ClientFacingStream",
     "ClientFacingStreamAltitude",
@@ -2242,63 +2719,103 @@ __all__ = [
     "ClientFacingStressLevelChanged",
     "ClientFacingStressLevelChangedEventType",
     "ClientFacingStressLevelHistoricalPullCompleted",
+    "ClientFacingStressLevelHistoricalPullInProgress",
     "ClientFacingStressLevelTimeseries",
     "ClientFacingTeam",
     "ClientFacingTestKitOrderDetails",
+    "ClientFacingTestkitFulfillment",
+    "ClientFacingTestkitFulfillmentCancellationFailedEvent",
+    "ClientFacingTestkitFulfillmentCreated",
+    "ClientFacingTestkitFulfillmentItem",
+    "ClientFacingTestkitFulfillmentParcel",
+    "ClientFacingTestkitFulfillmentShipment",
+    "ClientFacingTestkitFulfillmentSummary",
+    "ClientFacingTestkitFulfillmentUpdated",
     "ClientFacingTestkitOrder",
+    "ClientFacingUnassignedOrderChanged",
+    "ClientFacingUnassignedOrderChangedData",
+    "ClientFacingUnassignedOrderChangedEventType",
     "ClientFacingUser",
     "ClientFacingUvExposureChanged",
     "ClientFacingUvExposureChangedEventType",
     "ClientFacingUvExposureHistoricalPullCompleted",
+    "ClientFacingUvExposureHistoricalPullInProgress",
     "ClientFacingUvExposureSample",
     "ClientFacingVo2MaxChanged",
     "ClientFacingVo2MaxChangedEventType",
     "ClientFacingVo2MaxHistoricalPullCompleted",
+    "ClientFacingVo2MaxHistoricalPullInProgress",
     "ClientFacingVo2MaxTimeseries",
     "ClientFacingWaistCircumferenceChanged",
     "ClientFacingWaistCircumferenceChangedEventType",
     "ClientFacingWaistCircumferenceHistoricalPullCompleted",
+    "ClientFacingWaistCircumferenceHistoricalPullInProgress",
     "ClientFacingWaistCircumferenceSample",
     "ClientFacingWalkInOrderDetails",
     "ClientFacingWalkInTestOrder",
     "ClientFacingWaterChanged",
     "ClientFacingWaterChangedEventType",
     "ClientFacingWaterHistoricalPullCompleted",
+    "ClientFacingWaterHistoricalPullInProgress",
     "ClientFacingWaterTimeseries",
     "ClientFacingWeightChanged",
     "ClientFacingWeightChangedEventType",
     "ClientFacingWeightHistoricalPullCompleted",
+    "ClientFacingWeightHistoricalPullInProgress",
     "ClientFacingWheelchairPushChanged",
     "ClientFacingWheelchairPushChangedEventType",
     "ClientFacingWheelchairPushHistoricalPullCompleted",
+    "ClientFacingWheelchairPushHistoricalPullInProgress",
     "ClientFacingWheelchairPushSample",
     "ClientFacingWorkout",
     "ClientFacingWorkoutDistanceChanged",
     "ClientFacingWorkoutDistanceChangedEventType",
     "ClientFacingWorkoutDistanceHistoricalPullCompleted",
+    "ClientFacingWorkoutDistanceHistoricalPullInProgress",
     "ClientFacingWorkoutDistanceSample",
     "ClientFacingWorkoutDurationChanged",
     "ClientFacingWorkoutDurationChangedEventType",
     "ClientFacingWorkoutDurationHistoricalPullCompleted",
+    "ClientFacingWorkoutDurationHistoricalPullInProgress",
     "ClientFacingWorkoutDurationSample",
     "ClientFacingWorkoutDurationSampleIntensity",
     "ClientFacingWorkoutMap",
     "ClientFacingWorkoutStreamChanged",
     "ClientFacingWorkoutStreamChangedEventType",
     "ClientFacingWorkoutStreamHistoricalPullCompleted",
+    "ClientFacingWorkoutStreamHistoricalPullInProgress",
     "ClientFacingWorkoutSwimmingStrokeChanged",
     "ClientFacingWorkoutSwimmingStrokeChangedEventType",
     "ClientFacingWorkoutSwimmingStrokeHistoricalPullCompleted",
+    "ClientFacingWorkoutSwimmingStrokeHistoricalPullInProgress",
     "ClientFacingWorkoutSwimmingStrokeSample",
     "ClientFacingWorkoutsChanged",
     "ClientFacingWorkoutsChangedEventType",
     "ClientFacingWorkoutsHistoricalPullCompleted",
+    "ClientFacingWorkoutsHistoricalPullInProgress",
     "ClientSleepCycleResponse",
     "ClientSleepResponse",
     "ClientUserIdConflict",
     "ClientUserIdConflictResponse",
     "ClientWorkoutResponse",
     "ClinicalInformation",
+    "ClinicalReport",
+    "ClinicalReportAddress",
+    "ClinicalReportCode",
+    "ClinicalReportInformation",
+    "ClinicalReportLaboratory",
+    "ClinicalReportName",
+    "ClinicalReportObservation",
+    "ClinicalReportObservationInterpretation",
+    "ClinicalReportOrderedTest",
+    "ClinicalReportPatient",
+    "ClinicalReportProvider",
+    "ClinicalReportRelationship",
+    "ClinicalReportRelationshipType",
+    "ClinicalReportSpecimen",
+    "ClinicalReportSpecimenDetails",
+    "ClinicalReportTime",
+    "ClinicalReportTimePrecision",
     "CollectionInferenceSource",
     "CompanyDetails",
     "CompendiumSearchLabs",
@@ -2314,9 +2831,18 @@ __all__ = [
     "ContraceptiveEntry",
     "ContraceptiveEntryType",
     "ConvertCompendiumResponse",
+    "CreateFileUrlResponse",
+    "CreateTestkitFulfillmentErrorResponse",
+    "CreateTestkitFulfillmentErrorResponseErrorType",
+    "CreateTestkitFulfillmentItemBody",
+    "CreateTestkitFulfillmentResponse",
+    "CreateTestkitFulfillmentShippingDetails",
     "CreateUnmatchedResultTestResponse",
     "CreateUserPortalUrlResponse",
     "CriticalCarePricingCondition",
+    "CriticalMatchReviewDetails",
+    "CriticalMatchReviewMarker",
+    "CriticalMatchReviewMarkerSourcesItem",
     "DatePartExpr",
     "DatePartExprArg",
     "DatePartExprDatePart",
@@ -2350,9 +2876,14 @@ __all__ = [
     "GenderIdentity",
     "GenericPricingComponent",
     "GenericPricingComponentPricing",
+    "GetLabTestCollectionInstructionsResponse",
     "GetLabTestPricingResponse",
+    "GetLabTestVersionHistoryResponse",
     "GetMarkersResponse",
+    "GetOrderClinicalReportResponse",
     "GetOrderCommunicationSettingsResponse",
+    "GetOrderCommunicationsResponse",
+    "GetOrderPhlebotomyAppointmentCancellationReasonsResponse",
     "GetOrderTransactionResponse",
     "GetOrdersResponse",
     "GetTeamLabAccountsResponse",
@@ -2466,6 +2997,7 @@ __all__ = [
     "HealthInsuranceCreateRequestFrontImage",
     "HealthInsuranceCreateRequestPatientSignatureImage",
     "HistoricalPullCompleted",
+    "HistoricalPullInProgress",
     "HistoricalPullNonRetriableErrorDetails",
     "HistoricalPullRetriableErrorDetails",
     "HistoricalPullStatus",
@@ -2474,6 +3006,7 @@ __all__ = [
     "HomePregnancyTestEntryTestResult",
     "HomeProgesteroneTestEntry",
     "HomeProgesteroneTestEntryTestResult",
+    "HostedCheckoutPayment",
     "HttpValidationError",
     "IcdExcludesViolation",
     "IcdExcludesWarning",
@@ -2488,6 +3021,8 @@ __all__ = [
     "IntervalTimeseriesExprTimeseries",
     "Jpeg",
     "LabAccountDelegatedFlow",
+    "LabAccountOwner",
+    "LabAccountSelectionState",
     "LabAccountStatus",
     "LabChargePricingComponent",
     "LabChargePricingComponentMarkerBreakdownValue",
@@ -2506,23 +3041,33 @@ __all__ = [
     "LabTestCollectionMethod",
     "LabTestGenerationMethodFilter",
     "LabTestPanelPricing",
+    "LabTestPanelPricingComponentsItem",
     "LabTestPanelPricingMarkerBreakdownValue",
     "LabTestPanelPricingPricing",
+    "LabTestPromotion",
+    "LabTestPromotionSource",
     "LabTestResourcesResponse",
     "LabTestSampleType",
     "LabTestStatus",
+    "LabTestVersionMarkerSummary",
+    "LabTestVersionSummary",
     "Labs",
     "LastAttempt",
     "LibreConfig",
     "LinkTokenExchangeResponse",
+    "ListTestkitFulfillmentOrdersResponse",
+    "ListTestkitFulfillmentsResponse",
+    "ListUnmatchedResultPhysiciansResponse",
     "ListUnmatchedResultResponse",
     "ListUnmatchedResultTestCasesResponse",
+    "ListUnmatchedResultUpdatesResponse",
     "LngLat",
     "LoincMatch",
     "Macros",
     "MarkerPricingConditions",
     "MarkerPricingResponse",
     "MarkerPricingResponseDataValue",
+    "MarkerRestriction",
     "MarkerType",
     "MatchCandidateConfidenceLevel",
     "MatchCandidateReasonCode",
@@ -2533,9 +3078,11 @@ __all__ = [
     "MatchReviewLab",
     "MatchReviewMarker",
     "MatchReviewPatient",
+    "MatchReviewPhysician",
     "MatchReviewResolutionAction",
     "MatchReviewStatus",
     "MatchReviewStatusFilter",
+    "MatchReviewTransitionStatus",
     "MatchReviewWebhookPayload",
     "MatchSubReasonCode",
     "McBasalBodyTemperatureFieldExpr",
@@ -2569,18 +3116,24 @@ __all__ = [
     "Micros",
     "Minerals",
     "MissingBiomarkerResult",
-    "NotFoundErrorBody",
     "NoteTimeseriesExpr",
     "NoteTimeseriesExprField",
     "OAuthProviders",
     "OrderActivationType",
+    "OrderCommunicationFailureReason",
+    "OrderCommunicationMessageType",
+    "OrderCommunicationStatus",
+    "OrderCommunicationType",
     "OrderLowLevelStatus",
     "OrderMarkerTrackingStatus",
     "OrderOrigin",
+    "OrderSetFastingRequirement",
+    "OrderSetParameters",
     "OrderSetPricing",
     "OrderSetPricingAggregatePricing",
     "OrderSetPricingComponentsItem",
     "OrderSetRequest",
+    "OrderStateIncompatibleResponse",
     "OrderStatus",
     "OrderStatusDetail",
     "OrderSummary",
@@ -2608,12 +3161,19 @@ __all__ = [
     "PatientAddress",
     "PatientAddressCompatible",
     "PatientAddressWithValidation",
+    "PatientCommunicationChannel",
+    "PatientCommunicationOverride",
     "PatientDetailsWithValidation",
+    "PatientPhoneNumberNotFoundResponse",
     "PayorCodeExternalProvider",
+    "PayoutTier",
     "PerLabCandidate",
     "PerformingLaboratory",
     "Period",
     "PeriodUnit",
+    "PhlebotomyAppointmentAvailabilityInvalidResponse",
+    "PhlebotomyAppointmentAvailabilityInvalidResponseErrorType",
+    "PhlebotomyAppointmentCancellationReasonCode",
     "PhlebotomyAreaInfo",
     "PhlebotomyProviderInfo",
     "PhysicianCreateRequest",
@@ -2622,6 +3182,7 @@ __all__ = [
     "Placeholder",
     "Png",
     "PostOrderResponse",
+    "PreferredLanguage",
     "PricingComponentId",
     "PricingModifierComponentPricingConditions",
     "PricingModifierComponentPricingConditionsDeltaAmountMinor",
@@ -2642,6 +3203,9 @@ __all__ = [
     "ProviderMfaRequest",
     "ProviderMfaRequestMethod",
     "Providers",
+    "PscAppointmentAvailabilityInvalidResponse",
+    "PscAppointmentAvailabilityNotFoundResponse",
+    "PscAppointmentAvailabilityNotFoundResponseErrorType",
     "PscAreaInfo",
     "PscAreaInfoDetails",
     "PscInfo",
@@ -2660,6 +3224,7 @@ __all__ = [
     "RawDevice",
     "RawDevicesResponse",
     "RawProfile",
+    "RawResultPatientAddress",
     "RawSleep",
     "RawSleepResponse",
     "RawWorkout",
@@ -2671,6 +3236,7 @@ __all__ = [
     "ReliabilityColumnExpr",
     "ReliabilityColumnExprReliability",
     "ResendWebhookResponse",
+    "ResolveLabTestTemplateResponse",
     "ResourceAvailability",
     "ResponsibleRelationship",
     "ResultMetadata",
@@ -2695,6 +3261,9 @@ __all__ = [
     "SexualOrientation",
     "ShippingAddress",
     "ShippingAddressWithValidation",
+    "SimulateOrderProcessResponse",
+    "SimulateOrderProcessResponseErrorType",
+    "SimulationDataSource",
     "SimulationFlags",
     "SingleHistoricalPullStatistics",
     "SingleHistoricalPullStatisticsErrorDetails",
@@ -2715,15 +3284,22 @@ __all__ = [
     "SourceType",
     "SpecifiedPricingComponentPricingConditions",
     "SpecifiedPricingMarkerPricingConditions",
+    "StripePaymentIntentPayment",
     "TeamConfig",
     "TemperatureTimeseriesExpr",
     "TemperatureTimeseriesExprField",
     "TemperatureTimeseriesExprTimeseries",
+    "TestkitFulfillmentCancellationFailed",
+    "TestkitFulfillmentDeliveryStatus",
+    "TestkitFulfillmentStatus",
+    "TestkitFulfillmentSubmissionStatus",
     "TimeSlot",
     "TimeseriesMetricPoint",
     "TimeseriesResource",
     "TraceElements",
     "UnmatchedResult",
+    "UnmatchedResultLatestActivityActorType",
+    "UnmatchedResultPhysicianCount",
     "UnmatchedResultResolutionAction",
     "UnmatchedResultTestCase",
     "UnmatchedResultTestCaseDefinition",
@@ -2732,6 +3308,9 @@ __all__ = [
     "UnmatchedResultTestOrderSource",
     "UnmatchedResultTestRunStatus",
     "UnmatchedResultTestStage",
+    "UnmatchedResultUpdate",
+    "UnmatchedResultUpdateActorType",
+    "UnmatchedResultUpdateStatus",
     "UnnestExpr",
     "UnnestExprUnnest",
     "UnrecognizedValueMacroExpr",
@@ -2741,6 +3320,7 @@ __all__ = [
     "UsState",
     "UsStatePricingCondition",
     "UserAddress",
+    "UserDemographicsNotFoundResponse",
     "UserHistoricalPullsResponse",
     "UserInfo",
     "UserRefreshErrorResponse",
@@ -2757,6 +3337,8 @@ __all__ = [
     "VitalSleepStage",
     "VitalTokenCreatedResponse",
     "Vitamins",
+    "VolumeAssumption",
+    "VolumePricingTier",
     "WalkInCollectionNetworkSlug",
     "WorkoutColumnExpr",
     "WorkoutColumnExprWorkout",

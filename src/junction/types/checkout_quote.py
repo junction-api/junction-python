@@ -8,6 +8,7 @@ from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from .checkout_quote_line_item import CheckoutQuoteLineItem
 from .lab_test_collection_method import LabTestCollectionMethod
 from .order_set_request import OrderSetRequest
+from .payout_tier import PayoutTier
 from .walk_in_collection_network_slug import WalkInCollectionNetworkSlug
 
 
@@ -26,6 +27,10 @@ class CheckoutQuote(UniversalBaseModel):
     order_set: OrderSetRequest
     walk_in_collection_networks: typing.List[WalkInCollectionNetworkSlug]
     line_items: typing.List[CheckoutQuoteLineItem]
+    payout_tier: typing.Optional[PayoutTier] = pydantic.Field(default=None)
+    """
+    ℹ️ This enum is non-exhaustive.
+    """
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

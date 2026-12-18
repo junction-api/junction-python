@@ -13,12 +13,15 @@ from ..core.request_options import RequestOptions
 from ..errors.unprocessable_entity_error import UnprocessableEntityError
 from ..types.checkout_quote import CheckoutQuote
 from ..types.checkout_session import CheckoutSession
+from ..types.checkout_session_appointment import CheckoutSessionAppointment
 from ..types.checkout_session_payment import CheckoutSessionPayment
+from ..types.create_file_url_response import CreateFileUrlResponse
 from ..types.http_validation_error import HttpValidationError
 from ..types.lab_test_collection_method import LabTestCollectionMethod
 from ..types.order_set_request import OrderSetRequest
 from ..types.patient_address_with_validation import PatientAddressWithValidation
 from ..types.patient_details_with_validation import PatientDetailsWithValidation
+from ..types.walk_in_collection_network_slug import WalkInCollectionNetworkSlug
 from pydantic import ValidationError
 
 # this is used as the default value for optional parameters
@@ -38,6 +41,7 @@ class RawCheckoutClient:
         patient_details: PatientDetailsWithValidation,
         patient_address: PatientAddressWithValidation,
         idempotency_key: typing.Optional[str] = None,
+        appointment: typing.Optional[CheckoutSessionAppointment] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[CheckoutSession]:
         """
@@ -62,6 +66,8 @@ class RawCheckoutClient:
 
         idempotency_key : typing.Optional[str]
 
+        appointment : typing.Optional[CheckoutSessionAppointment]
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -79,6 +85,7 @@ class RawCheckoutClient:
                 "payment": payment,
                 "patient_details": patient_details,
                 "patient_address": patient_address,
+                "appointment": appointment,
             },
             headers={
                 "content-type": "application/json",
@@ -118,7 +125,11 @@ class RawCheckoutClient:
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
     def get_checkout_session(
-        self, checkout_session_id: str, *, request_options: typing.Optional[RequestOptions] = None
+        self,
+        checkout_session_id: str,
+        *,
+        include_payment: typing.Optional[bool] = None,
+        request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[CheckoutSession]:
         """
         Get the checkout session snapshot.
@@ -131,6 +142,8 @@ class RawCheckoutClient:
         ----------
         checkout_session_id : str
 
+        include_payment : typing.Optional[bool]
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -142,6 +155,9 @@ class RawCheckoutClient:
         _response = self._client_wrapper.httpx_client.request(
             f"checkout/v1/session/{encode_path_param(checkout_session_id)}",
             method="GET",
+            params={
+                "include_payment": include_payment,
+            },
             request_options=request_options,
         )
         try:
@@ -150,6 +166,62 @@ class RawCheckoutClient:
                     CheckoutSession,
                     parse_obj_as(
                         type_=CheckoutSession,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def create_checkout_session_receipt_url(
+        self, checkout_session_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[CreateFileUrlResponse]:
+        """
+        Create a short-lived download URL for the checkout session's receipt PDF.
+
+        The receipt is available once the card payment is captured. Until then the card is only authorized and this
+        returns 404. It shows the quote's lines, naming the lab on each line paid to it, then tax and the total.
+
+        Parameters
+        ----------
+        checkout_session_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[CreateFileUrlResponse]
+            Successful Response
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"checkout/v1/session/{encode_path_param(checkout_session_id)}/create_receipt_url",
+            method="POST",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CreateFileUrlResponse,
+                    parse_obj_as(
+                        type_=CreateFileUrlResponse,  # type: ignore
                         object_=_response.json(),
                     ),
                 )
@@ -237,6 +309,8 @@ class RawCheckoutClient:
         modality: LabTestCollectionMethod,
         priority: bool,
         us_state: str,
+        checkout_addendum_id: typing.Optional[str] = OMIT,
+        walk_in_collection_networks: typing.Optional[typing.Sequence[WalkInCollectionNetworkSlug]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[CheckoutQuote]:
         """
@@ -250,6 +324,11 @@ class RawCheckoutClient:
         priority : bool
 
         us_state : str
+
+        checkout_addendum_id : typing.Optional[str]
+
+        walk_in_collection_networks : typing.Optional[typing.Sequence[WalkInCollectionNetworkSlug]]
+            The collection network whose PSC the patient will visit, at most one. Required when the lab fee is paid to the lab or the customer, as for Labcorp orders in NY, NJ and RI and for orders on the customer's own lab account elsewhere, since the PSC then decides who is paid the draw fee. Without one, the draw is priced at the highest draw fee across the networks the team can book for the lab and state.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -267,6 +346,8 @@ class RawCheckoutClient:
                 "modality": modality,
                 "priority": priority,
                 "us_state": us_state,
+                "checkout_addendum_id": checkout_addendum_id,
+                "walk_in_collection_networks": walk_in_collection_networks,
             },
             headers={
                 "content-type": "application/json",
@@ -309,6 +390,7 @@ class RawCheckoutClient:
         quote_id: str,
         *,
         priority: typing.Optional[bool] = OMIT,
+        walk_in_collection_networks: typing.Optional[typing.Sequence[WalkInCollectionNetworkSlug]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[CheckoutQuote]:
         """
@@ -317,6 +399,9 @@ class RawCheckoutClient:
         quote_id : str
 
         priority : typing.Optional[bool]
+
+        walk_in_collection_networks : typing.Optional[typing.Sequence[WalkInCollectionNetworkSlug]]
+            Replaces the quote's collection network, at most one, and prices the draw again. A network can't be removed.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -331,6 +416,7 @@ class RawCheckoutClient:
             method="POST",
             json={
                 "priority": priority,
+                "walk_in_collection_networks": walk_in_collection_networks,
             },
             headers={
                 "content-type": "application/json",
@@ -433,6 +519,7 @@ class AsyncRawCheckoutClient:
         patient_details: PatientDetailsWithValidation,
         patient_address: PatientAddressWithValidation,
         idempotency_key: typing.Optional[str] = None,
+        appointment: typing.Optional[CheckoutSessionAppointment] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[CheckoutSession]:
         """
@@ -457,6 +544,8 @@ class AsyncRawCheckoutClient:
 
         idempotency_key : typing.Optional[str]
 
+        appointment : typing.Optional[CheckoutSessionAppointment]
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -474,6 +563,7 @@ class AsyncRawCheckoutClient:
                 "payment": payment,
                 "patient_details": patient_details,
                 "patient_address": patient_address,
+                "appointment": appointment,
             },
             headers={
                 "content-type": "application/json",
@@ -513,7 +603,11 @@ class AsyncRawCheckoutClient:
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
     async def get_checkout_session(
-        self, checkout_session_id: str, *, request_options: typing.Optional[RequestOptions] = None
+        self,
+        checkout_session_id: str,
+        *,
+        include_payment: typing.Optional[bool] = None,
+        request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[CheckoutSession]:
         """
         Get the checkout session snapshot.
@@ -526,6 +620,8 @@ class AsyncRawCheckoutClient:
         ----------
         checkout_session_id : str
 
+        include_payment : typing.Optional[bool]
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -537,6 +633,9 @@ class AsyncRawCheckoutClient:
         _response = await self._client_wrapper.httpx_client.request(
             f"checkout/v1/session/{encode_path_param(checkout_session_id)}",
             method="GET",
+            params={
+                "include_payment": include_payment,
+            },
             request_options=request_options,
         )
         try:
@@ -545,6 +644,62 @@ class AsyncRawCheckoutClient:
                     CheckoutSession,
                     parse_obj_as(
                         type_=CheckoutSession,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def create_checkout_session_receipt_url(
+        self, checkout_session_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[CreateFileUrlResponse]:
+        """
+        Create a short-lived download URL for the checkout session's receipt PDF.
+
+        The receipt is available once the card payment is captured. Until then the card is only authorized and this
+        returns 404. It shows the quote's lines, naming the lab on each line paid to it, then tax and the total.
+
+        Parameters
+        ----------
+        checkout_session_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[CreateFileUrlResponse]
+            Successful Response
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"checkout/v1/session/{encode_path_param(checkout_session_id)}/create_receipt_url",
+            method="POST",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CreateFileUrlResponse,
+                    parse_obj_as(
+                        type_=CreateFileUrlResponse,  # type: ignore
                         object_=_response.json(),
                     ),
                 )
@@ -632,6 +787,8 @@ class AsyncRawCheckoutClient:
         modality: LabTestCollectionMethod,
         priority: bool,
         us_state: str,
+        checkout_addendum_id: typing.Optional[str] = OMIT,
+        walk_in_collection_networks: typing.Optional[typing.Sequence[WalkInCollectionNetworkSlug]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[CheckoutQuote]:
         """
@@ -645,6 +802,11 @@ class AsyncRawCheckoutClient:
         priority : bool
 
         us_state : str
+
+        checkout_addendum_id : typing.Optional[str]
+
+        walk_in_collection_networks : typing.Optional[typing.Sequence[WalkInCollectionNetworkSlug]]
+            The collection network whose PSC the patient will visit, at most one. Required when the lab fee is paid to the lab or the customer, as for Labcorp orders in NY, NJ and RI and for orders on the customer's own lab account elsewhere, since the PSC then decides who is paid the draw fee. Without one, the draw is priced at the highest draw fee across the networks the team can book for the lab and state.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -662,6 +824,8 @@ class AsyncRawCheckoutClient:
                 "modality": modality,
                 "priority": priority,
                 "us_state": us_state,
+                "checkout_addendum_id": checkout_addendum_id,
+                "walk_in_collection_networks": walk_in_collection_networks,
             },
             headers={
                 "content-type": "application/json",
@@ -704,6 +868,7 @@ class AsyncRawCheckoutClient:
         quote_id: str,
         *,
         priority: typing.Optional[bool] = OMIT,
+        walk_in_collection_networks: typing.Optional[typing.Sequence[WalkInCollectionNetworkSlug]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[CheckoutQuote]:
         """
@@ -712,6 +877,9 @@ class AsyncRawCheckoutClient:
         quote_id : str
 
         priority : typing.Optional[bool]
+
+        walk_in_collection_networks : typing.Optional[typing.Sequence[WalkInCollectionNetworkSlug]]
+            Replaces the quote's collection network, at most one, and prices the draw again. A network can't be removed.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -726,6 +894,7 @@ class AsyncRawCheckoutClient:
             method="POST",
             json={
                 "priority": priority,
+                "walk_in_collection_networks": walk_in_collection_networks,
             },
             headers={
                 "content-type": "application/json",

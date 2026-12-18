@@ -12,8 +12,11 @@ class CheckoutQuoteLineItemCode(enum.StrEnum):
     ℹ️ This enum is non-exhaustive.
     """
 
-    LAB_TEST_FEE = "lab_test_fee"
-    DRAW_FEE = "draw_fee"
+    ORDER = "order"
+    LAB = "lab"
+    PHLEBOTOMY = "phlebotomy"
+    PRIORITY = "priority"
+    PHYSICIAN = "physician"
     _UNKNOWN = "__CHECKOUTQUOTELINEITEMCODE_UNKNOWN__"
     """
     This member is used for forward compatibility. If the value is not recognized by the enum, it will be stored here, and the raw value is accessible through `.value`.
@@ -27,12 +30,21 @@ class CheckoutQuoteLineItemCode(enum.StrEnum):
 
     def visit(
         self,
-        lab_test_fee: typing.Callable[[], T_Result],
-        draw_fee: typing.Callable[[], T_Result],
+        order: typing.Callable[[], T_Result],
+        lab: typing.Callable[[], T_Result],
+        phlebotomy: typing.Callable[[], T_Result],
+        priority: typing.Callable[[], T_Result],
+        physician: typing.Callable[[], T_Result],
         _unknown_member: typing.Callable[[str], T_Result],
     ) -> T_Result:
-        if self is CheckoutQuoteLineItemCode.LAB_TEST_FEE:
-            return lab_test_fee()
-        if self is CheckoutQuoteLineItemCode.DRAW_FEE:
-            return draw_fee()
+        if self is CheckoutQuoteLineItemCode.ORDER:
+            return order()
+        if self is CheckoutQuoteLineItemCode.LAB:
+            return lab()
+        if self is CheckoutQuoteLineItemCode.PHLEBOTOMY:
+            return phlebotomy()
+        if self is CheckoutQuoteLineItemCode.PRIORITY:
+            return priority()
+        if self is CheckoutQuoteLineItemCode.PHYSICIAN:
+            return physician()
         return _unknown_member(self._value_)

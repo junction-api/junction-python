@@ -13,6 +13,7 @@ if typing.TYPE_CHECKING:
         GetOrdersLabTestsRequestOrderKey,
         GetPaginatedLabTestsRequestOrderDirection,
         GetPaginatedLabTestsRequestOrderKey,
+        GetPaginatedLabTestsRequestVisibility,
     )
 _dynamic_imports: typing.Dict[str, str] = {
     "GetLabTestsRequestOrderDirection": ".types",
@@ -21,6 +22,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "GetOrdersLabTestsRequestOrderKey": ".types",
     "GetPaginatedLabTestsRequestOrderDirection": ".types",
     "GetPaginatedLabTestsRequestOrderKey": ".types",
+    "GetPaginatedLabTestsRequestVisibility": ".types",
 }
 
 
@@ -52,4 +54,5 @@ __all__ = [
     "GetOrdersLabTestsRequestOrderKey",
     "GetPaginatedLabTestsRequestOrderDirection",
     "GetPaginatedLabTestsRequestOrderKey",
+    "GetPaginatedLabTestsRequestVisibility",
 ]

@@ -19,6 +19,7 @@ class ProviderConnectionErrorErrorType(enum.StrEnum):
     REQUIRED_SCOPES_NOT_GRANTED = "required_scopes_not_granted"
     PROVIDER_CREDENTIAL_ERROR = "provider_credential_error"
     PROVIDER_PASSWORD_EXPIRED = "provider_password_expired"
+    PROVIDER_SUBSCRIPTION_REQUIRED = "provider_subscription_required"
     UNKNOWN = "unknown"
     _UNKNOWN = "__PROVIDERCONNECTIONERRORERRORTYPE_UNKNOWN__"
     """
@@ -40,6 +41,7 @@ class ProviderConnectionErrorErrorType(enum.StrEnum):
         required_scopes_not_granted: typing.Callable[[], T_Result],
         provider_credential_error: typing.Callable[[], T_Result],
         provider_password_expired: typing.Callable[[], T_Result],
+        provider_subscription_required: typing.Callable[[], T_Result],
         unknown: typing.Callable[[], T_Result],
         _unknown_member: typing.Callable[[str], T_Result],
     ) -> T_Result:
@@ -57,6 +59,8 @@ class ProviderConnectionErrorErrorType(enum.StrEnum):
             return provider_credential_error()
         if self is ProviderConnectionErrorErrorType.PROVIDER_PASSWORD_EXPIRED:
             return provider_password_expired()
+        if self is ProviderConnectionErrorErrorType.PROVIDER_SUBSCRIPTION_REQUIRED:
+            return provider_subscription_required()
         if self is ProviderConnectionErrorErrorType.UNKNOWN:
             return unknown()
         return _unknown_member(self._value_)

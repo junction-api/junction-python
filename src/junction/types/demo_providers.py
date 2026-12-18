@@ -13,7 +13,7 @@ class DemoProviders(enum.StrEnum):
     """
 
     APPLE_HEALTH_KIT = "apple_health_kit"
-    FITBIT = "fitbit"
+    WHOOP_V2 = "whoop_v2"
     FREESTYLE_LIBRE = "freestyle_libre"
     OURA = "oura"
     _UNKNOWN = "__DEMOPROVIDERS_UNKNOWN__"
@@ -30,15 +30,15 @@ class DemoProviders(enum.StrEnum):
     def visit(
         self,
         apple_health_kit: typing.Callable[[], T_Result],
-        fitbit: typing.Callable[[], T_Result],
+        whoop_v2: typing.Callable[[], T_Result],
         freestyle_libre: typing.Callable[[], T_Result],
         oura: typing.Callable[[], T_Result],
         _unknown_member: typing.Callable[[str], T_Result],
     ) -> T_Result:
         if self is DemoProviders.APPLE_HEALTH_KIT:
             return apple_health_kit()
-        if self is DemoProviders.FITBIT:
-            return fitbit()
+        if self is DemoProviders.WHOOP_V2:
+            return whoop_v2()
         if self is DemoProviders.FREESTYLE_LIBRE:
             return freestyle_libre()
         if self is DemoProviders.OURA:

@@ -14,6 +14,7 @@ class ProviderLinkResponseErrorType(enum.StrEnum):
     TOKEN_CONSUMED = "token_consumed"
     PROVIDER_CREDENTIAL_ERROR = "provider_credential_error"
     PROVIDER_PASSWORD_EXPIRED = "provider_password_expired"
+    PROVIDER_SUBSCRIPTION_REQUIRED = "provider_subscription_required"
     PROVIDER_API_ERROR = "provider_api_error"
     UNSUPPORTED_REGION = "unsupported_region"
     DUPLICATE_CONNECTION = "duplicate_connection"
@@ -39,6 +40,7 @@ class ProviderLinkResponseErrorType(enum.StrEnum):
         token_consumed: typing.Callable[[], T_Result],
         provider_credential_error: typing.Callable[[], T_Result],
         provider_password_expired: typing.Callable[[], T_Result],
+        provider_subscription_required: typing.Callable[[], T_Result],
         provider_api_error: typing.Callable[[], T_Result],
         unsupported_region: typing.Callable[[], T_Result],
         duplicate_connection: typing.Callable[[], T_Result],
@@ -59,6 +61,8 @@ class ProviderLinkResponseErrorType(enum.StrEnum):
             return provider_credential_error()
         if self is ProviderLinkResponseErrorType.PROVIDER_PASSWORD_EXPIRED:
             return provider_password_expired()
+        if self is ProviderLinkResponseErrorType.PROVIDER_SUBSCRIPTION_REQUIRED:
+            return provider_subscription_required()
         if self is ProviderLinkResponseErrorType.PROVIDER_API_ERROR:
             return provider_api_error()
         if self is ProviderLinkResponseErrorType.UNSUPPORTED_REGION:

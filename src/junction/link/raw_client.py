@@ -123,7 +123,7 @@ class RawLinkClient:
             When `wait_for_completion` is enabled, the endpoint may respond 200 OK if the Bulk Op takes less than 20 seconds to complete.
 
             Otherwise, the endpoint always responds with 202 Created once the submitted data have been enqueued successfully. You can use
-            the [List Bulk Ops](https://docs.tryvital.io/api-reference/link/list-bulk-ops) endpoint to inspect the progress of the Bulk Op.
+            the [List Bulk Ops](https://docs.junction.com/api-reference/link/list-bulk-ops) endpoint to inspect the progress of the Bulk Op.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -200,7 +200,7 @@ class RawLinkClient:
             When `wait_for_completion` is enabled, the endpoint may respond 200 OK if the Bulk Op takes less than 20 seconds to complete.
 
             Otherwise, the endpoint always responds with 202 Created once the submitted data have been enqueued successfully. You can use
-            the [List Bulk Ops](https://docs.tryvital.io/api-reference/link/list-bulk-ops) endpoint to inspect the progress of the Bulk Op.
+            the [List Bulk Ops](https://docs.junction.com/api-reference/link/list-bulk-ops) endpoint to inspect the progress of the Bulk Op.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -406,9 +406,9 @@ class RawLinkClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[LinkTokenExchangeResponse]:
         """
-        Endpoint to generate a user link token, to be used throughout the vital
-        link process. The vital link token is a one time use token, that
-        expires after 10 minutes. If you would like vital-link widget to launch
+        Endpoint to generate a user link token, to be used throughout the Junction
+        link process. The Junction link token is a one time use token, that
+        expires after 10 minutes. If you would like Junction Link widget to launch
         with a specific provider, pass in a provider in the body. If you would
         like to redirect to a custom url after successful or error connection,
         pass in your own custom redirect_url parameter.
@@ -416,7 +416,7 @@ class RawLinkClient:
         Parameters
         ----------
         user_id : str
-            User id returned by vital create user request. This id should be stored in your database against the user and used for all interactions with the vital api.
+            User id returned by Junction create user request. This id should be stored in your database against the user and used for all interactions with the Junction API.
 
         provider : typing.Optional[Providers]
             ℹ️ This enum is non-exhaustive.
@@ -424,27 +424,27 @@ class RawLinkClient:
         redirect_url : typing.Optional[str]
 
         filter_on_providers : typing.Optional[typing.Sequence[Providers]]
-            An allowlist of providers dictating what Vital Link Widget should show to the end user.
+            An allowlist of providers dictating what Junction Link Widget should show to the end user.
             If unspecified, all linkable providers are shown.
 
-            This has no effect on programmatic Vital Link API usage.
+            This has no effect on programmatic Junction Link API usage.
 
         on_error : typing.Optional[typing.Literal["redirect"]]
-            By default, Vital Link Widget input forms for password and email providers have in-built error handling.
+            By default, Junction Link Widget input forms for password and email providers have in-built error handling.
 
-            Specifying `on_error=redirect` disables this Vital Link Widget UI behaviour — it would
+            Specifying `on_error=redirect` disables this Junction Link Widget UI behaviour — it would
             instead redirect to your `redirect_url`, with Link Error parameters injected.
 
             This has no effect on OAuth providers — they always redirect to your `redirect_url`. This also has
-            no effect on programmatic Vital Link API usage.
+            no effect on programmatic Junction Link API usage.
 
         on_close : typing.Optional[typing.Literal["redirect"]]
-            By default, Vital Link Widget closes the window or tab when the user taps the Close button.
+            By default, Junction Link Widget closes the window or tab when the user taps the Close button.
 
             Specifying `on_close=redirect` would change the Close button behaviour to redirect to your `redirect_url`
             with the `user_cancelled` error specified.
 
-            This has no effect on programmatic Vital Link API usage.
+            This has no effect on programmatic Junction Link API usage.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -509,7 +509,7 @@ class RawLinkClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[VitalTokenCreatedResponse]:
         """
-        Generate a token to invite a user of Vital mobile app to your team
+        Generate a token to invite a user of Junction mobile app to your team
 
         Parameters
         ----------
@@ -917,15 +917,15 @@ class RawLinkClient:
         self, *, user_id: str, provider: DemoProviders, request_options: typing.Optional[RequestOptions] = None
     ) -> HttpResponse[DemoConnectionStatus]:
         """
-        POST Connect the given Vital user to a demo provider.
+        POST Connect the given Junction user to a demo provider.
 
         Parameters
         ----------
         user_id : str
-            Vital user ID
+            Junction user ID
 
         provider : DemoProviders
-            Demo provider. For more information, please check out our docs (https://docs.tryvital.io/wearables/providers/test_data) ℹ️ This enum is non-exhaustive.
+            Demo provider. For more information, please check out our docs (https://docs.junction.com/wearables/providers/test_data) ℹ️ This enum is non-exhaustive.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -1067,7 +1067,7 @@ class AsyncRawLinkClient:
             When `wait_for_completion` is enabled, the endpoint may respond 200 OK if the Bulk Op takes less than 20 seconds to complete.
 
             Otherwise, the endpoint always responds with 202 Created once the submitted data have been enqueued successfully. You can use
-            the [List Bulk Ops](https://docs.tryvital.io/api-reference/link/list-bulk-ops) endpoint to inspect the progress of the Bulk Op.
+            the [List Bulk Ops](https://docs.junction.com/api-reference/link/list-bulk-ops) endpoint to inspect the progress of the Bulk Op.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -1144,7 +1144,7 @@ class AsyncRawLinkClient:
             When `wait_for_completion` is enabled, the endpoint may respond 200 OK if the Bulk Op takes less than 20 seconds to complete.
 
             Otherwise, the endpoint always responds with 202 Created once the submitted data have been enqueued successfully. You can use
-            the [List Bulk Ops](https://docs.tryvital.io/api-reference/link/list-bulk-ops) endpoint to inspect the progress of the Bulk Op.
+            the [List Bulk Ops](https://docs.junction.com/api-reference/link/list-bulk-ops) endpoint to inspect the progress of the Bulk Op.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -1350,9 +1350,9 @@ class AsyncRawLinkClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[LinkTokenExchangeResponse]:
         """
-        Endpoint to generate a user link token, to be used throughout the vital
-        link process. The vital link token is a one time use token, that
-        expires after 10 minutes. If you would like vital-link widget to launch
+        Endpoint to generate a user link token, to be used throughout the Junction
+        link process. The Junction link token is a one time use token, that
+        expires after 10 minutes. If you would like Junction Link widget to launch
         with a specific provider, pass in a provider in the body. If you would
         like to redirect to a custom url after successful or error connection,
         pass in your own custom redirect_url parameter.
@@ -1360,7 +1360,7 @@ class AsyncRawLinkClient:
         Parameters
         ----------
         user_id : str
-            User id returned by vital create user request. This id should be stored in your database against the user and used for all interactions with the vital api.
+            User id returned by Junction create user request. This id should be stored in your database against the user and used for all interactions with the Junction API.
 
         provider : typing.Optional[Providers]
             ℹ️ This enum is non-exhaustive.
@@ -1368,27 +1368,27 @@ class AsyncRawLinkClient:
         redirect_url : typing.Optional[str]
 
         filter_on_providers : typing.Optional[typing.Sequence[Providers]]
-            An allowlist of providers dictating what Vital Link Widget should show to the end user.
+            An allowlist of providers dictating what Junction Link Widget should show to the end user.
             If unspecified, all linkable providers are shown.
 
-            This has no effect on programmatic Vital Link API usage.
+            This has no effect on programmatic Junction Link API usage.
 
         on_error : typing.Optional[typing.Literal["redirect"]]
-            By default, Vital Link Widget input forms for password and email providers have in-built error handling.
+            By default, Junction Link Widget input forms for password and email providers have in-built error handling.
 
-            Specifying `on_error=redirect` disables this Vital Link Widget UI behaviour — it would
+            Specifying `on_error=redirect` disables this Junction Link Widget UI behaviour — it would
             instead redirect to your `redirect_url`, with Link Error parameters injected.
 
             This has no effect on OAuth providers — they always redirect to your `redirect_url`. This also has
-            no effect on programmatic Vital Link API usage.
+            no effect on programmatic Junction Link API usage.
 
         on_close : typing.Optional[typing.Literal["redirect"]]
-            By default, Vital Link Widget closes the window or tab when the user taps the Close button.
+            By default, Junction Link Widget closes the window or tab when the user taps the Close button.
 
             Specifying `on_close=redirect` would change the Close button behaviour to redirect to your `redirect_url`
             with the `user_cancelled` error specified.
 
-            This has no effect on programmatic Vital Link API usage.
+            This has no effect on programmatic Junction Link API usage.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -1453,7 +1453,7 @@ class AsyncRawLinkClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[VitalTokenCreatedResponse]:
         """
-        Generate a token to invite a user of Vital mobile app to your team
+        Generate a token to invite a user of Junction mobile app to your team
 
         Parameters
         ----------
@@ -1861,15 +1861,15 @@ class AsyncRawLinkClient:
         self, *, user_id: str, provider: DemoProviders, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[DemoConnectionStatus]:
         """
-        POST Connect the given Vital user to a demo provider.
+        POST Connect the given Junction user to a demo provider.
 
         Parameters
         ----------
         user_id : str
-            Vital user ID
+            Junction user ID
 
         provider : DemoProviders
-            Demo provider. For more information, please check out our docs (https://docs.tryvital.io/wearables/providers/test_data) ℹ️ This enum is non-exhaustive.
+            Demo provider. For more information, please check out our docs (https://docs.junction.com/wearables/providers/test_data) ℹ️ This enum is non-exhaustive.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.

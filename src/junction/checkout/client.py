@@ -6,11 +6,14 @@ from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
 from ..types.checkout_quote import CheckoutQuote
 from ..types.checkout_session import CheckoutSession
+from ..types.checkout_session_appointment import CheckoutSessionAppointment
 from ..types.checkout_session_payment import CheckoutSessionPayment
+from ..types.create_file_url_response import CreateFileUrlResponse
 from ..types.lab_test_collection_method import LabTestCollectionMethod
 from ..types.order_set_request import OrderSetRequest
 from ..types.patient_address_with_validation import PatientAddressWithValidation
 from ..types.patient_details_with_validation import PatientDetailsWithValidation
+from ..types.walk_in_collection_network_slug import WalkInCollectionNetworkSlug
 from .raw_client import AsyncRawCheckoutClient, RawCheckoutClient
 
 # this is used as the default value for optional parameters
@@ -41,6 +44,7 @@ class CheckoutClient:
         patient_details: PatientDetailsWithValidation,
         patient_address: PatientAddressWithValidation,
         idempotency_key: typing.Optional[str] = None,
+        appointment: typing.Optional[CheckoutSessionAppointment] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CheckoutSession:
         """
@@ -65,6 +69,8 @@ class CheckoutClient:
 
         idempotency_key : typing.Optional[str]
 
+        appointment : typing.Optional[CheckoutSessionAppointment]
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -77,7 +83,7 @@ class CheckoutClient:
         --------
         from junction import (
             CheckoutSessionPayment,
-            CheckoutSessionPaymentMethod,
+            CheckoutSessionPaymentFlow,
             Gender,
             Junction,
             PatientAddressWithValidation,
@@ -91,7 +97,7 @@ class CheckoutClient:
             quote_id="quote_id",
             user_id="user_id",
             payment=CheckoutSessionPayment(
-                method=CheckoutSessionPaymentMethod.CHECKOUT_SESSION,
+                flow=CheckoutSessionPaymentFlow.HOSTED_CHECKOUT,
             ),
             patient_details=PatientDetailsWithValidation(
                 first_name="first_name",
@@ -117,12 +123,17 @@ class CheckoutClient:
             patient_details=patient_details,
             patient_address=patient_address,
             idempotency_key=idempotency_key,
+            appointment=appointment,
             request_options=request_options,
         )
         return _response.data
 
     def get_checkout_session(
-        self, checkout_session_id: str, *, request_options: typing.Optional[RequestOptions] = None
+        self,
+        checkout_session_id: str,
+        *,
+        include_payment: typing.Optional[bool] = None,
+        request_options: typing.Optional[RequestOptions] = None,
     ) -> CheckoutSession:
         """
         Get the checkout session snapshot.
@@ -134,6 +145,8 @@ class CheckoutClient:
         Parameters
         ----------
         checkout_session_id : str
+
+        include_payment : typing.Optional[bool]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -152,9 +165,49 @@ class CheckoutClient:
         )
         client.checkout.get_checkout_session(
             checkout_session_id="checkout_session_id",
+            include_payment=True,
         )
         """
-        _response = self._raw_client.get_checkout_session(checkout_session_id, request_options=request_options)
+        _response = self._raw_client.get_checkout_session(
+            checkout_session_id, include_payment=include_payment, request_options=request_options
+        )
+        return _response.data
+
+    def create_checkout_session_receipt_url(
+        self, checkout_session_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> CreateFileUrlResponse:
+        """
+        Create a short-lived download URL for the checkout session's receipt PDF.
+
+        The receipt is available once the card payment is captured. Until then the card is only authorized and this
+        returns 404. It shows the quote's lines, naming the lab on each line paid to it, then tax and the total.
+
+        Parameters
+        ----------
+        checkout_session_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreateFileUrlResponse
+            Successful Response
+
+        Examples
+        --------
+        from junction import Junction
+
+        client = Junction(
+            api_key="YOUR_API_KEY",
+        )
+        client.checkout.create_checkout_session_receipt_url(
+            checkout_session_id="checkout_session_id",
+        )
+        """
+        _response = self._raw_client.create_checkout_session_receipt_url(
+            checkout_session_id, request_options=request_options
+        )
         return _response.data
 
     def confirm_checkout_session(
@@ -199,6 +252,8 @@ class CheckoutClient:
         modality: LabTestCollectionMethod,
         priority: bool,
         us_state: str,
+        checkout_addendum_id: typing.Optional[str] = OMIT,
+        walk_in_collection_networks: typing.Optional[typing.Sequence[WalkInCollectionNetworkSlug]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CheckoutQuote:
         """
@@ -212,6 +267,11 @@ class CheckoutClient:
         priority : bool
 
         us_state : str
+
+        checkout_addendum_id : typing.Optional[str]
+
+        walk_in_collection_networks : typing.Optional[typing.Sequence[WalkInCollectionNetworkSlug]]
+            The collection network whose PSC the patient will visit, at most one. Required when the lab fee is paid to the lab or the customer, as for Labcorp orders in NY, NJ and RI and for orders on the customer's own lab account elsewhere, since the PSC then decides who is paid the draw fee. Without one, the draw is priced at the highest draw fee across the networks the team can book for the lab and state.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -240,6 +300,8 @@ class CheckoutClient:
             modality=modality,
             priority=priority,
             us_state=us_state,
+            checkout_addendum_id=checkout_addendum_id,
+            walk_in_collection_networks=walk_in_collection_networks,
             request_options=request_options,
         )
         return _response.data
@@ -249,6 +311,7 @@ class CheckoutClient:
         quote_id: str,
         *,
         priority: typing.Optional[bool] = OMIT,
+        walk_in_collection_networks: typing.Optional[typing.Sequence[WalkInCollectionNetworkSlug]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CheckoutQuote:
         """
@@ -257,6 +320,9 @@ class CheckoutClient:
         quote_id : str
 
         priority : typing.Optional[bool]
+
+        walk_in_collection_networks : typing.Optional[typing.Sequence[WalkInCollectionNetworkSlug]]
+            Replaces the quote's collection network, at most one, and prices the draw again. A network can't be removed.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -277,7 +343,12 @@ class CheckoutClient:
             quote_id="quote_id",
         )
         """
-        _response = self._raw_client.refine_quote(quote_id, priority=priority, request_options=request_options)
+        _response = self._raw_client.refine_quote(
+            quote_id,
+            priority=priority,
+            walk_in_collection_networks=walk_in_collection_networks,
+            request_options=request_options,
+        )
         return _response.data
 
     def get_quote(self, quote_id: str, *, request_options: typing.Optional[RequestOptions] = None) -> CheckoutQuote:
@@ -333,6 +404,7 @@ class AsyncCheckoutClient:
         patient_details: PatientDetailsWithValidation,
         patient_address: PatientAddressWithValidation,
         idempotency_key: typing.Optional[str] = None,
+        appointment: typing.Optional[CheckoutSessionAppointment] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CheckoutSession:
         """
@@ -357,6 +429,8 @@ class AsyncCheckoutClient:
 
         idempotency_key : typing.Optional[str]
 
+        appointment : typing.Optional[CheckoutSessionAppointment]
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -372,7 +446,7 @@ class AsyncCheckoutClient:
         from junction import (
             AsyncJunction,
             CheckoutSessionPayment,
-            CheckoutSessionPaymentMethod,
+            CheckoutSessionPaymentFlow,
             Gender,
             PatientAddressWithValidation,
             PatientDetailsWithValidation,
@@ -388,7 +462,7 @@ class AsyncCheckoutClient:
                 quote_id="quote_id",
                 user_id="user_id",
                 payment=CheckoutSessionPayment(
-                    method=CheckoutSessionPaymentMethod.CHECKOUT_SESSION,
+                    flow=CheckoutSessionPaymentFlow.HOSTED_CHECKOUT,
                 ),
                 patient_details=PatientDetailsWithValidation(
                     first_name="first_name",
@@ -417,12 +491,17 @@ class AsyncCheckoutClient:
             patient_details=patient_details,
             patient_address=patient_address,
             idempotency_key=idempotency_key,
+            appointment=appointment,
             request_options=request_options,
         )
         return _response.data
 
     async def get_checkout_session(
-        self, checkout_session_id: str, *, request_options: typing.Optional[RequestOptions] = None
+        self,
+        checkout_session_id: str,
+        *,
+        include_payment: typing.Optional[bool] = None,
+        request_options: typing.Optional[RequestOptions] = None,
     ) -> CheckoutSession:
         """
         Get the checkout session snapshot.
@@ -434,6 +513,8 @@ class AsyncCheckoutClient:
         Parameters
         ----------
         checkout_session_id : str
+
+        include_payment : typing.Optional[bool]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -457,12 +538,60 @@ class AsyncCheckoutClient:
         async def main() -> None:
             await client.checkout.get_checkout_session(
                 checkout_session_id="checkout_session_id",
+                include_payment=True,
             )
 
 
         asyncio.run(main())
         """
-        _response = await self._raw_client.get_checkout_session(checkout_session_id, request_options=request_options)
+        _response = await self._raw_client.get_checkout_session(
+            checkout_session_id, include_payment=include_payment, request_options=request_options
+        )
+        return _response.data
+
+    async def create_checkout_session_receipt_url(
+        self, checkout_session_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> CreateFileUrlResponse:
+        """
+        Create a short-lived download URL for the checkout session's receipt PDF.
+
+        The receipt is available once the card payment is captured. Until then the card is only authorized and this
+        returns 404. It shows the quote's lines, naming the lab on each line paid to it, then tax and the total.
+
+        Parameters
+        ----------
+        checkout_session_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreateFileUrlResponse
+            Successful Response
+
+        Examples
+        --------
+        import asyncio
+
+        from junction import AsyncJunction
+
+        client = AsyncJunction(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.checkout.create_checkout_session_receipt_url(
+                checkout_session_id="checkout_session_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.create_checkout_session_receipt_url(
+            checkout_session_id, request_options=request_options
+        )
         return _response.data
 
     async def confirm_checkout_session(
@@ -517,6 +646,8 @@ class AsyncCheckoutClient:
         modality: LabTestCollectionMethod,
         priority: bool,
         us_state: str,
+        checkout_addendum_id: typing.Optional[str] = OMIT,
+        walk_in_collection_networks: typing.Optional[typing.Sequence[WalkInCollectionNetworkSlug]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CheckoutQuote:
         """
@@ -530,6 +661,11 @@ class AsyncCheckoutClient:
         priority : bool
 
         us_state : str
+
+        checkout_addendum_id : typing.Optional[str]
+
+        walk_in_collection_networks : typing.Optional[typing.Sequence[WalkInCollectionNetworkSlug]]
+            The collection network whose PSC the patient will visit, at most one. Required when the lab fee is paid to the lab or the customer, as for Labcorp orders in NY, NJ and RI and for orders on the customer's own lab account elsewhere, since the PSC then decides who is paid the draw fee. Without one, the draw is priced at the highest draw fee across the networks the team can book for the lab and state.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -566,6 +702,8 @@ class AsyncCheckoutClient:
             modality=modality,
             priority=priority,
             us_state=us_state,
+            checkout_addendum_id=checkout_addendum_id,
+            walk_in_collection_networks=walk_in_collection_networks,
             request_options=request_options,
         )
         return _response.data
@@ -575,6 +713,7 @@ class AsyncCheckoutClient:
         quote_id: str,
         *,
         priority: typing.Optional[bool] = OMIT,
+        walk_in_collection_networks: typing.Optional[typing.Sequence[WalkInCollectionNetworkSlug]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> CheckoutQuote:
         """
@@ -583,6 +722,9 @@ class AsyncCheckoutClient:
         quote_id : str
 
         priority : typing.Optional[bool]
+
+        walk_in_collection_networks : typing.Optional[typing.Sequence[WalkInCollectionNetworkSlug]]
+            Replaces the quote's collection network, at most one, and prices the draw again. A network can't be removed.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -611,7 +753,12 @@ class AsyncCheckoutClient:
 
         asyncio.run(main())
         """
-        _response = await self._raw_client.refine_quote(quote_id, priority=priority, request_options=request_options)
+        _response = await self._raw_client.refine_quote(
+            quote_id,
+            priority=priority,
+            walk_in_collection_networks=walk_in_collection_networks,
+            request_options=request_options,
+        )
         return _response.data
 
     async def get_quote(
