@@ -1,3 +1,30 @@
+## 3.0.0 - 2026-12-18
+
+### Added
+
+* **Test-kit fulfillment** — added sync and async clients for creating, retrieving, listing, and cancelling fulfillments and listing their orders, with models and webhook events for unregistered test kits.
+* **Unassigned order lifecycle** — added assigned and unassigned order webhook variants so orders created before registration can be represented without user identifiers.
+* **Lab operations** — added methods for clinical reports, collection instructions, ABNs, labels, requisitions, result files, order communications, promotions, test version history, phlebotomy cancellation reasons, unmatched-result activity and physicians, and organization-template resolution.
+* **Typed service errors** — added `ConflictError`, `InternalServerError`, and `ServiceUnavailableError`.
+* **Historical-pull progress** — added in-progress webhook models for supported timeseries resources.
+
+### Changed
+
+* **Orders awaiting registration** — `ClientFacingOrder.user_id` is now optional and is `None` until an unregistered test-kit order is assigned to a user.
+* **Order webhook typing** — `ClientFacingOrderChanged` is now a union of `ClientFacingAssignedOrderChanged` and `ClientFacingUnassignedOrderChanged`. Assigned-order webhook payloads retain their existing fields; handle the event variant before reading user identifiers.
+* **Unmatched results** — `get_unmatched_result()` now returns `UnmatchedResult` directly; the model adds physician, lab-account, critical-review, activity, accession-number, and collection-date details.
+* **Returned lab data** — lab-test, communication-settings, lab-account, and team lab-account responses include newly required metadata fields.
+* **Enum visitors** — exhaustive visitors must handle the new provider, lab, appointment, connection-error, and match-review values.
+
+### Removed
+
+* **Unmatched-result staleness flag** — removed `UnmatchedResult.is_stale`; use the result's current review and activity state.
+
+### Beta
+
+* **Checkout payments** — replaced payment `method` with `flow` and moved hosted-checkout URLs and PaymentIntent secrets into a discriminated `payment` handoff. Added patient-experience and shared-payment-token controls, receipt URLs, and appointment and payee details.
+
+
 ## 2.0.0 - 2026-09-24
 
 ### Added
