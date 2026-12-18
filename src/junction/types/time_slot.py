@@ -20,7 +20,11 @@ class TimeSlot(UniversalBaseModel):
     """
 
     expires_at: typing.Optional[dt.datetime] = None
-    price: float
+    price: float = pydantic.Field()
+    """
+    Returns non-zero value only when customers bring their own at-home phlebotomy provider accounts. Otherwise, refer to the Estimate Order Set Pricing API for draw fees.
+    """
+
     is_priority: bool
     num_appointments_available: int
 

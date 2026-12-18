@@ -13,7 +13,10 @@ from ..core.jsonable_encoder import encode_path_param
 from ..core.parse_error import ParsingError
 from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
+from ..errors.bad_request_error import BadRequestError
+from ..errors.internal_server_error import InternalServerError
 from ..errors.not_found_error import NotFoundError
+from ..errors.service_unavailable_error import ServiceUnavailableError
 from ..errors.unprocessable_entity_error import UnprocessableEntityError
 from ..types.add_on_order import AddOnOrder
 from ..types.allowed_radius import AllowedRadius
@@ -31,11 +34,18 @@ from ..types.client_facing_labs import ClientFacingLabs
 from ..types.client_facing_marker import ClientFacingMarker
 from ..types.client_facing_order import ClientFacingOrder
 from ..types.consent import Consent
+from ..types.create_file_url_response import CreateFileUrlResponse
 from ..types.create_unmatched_result_test_response import CreateUnmatchedResultTestResponse
 from ..types.estimate_order_set_pricing_response import EstimateOrderSetPricingResponse
+from ..types.get_lab_test_collection_instructions_response import GetLabTestCollectionInstructionsResponse
+from ..types.get_lab_test_version_history_response import GetLabTestVersionHistoryResponse
 from ..types.get_markers_response import GetMarkersResponse
+from ..types.get_order_clinical_report_response import GetOrderClinicalReportResponse
+from ..types.get_order_communications_response import GetOrderCommunicationsResponse
+from ..types.get_order_phlebotomy_appointment_cancellation_reasons_response import (
+    GetOrderPhlebotomyAppointmentCancellationReasonsResponse,
+)
 from ..types.get_orders_response import GetOrdersResponse
-from ..types.get_unmatched_result_response import GetUnmatchedResultResponse
 from ..types.get_unmatched_result_test_response import GetUnmatchedResultTestResponse
 from ..types.health_insurance_create_request import HealthInsuranceCreateRequest
 from ..types.http_validation_error import HttpValidationError
@@ -45,31 +55,41 @@ from ..types.lab_results_metadata import LabResultsMetadata
 from ..types.lab_results_raw import LabResultsRaw
 from ..types.lab_test_collection_method import LabTestCollectionMethod
 from ..types.lab_test_generation_method_filter import LabTestGenerationMethodFilter
+from ..types.lab_test_promotion import LabTestPromotion
+from ..types.lab_test_promotion_source import LabTestPromotionSource
 from ..types.lab_test_resources_response import LabTestResourcesResponse
 from ..types.lab_test_status import LabTestStatus
 from ..types.labs import Labs
+from ..types.list_unmatched_result_physicians_response import ListUnmatchedResultPhysiciansResponse
 from ..types.list_unmatched_result_response import ListUnmatchedResultResponse
 from ..types.list_unmatched_result_test_cases_response import ListUnmatchedResultTestCasesResponse
+from ..types.list_unmatched_result_updates_response import ListUnmatchedResultUpdatesResponse
 from ..types.match_decision_code import MatchDecisionCode
 from ..types.match_review_status_filter import MatchReviewStatusFilter
-from ..types.not_found_error_body import NotFoundErrorBody
 from ..types.order_activation_type import OrderActivationType
+from ..types.order_communication_type import OrderCommunicationType
 from ..types.order_low_level_status import OrderLowLevelStatus
+from ..types.order_set_parameters import OrderSetParameters
 from ..types.order_set_request import OrderSetRequest
 from ..types.order_status import OrderStatus
 from ..types.order_tracking import OrderTracking
 from ..types.patient_address import PatientAddress
 from ..types.patient_address_with_validation import PatientAddressWithValidation
+from ..types.patient_communication_override import PatientCommunicationOverride
 from ..types.patient_details_with_validation import PatientDetailsWithValidation
+from ..types.patient_phone_number_not_found_response import PatientPhoneNumberNotFoundResponse
+from ..types.phlebotomy_appointment_cancellation_reason_code import PhlebotomyAppointmentCancellationReasonCode
 from ..types.physician_create_request import PhysicianCreateRequest
 from ..types.post_order_response import PostOrderResponse
 from ..types.psc_info import PscInfo
+from ..types.resolve_lab_test_template_response import ResolveLabTestTemplateResponse
 from ..types.result_status import ResultStatus
 from ..types.simulation_flags import SimulationFlags
 from ..types.unmatched_result import UnmatchedResult
 from ..types.unmatched_result_resolution_action import UnmatchedResultResolutionAction
 from ..types.unmatched_result_test_case import UnmatchedResultTestCase
 from ..types.unmatched_result_test_order_source import UnmatchedResultTestOrderSource
+from ..types.unmatched_result_update_status import UnmatchedResultUpdateStatus
 from ..types.us_address import UsAddress
 from ..types.validate_icd_codes_response import ValidateIcdCodesResponse
 from .types.get_lab_tests_request_order_direction import GetLabTestsRequestOrderDirection
@@ -78,6 +98,7 @@ from .types.get_orders_lab_tests_request_order_direction import GetOrdersLabTest
 from .types.get_orders_lab_tests_request_order_key import GetOrdersLabTestsRequestOrderKey
 from .types.get_paginated_lab_tests_request_order_direction import GetPaginatedLabTestsRequestOrderDirection
 from .types.get_paginated_lab_tests_request_order_key import GetPaginatedLabTestsRequestOrderKey
+from .types.get_paginated_lab_tests_request_visibility import GetPaginatedLabTestsRequestVisibility
 from pydantic import ValidationError
 
 # this is used as the default value for optional parameters
@@ -108,7 +129,7 @@ class RawLabTestsClient:
         Parameters
         ----------
         generation_method : typing.Optional[LabTestGenerationMethodFilter]
-            Filter on whether auto-generated lab tests created by Vital, manually created lab tests, or all lab tests should be returned.
+            Filter on whether auto-generated lab tests created by Junction, manually created lab tests, or all lab tests should be returned.
 
         lab_slug : typing.Optional[str]
             Filter by the slug of the lab for these lab tests.
@@ -281,6 +302,7 @@ class RawLabTestsClient:
         self,
         lab_test_id: str,
         *,
+        version: typing.Optional[int] = None,
         lab_account_id: typing.Optional[str] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[ClientFacingLabTest]:
@@ -290,6 +312,9 @@ class RawLabTestsClient:
         Parameters
         ----------
         lab_test_id : str
+
+        version : typing.Optional[int]
+            Immutable marker-set version. Omit to read the latest version.
 
         lab_account_id : typing.Optional[str]
             The lab account ID. This lab account is used to determine the availability of markers and lab tests.
@@ -306,6 +331,7 @@ class RawLabTestsClient:
             f"v3/lab_tests/{encode_path_param(lab_test_id)}",
             method="GET",
             params={
+                "version": version,
                 "lab_account_id": lab_account_id,
             },
             request_options=request_options,
@@ -346,6 +372,9 @@ class RawLabTestsClient:
         *,
         name: typing.Optional[str] = OMIT,
         active: typing.Optional[bool] = OMIT,
+        lab_account_id: typing.Optional[str] = OMIT,
+        marker_ids: typing.Optional[typing.Sequence[int]] = OMIT,
+        provider_ids: typing.Optional[typing.Sequence[str]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[ClientFacingLabTest]:
         """
@@ -356,6 +385,14 @@ class RawLabTestsClient:
         name : typing.Optional[str]
 
         active : typing.Optional[bool]
+
+        lab_account_id : typing.Optional[str]
+
+        marker_ids : typing.Optional[typing.Sequence[int]]
+            Complete marker membership for the panel. A changed set creates the new default version used by all subsequent orders.
+
+        provider_ids : typing.Optional[typing.Sequence[str]]
+            Complete provider-code membership for the panel. A changed set creates the new default version used by all subsequent orders.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -371,6 +408,9 @@ class RawLabTestsClient:
             json={
                 "name": name,
                 "active": active,
+                "lab_account_id": lab_account_id,
+                "marker_ids": marker_ids,
+                "provider_ids": provider_ids,
             },
             headers={
                 "content-type": "application/json",
@@ -416,6 +456,7 @@ class RawLabTestsClient:
         name: typing.Optional[str] = None,
         a_la_carte_enabled: typing.Optional[bool] = None,
         include_pricing: typing.Optional[bool] = None,
+        pricing: typing.Optional[typing.Literal["platform"]] = None,
         lab_account_id: typing.Optional[str] = None,
         page: typing.Optional[int] = None,
         size: typing.Optional[int] = None,
@@ -427,7 +468,7 @@ class RawLabTestsClient:
         Parameters
         ----------
         lab_id : typing.Optional[typing.Union[int, typing.Sequence[int]]]
-            The identifier Vital assigned to a lab partner.
+            The identifier Junction assigned to a lab partner.
 
         lab_slug : typing.Optional[str]
             The slug of the lab for these markers. If both lab_id and lab_slug are provided, lab_slug will be used.
@@ -438,6 +479,8 @@ class RawLabTestsClient:
         a_la_carte_enabled : typing.Optional[bool]
 
         include_pricing : typing.Optional[bool]
+
+        pricing : typing.Optional[typing.Literal["platform"]]
 
         lab_account_id : typing.Optional[str]
             The lab account ID. This lab account is used to determine the availability of markers and lab tests.
@@ -463,6 +506,7 @@ class RawLabTestsClient:
                 "name": name,
                 "a_la_carte_enabled": a_la_carte_enabled,
                 "include_pricing": include_pricing,
+                "pricing": pricing,
                 "lab_account_id": lab_account_id,
                 "page": page,
                 "size": size,
@@ -507,6 +551,7 @@ class RawLabTestsClient:
         lab_test_ids: typing.Optional[typing.Sequence[str]] = OMIT,
         add_on: typing.Optional[AddOnOrder] = OMIT,
         lab_account_id: typing.Optional[str] = OMIT,
+        parameters: typing.Optional[OrderSetParameters] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[GetMarkersResponse]:
         """
@@ -521,6 +566,8 @@ class RawLabTestsClient:
         add_on : typing.Optional[AddOnOrder]
 
         lab_account_id : typing.Optional[str]
+
+        parameters : typing.Optional[OrderSetParameters]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -541,6 +588,7 @@ class RawLabTestsClient:
                 "lab_test_ids": lab_test_ids,
                 "add_on": add_on,
                 "lab_account_id": lab_account_id,
+                "parameters": parameters,
             },
             headers={
                 "content-type": "application/json",
@@ -582,6 +630,7 @@ class RawLabTestsClient:
         self,
         lab_test_id: str,
         *,
+        version: typing.Optional[int] = None,
         lab_account_id: typing.Optional[str] = None,
         page: typing.Optional[int] = None,
         size: typing.Optional[int] = None,
@@ -593,6 +642,9 @@ class RawLabTestsClient:
         Parameters
         ----------
         lab_test_id : str
+
+        version : typing.Optional[int]
+            Immutable marker-set version. Omit to read the latest version.
 
         lab_account_id : typing.Optional[str]
             The lab account ID. This lab account is used to determine the availability of markers and lab tests.
@@ -613,6 +665,7 @@ class RawLabTestsClient:
             f"v3/lab_tests/{encode_path_param(lab_test_id)}/markers",
             method="GET",
             params={
+                "version": version,
                 "lab_account_id": lab_account_id,
                 "page": page,
                 "size": size,
@@ -755,6 +808,180 @@ class RawLabTestsClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    def get_version_history(
+        self,
+        lab_test_id: str,
+        *,
+        next_cursor: typing.Optional[str] = None,
+        size: typing.Optional[int] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[GetLabTestVersionHistoryResponse]:
+        """
+        List immutable marker-set versions under the established lab-tests resource.
+
+        Parameters
+        ----------
+        lab_test_id : str
+
+        next_cursor : typing.Optional[str]
+
+        size : typing.Optional[int]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[GetLabTestVersionHistoryResponse]
+            Successful Response
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v3/lab_tests/{encode_path_param(lab_test_id)}/version",
+            method="GET",
+            params={
+                "next_cursor": next_cursor,
+                "size": size,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    GetLabTestVersionHistoryResponse,
+                    parse_obj_as(
+                        type_=GetLabTestVersionHistoryResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def list_promotions(
+        self,
+        *,
+        source_sandbox_lab_test_ids: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[typing.List[LabTestPromotion]]:
+        """
+        Parameters
+        ----------
+        source_sandbox_lab_test_ids : typing.Optional[typing.Union[str, typing.Sequence[str]]]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[typing.List[LabTestPromotion]]
+            Successful Response
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            "v3/lab_test_promotion",
+            method="GET",
+            params={
+                "source_sandbox_lab_test_ids": source_sandbox_lab_test_ids,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    typing.List[LabTestPromotion],
+                    parse_obj_as(
+                        type_=typing.List[LabTestPromotion],  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def resolve_org_template_lab_test(
+        self, template_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[ResolveLabTestTemplateResponse]:
+        """
+        Parameters
+        ----------
+        template_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[ResolveLabTestTemplateResponse]
+            Successful Response
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v3/lab_test_template/{encode_path_param(template_id)}/lab_test",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    ResolveLabTestTemplateResponse,
+                    parse_obj_as(
+                        type_=ResolveLabTestTemplateResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     def estimate_order_set_pricing(
         self,
         *,
@@ -836,7 +1063,9 @@ class RawLabTestsClient:
         lab_test_limit: typing.Optional[int] = None,
         next_cursor: typing.Optional[str] = None,
         include_pricing: typing.Optional[bool] = None,
+        pricing: typing.Optional[typing.Literal["platform"]] = None,
         lab_account_id: typing.Optional[str] = None,
+        visibility: typing.Optional[GetPaginatedLabTestsRequestVisibility] = None,
         generation_method: typing.Optional[LabTestGenerationMethodFilter] = None,
         lab_slug: typing.Optional[str] = None,
         collection_method: typing.Optional[LabTestCollectionMethod] = None,
@@ -860,11 +1089,15 @@ class RawLabTestsClient:
 
         include_pricing : typing.Optional[bool]
 
+        pricing : typing.Optional[typing.Literal["platform"]]
+
         lab_account_id : typing.Optional[str]
             The lab account ID. This lab account is used to determine the availability of markers and lab tests.
 
+        visibility : typing.Optional[GetPaginatedLabTestsRequestVisibility]
+
         generation_method : typing.Optional[LabTestGenerationMethodFilter]
-            Filter on whether auto-generated lab tests created by Vital, manually created lab tests, or all lab tests should be returned.
+            Filter on whether auto-generated lab tests created by Junction, manually created lab tests, or all lab tests should be returned.
 
         lab_slug : typing.Optional[str]
             Filter by the slug of the lab for these lab tests.
@@ -903,7 +1136,9 @@ class RawLabTestsClient:
                 "lab_test_limit": lab_test_limit,
                 "next_cursor": next_cursor,
                 "include_pricing": include_pricing,
+                "pricing": pricing,
                 "lab_account_id": lab_account_id,
+                "visibility": visibility,
                 "generation_method": generation_method,
                 "lab_slug": lab_slug,
                 "collection_method": collection_method,
@@ -946,11 +1181,69 @@ class RawLabTestsClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    def get_lab_test_collection_instructions(
+        self, lab_test_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[GetLabTestCollectionInstructionsResponse]:
+        """
+        Get the tube count for an at-home phlebotomy lab test.
+
+        Requires enable_approxdraw. Labcorp reuses a saved count or refreshes it with an eligible
+        account. Other labs may also generate and store a collection-instructions PDF.
+
+        Parameters
+        ----------
+        lab_test_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[GetLabTestCollectionInstructionsResponse]
+            Successful Response
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v3/lab_test/{encode_path_param(lab_test_id)}/collection_instructions",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    GetLabTestCollectionInstructionsResponse,
+                    parse_obj_as(
+                        type_=GetLabTestCollectionInstructionsResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     @contextlib.contextmanager
     def get_lab_test_collection_instruction_pdf(
         self, lab_test_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.Iterator[HttpResponse[typing.Iterator[bytes]]]:
         """
+        GET collection instructions for a lab test. Deprecated: use `POST /v3/lab_test/{lab_test_id}/create_collection_instruction_url`.
+
         Parameters
         ----------
         lab_test_id : str
@@ -1004,6 +1297,110 @@ class RawLabTestsClient:
 
             yield _stream()
 
+    def create_lab_test_collection_instruction_url(
+        self, lab_test_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[CreateFileUrlResponse]:
+        """
+        Create a short-lived download URL for a lab test's collection instructions PDF.
+
+        Parameters
+        ----------
+        lab_test_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[CreateFileUrlResponse]
+            Successful Response
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v3/lab_test/{encode_path_param(lab_test_id)}/create_collection_instruction_url",
+            method="POST",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CreateFileUrlResponse,
+                    parse_obj_as(
+                        type_=CreateFileUrlResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def get_promotion_source(
+        self, lab_test_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[LabTestPromotionSource]:
+        """
+        Parameters
+        ----------
+        lab_test_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[LabTestPromotionSource]
+            Successful Response
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v3/lab_test/{encode_path_param(lab_test_id)}/promotion_source",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    LabTestPromotionSource,
+                    parse_obj_as(
+                        type_=LabTestPromotionSource,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     def get_orders(
         self,
         *,
@@ -1027,6 +1424,9 @@ class RawLabTestsClient:
         patient_name: typing.Optional[str] = None,
         shipping_recipient_name: typing.Optional[str] = None,
         order_ids: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
+        lab_ids: typing.Optional[typing.Union[int, typing.Sequence[int]]] = None,
+        lab_account_id: typing.Optional[str] = None,
+        lab_test_ids: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
         order_transaction_id: typing.Optional[str] = None,
         page: typing.Optional[int] = None,
         size: typing.Optional[int] = None,
@@ -1085,6 +1485,15 @@ class RawLabTestsClient:
         order_ids : typing.Optional[typing.Union[str, typing.Sequence[str]]]
             Filter by order ids.
 
+        lab_ids : typing.Optional[typing.Union[int, typing.Sequence[int]]]
+            Filter by lab partner IDs.
+
+        lab_account_id : typing.Optional[str]
+            Filter by lab account ID.
+
+        lab_test_ids : typing.Optional[typing.Union[str, typing.Sequence[str]]]
+            Filter by lab test IDs.
+
         order_transaction_id : typing.Optional[str]
             Filter by order transaction ID
 
@@ -1122,6 +1531,9 @@ class RawLabTestsClient:
                 "patient_name": patient_name,
                 "shipping_recipient_name": shipping_recipient_name,
                 "order_ids": order_ids,
+                "lab_ids": lab_ids,
+                "lab_account_id": lab_account_id,
+                "lab_test_ids": lab_test_ids,
                 "order_transaction_id": order_transaction_id,
                 "page": page,
                 "size": size,
@@ -1234,6 +1646,17 @@ class RawLabTestsClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 422:
                 raise UnprocessableEntityError(
                     headers=dict(_response.headers),
@@ -1320,6 +1743,17 @@ class RawLabTestsClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 422:
                 raise UnprocessableEntityError(
                     headers=dict(_response.headers),
@@ -1327,6 +1761,17 @@ class RawLabTestsClient:
                         HttpValidationError,
                         parse_obj_as(
                             type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PatientPhoneNumberNotFoundResponse,
+                        parse_obj_as(
+                            type_=PatientPhoneNumberNotFoundResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1397,6 +1842,17 @@ class RawLabTestsClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 422:
                 raise UnprocessableEntityError(
                     headers=dict(_response.headers),
@@ -1404,6 +1860,17 @@ class RawLabTestsClient:
                         HttpValidationError,
                         parse_obj_as(
                             type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PatientPhoneNumberNotFoundResponse,
+                        parse_obj_as(
+                            type_=PatientPhoneNumberNotFoundResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1468,6 +1935,17 @@ class RawLabTestsClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 422:
                 raise UnprocessableEntityError(
                     headers=dict(_response.headers),
@@ -1475,6 +1953,17 @@ class RawLabTestsClient:
                         HttpValidationError,
                         parse_obj_as(
                             type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PatientPhoneNumberNotFoundResponse,
+                        parse_obj_as(
+                            type_=PatientPhoneNumberNotFoundResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1492,7 +1981,8 @@ class RawLabTestsClient:
         self,
         order_id: str,
         *,
-        cancellation_reason_id: str,
+        cancellation_reason: typing.Optional[PhlebotomyAppointmentCancellationReasonCode] = OMIT,
+        cancellation_reason_id: typing.Optional[str] = OMIT,
         notes: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[ClientFacingAppointment]:
@@ -1504,7 +1994,11 @@ class RawLabTestsClient:
         order_id : str
             Your Order ID.
 
-        cancellation_reason_id : str
+        cancellation_reason : typing.Optional[PhlebotomyAppointmentCancellationReasonCode]
+            Why the appointment is being cancelled: a `code` from the order's cancellation reasons. Unrelated to the `cancellation_reason` of a cancelled appointment event, which has its own values. ℹ️ This enum is non-exhaustive.
+
+        cancellation_reason_id : typing.Optional[str]
+            Deprecated. Use `cancellation_reason` instead. Mutually exclusive with `cancellation_reason`.
 
         notes : typing.Optional[str]
 
@@ -1520,6 +2014,7 @@ class RawLabTestsClient:
             f"v3/order/{encode_path_param(order_id)}/phlebotomy/appointment/cancel",
             method="PATCH",
             json={
+                "cancellation_reason": cancellation_reason,
                 "cancellation_reason_id": cancellation_reason_id,
                 "notes": notes,
             },
@@ -1539,6 +2034,17 @@ class RawLabTestsClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 422:
                 raise UnprocessableEntityError(
                     headers=dict(_response.headers),
@@ -1546,6 +2052,17 @@ class RawLabTestsClient:
                         HttpValidationError,
                         parse_obj_as(
                             type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PatientPhoneNumberNotFoundResponse,
+                        parse_obj_as(
+                            type_=PatientPhoneNumberNotFoundResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1563,7 +2080,9 @@ class RawLabTestsClient:
         self, *, request_options: typing.Optional[RequestOptions] = None
     ) -> HttpResponse[typing.List[ClientFacingAppointmentCancellationReason]]:
         """
-        Get the list of reasons for cancelling an at-home phlebotomy appointment.
+        Get the list of reasons for cancelling an at-home phlebotomy appointment booked with GetLabs.
+
+        Use the order's cancellation reasons instead, which are the ones its appointment accepts.
 
         Parameters
         ----------
@@ -1590,6 +2109,82 @@ class RawLabTestsClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def get_phlebotomy_cancellation_reasons(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[GetOrderPhlebotomyAppointmentCancellationReasonsResponse]:
+        """
+        Get the reasons accepted when cancelling the order's at-home phlebotomy appointment.
+
+        Parameters
+        ----------
+        order_id : str
+            Your Order ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[GetOrderPhlebotomyAppointmentCancellationReasonsResponse]
+            Successful Response
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v3/order/{encode_path_param(order_id)}/phlebotomy/appointment/cancellation_reason",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    GetOrderPhlebotomyAppointmentCancellationReasonsResponse,
+                    parse_obj_as(
+                        type_=GetOrderPhlebotomyAppointmentCancellationReasonsResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PatientPhoneNumberNotFoundResponse,
+                        parse_obj_as(
+                            type_=PatientPhoneNumberNotFoundResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
@@ -1640,6 +2235,17 @@ class RawLabTestsClient:
                         HttpValidationError,
                         parse_obj_as(
                             type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PatientPhoneNumberNotFoundResponse,
+                        parse_obj_as(
+                            type_=PatientPhoneNumberNotFoundResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -1891,7 +2497,7 @@ class RawLabTestsClient:
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.Iterator[HttpResponse[typing.Iterator[bytes]]]:
         """
-        This endpoint returns the lab results for the order.
+        This endpoint returns the lab results for the order. Deprecated: use `POST /v3/order/{order_id}/create_result_url`.
 
         Parameters
         ----------
@@ -1945,6 +2551,59 @@ class RawLabTestsClient:
                 raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
             yield _stream()
+
+    def create_result_url(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[CreateFileUrlResponse]:
+        """
+        Create a short-lived download URL for the order's result PDF.
+
+        Parameters
+        ----------
+        order_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[CreateFileUrlResponse]
+            Successful Response
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v3/order/{encode_path_param(order_id)}/create_result_url",
+            method="POST",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CreateFileUrlResponse,
+                    parse_obj_as(
+                        type_=CreateFileUrlResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
     def get_result_metadata(
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
@@ -2053,6 +2712,84 @@ class RawLabTestsClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    def get_clinical_report(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[GetOrderClinicalReportResponse]:
+        """
+        Return the current released Labcorp clinical report, including preliminary reports.
+
+        The saved report preserves the lab's specimen, test, observation, and note
+        structure. Lab times retain their source precision and have no inferred timezone.
+
+        Parameters
+        ----------
+        order_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[GetOrderClinicalReportResponse]
+            Successful Response
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v3/order/{encode_path_param(order_id)}/clinical_report",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    GetOrderClinicalReportResponse,
+                    parse_obj_as(
+                        type_=GetOrderClinicalReportResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     @contextlib.contextmanager
     def get_labels_pdf(
         self,
@@ -2063,7 +2800,7 @@ class RawLabTestsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.Iterator[HttpResponse[typing.Iterator[bytes]]]:
         """
-        This endpoint returns the printed labels for the order.
+        This endpoint returns the printed labels for the order. Deprecated: use `POST /v3/order/{order_id}/create_labels_url`.
 
         Parameters
         ----------
@@ -2128,6 +2865,74 @@ class RawLabTestsClient:
 
             yield _stream()
 
+    def create_order_labels_url(
+        self,
+        order_id: str,
+        *,
+        collection_date: dt.datetime,
+        number_of_labels: typing.Optional[int] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[CreateFileUrlResponse]:
+        """
+        Create a short-lived download URL for the order's printed labels PDF.
+
+        Parameters
+        ----------
+        order_id : str
+
+        collection_date : dt.datetime
+            Collection date
+
+        number_of_labels : typing.Optional[int]
+            Number of labels to generate
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[CreateFileUrlResponse]
+            Successful Response
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v3/order/{encode_path_param(order_id)}/create_labels_url",
+            method="POST",
+            params={
+                "number_of_labels": number_of_labels,
+                "collection_date": serialize_datetime(collection_date),
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CreateFileUrlResponse,
+                    parse_obj_as(
+                        type_=CreateFileUrlResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     def get_psc_appointment_availability(
         self,
         *,
@@ -2137,6 +2942,7 @@ class RawLabTestsClient:
         zip_code: typing.Optional[str] = None,
         radius: typing.Optional[AllowedRadius] = None,
         allow_stale: typing.Optional[bool] = None,
+        order_id: typing.Optional[str] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[AppointmentAvailabilitySlots]:
         """
@@ -2158,7 +2964,10 @@ class RawLabTestsClient:
             Radius in which to search in miles
 
         allow_stale : typing.Optional[bool]
-            If true, allows cached availability data to be returned.
+            Defaults to cached availability when supported, otherwise live availability. Set to false to require fresh availability.
+
+        order_id : typing.Optional[str]
+            Order the slots are for. Pass it for paid checkout orders or when searching to reschedule. A live appointment limits availability to its network; otherwise a paid checkout order's quote limits the eligible networks, since booking refuses sites outside them.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -2178,6 +2987,7 @@ class RawLabTestsClient:
                 "zip_code": zip_code,
                 "radius": radius,
                 "allow_stale": allow_stale,
+                "order_id": order_id,
             },
             request_options=request_options,
         )
@@ -2191,13 +3001,24 @@ class RawLabTestsClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 404:
                 raise NotFoundError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        NotFoundErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=NotFoundErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -2244,7 +3065,7 @@ class RawLabTestsClient:
         booking_key : str
 
         idempotency_key : typing.Optional[str]
-            [!] This feature (Idempotency Key) is under closed beta. Idempotency Key support for booking PSC appointment.
+            Idempotency key for booking a PSC appointment.
 
         idempotency_error : typing.Optional[typing.Literal["no-cache"]]
             If `no-cache`, applies idempotency only to successful outcomes.
@@ -2600,12 +3421,86 @@ class RawLabTestsClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    def get_order_communications(
+        self,
+        order_id: str,
+        *,
+        channel: typing.Optional[OrderCommunicationType] = None,
+        limit: typing.Optional[int] = None,
+        next_cursor: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[GetOrderCommunicationsResponse]:
+        """
+        List the email and SMS messages Junction sent for an order, newest first, with each message's latest delivery status.
+
+        Parameters
+        ----------
+        order_id : str
+            Your Order ID.
+
+        channel : typing.Optional[OrderCommunicationType]
+            Return only messages on this channel.
+
+        limit : typing.Optional[int]
+            The maximum number of messages to return.
+
+        next_cursor : typing.Optional[str]
+            The cursor for fetching the next page, or `null` to fetch the first page.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[GetOrderCommunicationsResponse]
+            Successful Response
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v3/order/{encode_path_param(order_id)}/communication",
+            method="GET",
+            params={
+                "channel": channel,
+                "limit": limit,
+                "next_cursor": next_cursor,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    GetOrderCommunicationsResponse,
+                    parse_obj_as(
+                        type_=GetOrderCommunicationsResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     @contextlib.contextmanager
     def get_order_collection_instruction_pdf(
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.Iterator[HttpResponse[typing.Iterator[bytes]]]:
         """
-        GET collection instructions for an order
+        GET collection instructions for an order. Deprecated: use `POST /v3/order/{order_id}/create_collection_instruction_url`.
 
         Parameters
         ----------
@@ -2661,12 +3556,66 @@ class RawLabTestsClient:
 
             yield _stream()
 
+    def create_order_collection_instruction_url(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[CreateFileUrlResponse]:
+        """
+        Create a short-lived download URL for an order's collection instructions PDF.
+
+        Parameters
+        ----------
+        order_id : str
+            Your Order ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[CreateFileUrlResponse]
+            Successful Response
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v3/order/{encode_path_param(order_id)}/create_collection_instruction_url",
+            method="POST",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CreateFileUrlResponse,
+                    parse_obj_as(
+                        type_=CreateFileUrlResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     @contextlib.contextmanager
     def get_order_requistion_pdf(
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.Iterator[HttpResponse[typing.Iterator[bytes]]]:
         """
-        GET requisition pdf for an order
+        GET requisition pdf for an order. Deprecated: use `POST /v3/order/{order_id}/create_requisition_url`.
 
         Parameters
         ----------
@@ -2722,12 +3671,66 @@ class RawLabTestsClient:
 
             yield _stream()
 
+    def create_order_requisition_url(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[CreateFileUrlResponse]:
+        """
+        Create a short-lived download URL for an order's requisition PDF.
+
+        Parameters
+        ----------
+        order_id : str
+            Your Order ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[CreateFileUrlResponse]
+            Successful Response
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v3/order/{encode_path_param(order_id)}/create_requisition_url",
+            method="POST",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CreateFileUrlResponse,
+                    parse_obj_as(
+                        type_=CreateFileUrlResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     @contextlib.contextmanager
     def get_order_abn_pdf(
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.Iterator[HttpResponse[typing.Iterator[bytes]]]:
         """
-        GET ABN pdf for an order
+        GET ABN pdf for an order. Deprecated: use `POST /v3/order/{order_id}/create_abn_url`.
 
         Parameters
         ----------
@@ -2782,6 +3785,60 @@ class RawLabTestsClient:
                 raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
             yield _stream()
+
+    def create_order_abn_url(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[CreateFileUrlResponse]:
+        """
+        Create a short-lived download URL for an order's ABN PDF.
+
+        Parameters
+        ----------
+        order_id : str
+            Your Order ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[CreateFileUrlResponse]
+            Successful Response
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v3/order/{encode_path_param(order_id)}/create_abn_url",
+            method="POST",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CreateFileUrlResponse,
+                    parse_obj_as(
+                        type_=CreateFileUrlResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
     def get_order(
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
@@ -2936,6 +3993,7 @@ class RawLabTestsClient:
         aoe_answers: typing.Optional[typing.Sequence[AoEAnswer]] = OMIT,
         passthrough: typing.Optional[str] = OMIT,
         clinical_notes: typing.Optional[str] = OMIT,
+        patient_communication_override: typing.Optional[PatientCommunicationOverride] = OMIT,
         lab_account_id: typing.Optional[str] = OMIT,
         creator_member_id: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
@@ -2983,6 +4041,9 @@ class RawLabTestsClient:
 
         clinical_notes : typing.Optional[str]
 
+        patient_communication_override : typing.Optional[PatientCommunicationOverride]
+            Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
+
         lab_account_id : typing.Optional[str]
 
         creator_member_id : typing.Optional[str]
@@ -3013,6 +4074,7 @@ class RawLabTestsClient:
                 "aoe_answers": aoe_answers,
                 "passthrough": passthrough,
                 "clinical_notes": clinical_notes,
+                "patient_communication_override": patient_communication_override,
                 "lab_account_id": lab_account_id,
                 "creator_member_id": creator_member_id,
                 "patient_details": patient_details,
@@ -3068,6 +4130,7 @@ class RawLabTestsClient:
         sample_id: str,
         physician: typing.Optional[PhysicianCreateRequest] = OMIT,
         lab_account_id: typing.Optional[str] = OMIT,
+        patient_communication_override: typing.Optional[PatientCommunicationOverride] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[PostOrderResponse]:
         """
@@ -3093,6 +4156,9 @@ class RawLabTestsClient:
 
         lab_account_id : typing.Optional[str]
 
+        patient_communication_override : typing.Optional[PatientCommunicationOverride]
+            Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -3114,6 +4180,7 @@ class RawLabTestsClient:
                 "patient_address": patient_address,
                 "sample_id": sample_id,
                 "lab_account_id": lab_account_id,
+                "patient_communication_override": patient_communication_override,
             },
             headers={
                 "content-type": "application/json",
@@ -3261,6 +4328,17 @@ class RawLabTestsClient:
                     ),
                 )
                 return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 422:
                 raise UnprocessableEntityError(
                     headers=dict(_response.headers),
@@ -3268,6 +4346,17 @@ class RawLabTestsClient:
                         HttpValidationError,
                         parse_obj_as(
                             type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 503:
+                raise ServiceUnavailableError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -3311,6 +4400,68 @@ class RawLabTestsClient:
                     PostOrderResponse,
                     parse_obj_as(
                         type_=PostOrderResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def list_unmatched_result_physicians(
+        self,
+        *,
+        limit: typing.Optional[int] = None,
+        next_cursor: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[ListUnmatchedResultPhysiciansResponse]:
+        """
+        Parameters
+        ----------
+        limit : typing.Optional[int]
+
+        next_cursor : typing.Optional[str]
+            The cursor for fetching the next page, or `null` to fetch the first page.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[ListUnmatchedResultPhysiciansResponse]
+            Successful Response
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            "v3/unmatched_result_physician",
+            method="GET",
+            params={
+                "limit": limit,
+                "next_cursor": next_cursor,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    ListUnmatchedResultPhysiciansResponse,
+                    parse_obj_as(
+                        type_=ListUnmatchedResultPhysiciansResponse,  # type: ignore
                         object_=_response.json(),
                     ),
                 )
@@ -3528,6 +4679,9 @@ class RawLabTestsClient:
         created_at_start: typing.Optional[str] = None,
         created_at_end: typing.Optional[str] = None,
         search_input: typing.Optional[str] = None,
+        critical_only: typing.Optional[bool] = None,
+        physician_npi: typing.Optional[str] = None,
+        lab_account_id: typing.Optional[str] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[ListUnmatchedResultResponse]:
         """
@@ -3545,7 +4699,7 @@ class RawLabTestsClient:
             Filter by lab slug (e.g. `labcorp`, `quest`).
 
         status : typing.Optional[MatchReviewStatusFilter]
-            Filter by review status. `pending_customer_review` returns items awaiting your action; `pending_ops_review` returns items you have escalated for review.
+            Filter by review status. `pending_customer_review` returns items awaiting your action; `pending_customer_review:in_progress` returns items your team is working on; `pending_ops_review` returns items you have escalated for review.
 
         created_at_start : typing.Optional[str]
             Filter by result receipt date on or after this date (UTC, inclusive, YYYY-MM-DD).
@@ -3554,7 +4708,16 @@ class RawLabTestsClient:
             Filter by result receipt date on or before this date (UTC, inclusive, YYYY-MM-DD).
 
         search_input : typing.Optional[str]
-            Search by patient first name, last name, or date of birth (e.g. `Alice`, `Smith`, or `1990-01-15`).
+            Search by patient first name, last name, or date of birth (e.g. `Alice`, `Smith`, or `1990-01-15`), or by the raw result ID, order ID, or Junction user ID.
+
+        critical_only : typing.Optional[bool]
+            Return only critical unmatched results.
+
+        physician_npi : typing.Optional[str]
+            Filter by the NPI of the ordering physician reported by the lab on the result.
+
+        lab_account_id : typing.Optional[str]
+            Filter by the lab account reported on the result.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -3576,6 +4739,9 @@ class RawLabTestsClient:
                 "created_at_start": created_at_start,
                 "created_at_end": created_at_end,
                 "search_input": search_input,
+                "critical_only": critical_only,
+                "physician_npi": physician_npi,
+                "lab_account_id": lab_account_id,
             },
             request_options=request_options,
         )
@@ -3611,7 +4777,7 @@ class RawLabTestsClient:
 
     def get_unmatched_result(
         self, raw_result_id: str, *, request_options: typing.Optional[RequestOptions] = None
-    ) -> HttpResponse[GetUnmatchedResultResponse]:
+    ) -> HttpResponse[UnmatchedResult]:
         """
         Parameters
         ----------
@@ -3622,7 +4788,7 @@ class RawLabTestsClient:
 
         Returns
         -------
-        HttpResponse[GetUnmatchedResultResponse]
+        HttpResponse[UnmatchedResult]
             Successful Response
         """
         _response = self._client_wrapper.httpx_client.request(
@@ -3633,9 +4799,9 @@ class RawLabTestsClient:
         try:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
-                    GetUnmatchedResultResponse,
+                    UnmatchedResult,
                     parse_obj_as(
-                        type_=GetUnmatchedResultResponse,  # type: ignore
+                        type_=UnmatchedResult,  # type: ignore
                         object_=_response.json(),
                     ),
                 )
@@ -3667,6 +4833,7 @@ class RawLabTestsClient:
         user_id: typing.Optional[str] = OMIT,
         order_id: typing.Optional[str] = OMIT,
         note: typing.Optional[str] = OMIT,
+        use_result_demographics: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[ClientFacingOrder]:
         """
@@ -3679,6 +4846,8 @@ class RawLabTestsClient:
         order_id : typing.Optional[str]
 
         note : typing.Optional[str]
+
+        use_result_demographics : typing.Optional[bool]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -3695,6 +4864,7 @@ class RawLabTestsClient:
                 "user_id": user_id,
                 "order_id": order_id,
                 "note": note,
+                "use_result_demographics": use_result_demographics,
             },
             headers={
                 "content-type": "application/json",
@@ -3764,6 +4934,140 @@ class RawLabTestsClient:
             json={
                 "action": action,
                 "note": note,
+            },
+            headers={
+                "content-type": "application/json",
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    UnmatchedResult,
+                    parse_obj_as(
+                        type_=UnmatchedResult,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def list_unmatched_result_updates(
+        self,
+        raw_result_id: str,
+        *,
+        limit: typing.Optional[int] = None,
+        next_cursor: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[ListUnmatchedResultUpdatesResponse]:
+        """
+        Parameters
+        ----------
+        raw_result_id : str
+
+        limit : typing.Optional[int]
+
+        next_cursor : typing.Optional[str]
+            The cursor for fetching the next page, or `null` to fetch the first page.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[ListUnmatchedResultUpdatesResponse]
+            Successful Response
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v3/unmatched_result/{encode_path_param(raw_result_id)}/update",
+            method="GET",
+            params={
+                "limit": limit,
+                "next_cursor": next_cursor,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    ListUnmatchedResultUpdatesResponse,
+                    parse_obj_as(
+                        type_=ListUnmatchedResultUpdatesResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    def create_unmatched_result_update(
+        self,
+        raw_result_id: str,
+        *,
+        note: typing.Optional[str] = OMIT,
+        status: typing.Optional[UnmatchedResultUpdateStatus] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> HttpResponse[UnmatchedResult]:
+        """
+        Parameters
+        ----------
+        raw_result_id : str
+
+        note : typing.Optional[str]
+
+        status : typing.Optional[UnmatchedResultUpdateStatus]
+            ℹ️ This enum is non-exhaustive.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[UnmatchedResult]
+            Successful Response
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v3/unmatched_result/{encode_path_param(raw_result_id)}/update",
+            method="POST",
+            json={
+                "note": note,
+                "status": status,
             },
             headers={
                 "content-type": "application/json",
@@ -3884,7 +5188,7 @@ class AsyncRawLabTestsClient:
         Parameters
         ----------
         generation_method : typing.Optional[LabTestGenerationMethodFilter]
-            Filter on whether auto-generated lab tests created by Vital, manually created lab tests, or all lab tests should be returned.
+            Filter on whether auto-generated lab tests created by Junction, manually created lab tests, or all lab tests should be returned.
 
         lab_slug : typing.Optional[str]
             Filter by the slug of the lab for these lab tests.
@@ -4057,6 +5361,7 @@ class AsyncRawLabTestsClient:
         self,
         lab_test_id: str,
         *,
+        version: typing.Optional[int] = None,
         lab_account_id: typing.Optional[str] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[ClientFacingLabTest]:
@@ -4066,6 +5371,9 @@ class AsyncRawLabTestsClient:
         Parameters
         ----------
         lab_test_id : str
+
+        version : typing.Optional[int]
+            Immutable marker-set version. Omit to read the latest version.
 
         lab_account_id : typing.Optional[str]
             The lab account ID. This lab account is used to determine the availability of markers and lab tests.
@@ -4082,6 +5390,7 @@ class AsyncRawLabTestsClient:
             f"v3/lab_tests/{encode_path_param(lab_test_id)}",
             method="GET",
             params={
+                "version": version,
                 "lab_account_id": lab_account_id,
             },
             request_options=request_options,
@@ -4122,6 +5431,9 @@ class AsyncRawLabTestsClient:
         *,
         name: typing.Optional[str] = OMIT,
         active: typing.Optional[bool] = OMIT,
+        lab_account_id: typing.Optional[str] = OMIT,
+        marker_ids: typing.Optional[typing.Sequence[int]] = OMIT,
+        provider_ids: typing.Optional[typing.Sequence[str]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[ClientFacingLabTest]:
         """
@@ -4132,6 +5444,14 @@ class AsyncRawLabTestsClient:
         name : typing.Optional[str]
 
         active : typing.Optional[bool]
+
+        lab_account_id : typing.Optional[str]
+
+        marker_ids : typing.Optional[typing.Sequence[int]]
+            Complete marker membership for the panel. A changed set creates the new default version used by all subsequent orders.
+
+        provider_ids : typing.Optional[typing.Sequence[str]]
+            Complete provider-code membership for the panel. A changed set creates the new default version used by all subsequent orders.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -4147,6 +5467,9 @@ class AsyncRawLabTestsClient:
             json={
                 "name": name,
                 "active": active,
+                "lab_account_id": lab_account_id,
+                "marker_ids": marker_ids,
+                "provider_ids": provider_ids,
             },
             headers={
                 "content-type": "application/json",
@@ -4192,6 +5515,7 @@ class AsyncRawLabTestsClient:
         name: typing.Optional[str] = None,
         a_la_carte_enabled: typing.Optional[bool] = None,
         include_pricing: typing.Optional[bool] = None,
+        pricing: typing.Optional[typing.Literal["platform"]] = None,
         lab_account_id: typing.Optional[str] = None,
         page: typing.Optional[int] = None,
         size: typing.Optional[int] = None,
@@ -4203,7 +5527,7 @@ class AsyncRawLabTestsClient:
         Parameters
         ----------
         lab_id : typing.Optional[typing.Union[int, typing.Sequence[int]]]
-            The identifier Vital assigned to a lab partner.
+            The identifier Junction assigned to a lab partner.
 
         lab_slug : typing.Optional[str]
             The slug of the lab for these markers. If both lab_id and lab_slug are provided, lab_slug will be used.
@@ -4214,6 +5538,8 @@ class AsyncRawLabTestsClient:
         a_la_carte_enabled : typing.Optional[bool]
 
         include_pricing : typing.Optional[bool]
+
+        pricing : typing.Optional[typing.Literal["platform"]]
 
         lab_account_id : typing.Optional[str]
             The lab account ID. This lab account is used to determine the availability of markers and lab tests.
@@ -4239,6 +5565,7 @@ class AsyncRawLabTestsClient:
                 "name": name,
                 "a_la_carte_enabled": a_la_carte_enabled,
                 "include_pricing": include_pricing,
+                "pricing": pricing,
                 "lab_account_id": lab_account_id,
                 "page": page,
                 "size": size,
@@ -4283,6 +5610,7 @@ class AsyncRawLabTestsClient:
         lab_test_ids: typing.Optional[typing.Sequence[str]] = OMIT,
         add_on: typing.Optional[AddOnOrder] = OMIT,
         lab_account_id: typing.Optional[str] = OMIT,
+        parameters: typing.Optional[OrderSetParameters] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[GetMarkersResponse]:
         """
@@ -4297,6 +5625,8 @@ class AsyncRawLabTestsClient:
         add_on : typing.Optional[AddOnOrder]
 
         lab_account_id : typing.Optional[str]
+
+        parameters : typing.Optional[OrderSetParameters]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -4317,6 +5647,7 @@ class AsyncRawLabTestsClient:
                 "lab_test_ids": lab_test_ids,
                 "add_on": add_on,
                 "lab_account_id": lab_account_id,
+                "parameters": parameters,
             },
             headers={
                 "content-type": "application/json",
@@ -4358,6 +5689,7 @@ class AsyncRawLabTestsClient:
         self,
         lab_test_id: str,
         *,
+        version: typing.Optional[int] = None,
         lab_account_id: typing.Optional[str] = None,
         page: typing.Optional[int] = None,
         size: typing.Optional[int] = None,
@@ -4369,6 +5701,9 @@ class AsyncRawLabTestsClient:
         Parameters
         ----------
         lab_test_id : str
+
+        version : typing.Optional[int]
+            Immutable marker-set version. Omit to read the latest version.
 
         lab_account_id : typing.Optional[str]
             The lab account ID. This lab account is used to determine the availability of markers and lab tests.
@@ -4389,6 +5724,7 @@ class AsyncRawLabTestsClient:
             f"v3/lab_tests/{encode_path_param(lab_test_id)}/markers",
             method="GET",
             params={
+                "version": version,
                 "lab_account_id": lab_account_id,
                 "page": page,
                 "size": size,
@@ -4531,6 +5867,180 @@ class AsyncRawLabTestsClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    async def get_version_history(
+        self,
+        lab_test_id: str,
+        *,
+        next_cursor: typing.Optional[str] = None,
+        size: typing.Optional[int] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[GetLabTestVersionHistoryResponse]:
+        """
+        List immutable marker-set versions under the established lab-tests resource.
+
+        Parameters
+        ----------
+        lab_test_id : str
+
+        next_cursor : typing.Optional[str]
+
+        size : typing.Optional[int]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[GetLabTestVersionHistoryResponse]
+            Successful Response
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v3/lab_tests/{encode_path_param(lab_test_id)}/version",
+            method="GET",
+            params={
+                "next_cursor": next_cursor,
+                "size": size,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    GetLabTestVersionHistoryResponse,
+                    parse_obj_as(
+                        type_=GetLabTestVersionHistoryResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def list_promotions(
+        self,
+        *,
+        source_sandbox_lab_test_ids: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[typing.List[LabTestPromotion]]:
+        """
+        Parameters
+        ----------
+        source_sandbox_lab_test_ids : typing.Optional[typing.Union[str, typing.Sequence[str]]]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[typing.List[LabTestPromotion]]
+            Successful Response
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            "v3/lab_test_promotion",
+            method="GET",
+            params={
+                "source_sandbox_lab_test_ids": source_sandbox_lab_test_ids,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    typing.List[LabTestPromotion],
+                    parse_obj_as(
+                        type_=typing.List[LabTestPromotion],  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def resolve_org_template_lab_test(
+        self, template_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[ResolveLabTestTemplateResponse]:
+        """
+        Parameters
+        ----------
+        template_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[ResolveLabTestTemplateResponse]
+            Successful Response
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v3/lab_test_template/{encode_path_param(template_id)}/lab_test",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    ResolveLabTestTemplateResponse,
+                    parse_obj_as(
+                        type_=ResolveLabTestTemplateResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     async def estimate_order_set_pricing(
         self,
         *,
@@ -4612,7 +6122,9 @@ class AsyncRawLabTestsClient:
         lab_test_limit: typing.Optional[int] = None,
         next_cursor: typing.Optional[str] = None,
         include_pricing: typing.Optional[bool] = None,
+        pricing: typing.Optional[typing.Literal["platform"]] = None,
         lab_account_id: typing.Optional[str] = None,
+        visibility: typing.Optional[GetPaginatedLabTestsRequestVisibility] = None,
         generation_method: typing.Optional[LabTestGenerationMethodFilter] = None,
         lab_slug: typing.Optional[str] = None,
         collection_method: typing.Optional[LabTestCollectionMethod] = None,
@@ -4636,11 +6148,15 @@ class AsyncRawLabTestsClient:
 
         include_pricing : typing.Optional[bool]
 
+        pricing : typing.Optional[typing.Literal["platform"]]
+
         lab_account_id : typing.Optional[str]
             The lab account ID. This lab account is used to determine the availability of markers and lab tests.
 
+        visibility : typing.Optional[GetPaginatedLabTestsRequestVisibility]
+
         generation_method : typing.Optional[LabTestGenerationMethodFilter]
-            Filter on whether auto-generated lab tests created by Vital, manually created lab tests, or all lab tests should be returned.
+            Filter on whether auto-generated lab tests created by Junction, manually created lab tests, or all lab tests should be returned.
 
         lab_slug : typing.Optional[str]
             Filter by the slug of the lab for these lab tests.
@@ -4679,7 +6195,9 @@ class AsyncRawLabTestsClient:
                 "lab_test_limit": lab_test_limit,
                 "next_cursor": next_cursor,
                 "include_pricing": include_pricing,
+                "pricing": pricing,
                 "lab_account_id": lab_account_id,
+                "visibility": visibility,
                 "generation_method": generation_method,
                 "lab_slug": lab_slug,
                 "collection_method": collection_method,
@@ -4722,11 +6240,69 @@ class AsyncRawLabTestsClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    async def get_lab_test_collection_instructions(
+        self, lab_test_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[GetLabTestCollectionInstructionsResponse]:
+        """
+        Get the tube count for an at-home phlebotomy lab test.
+
+        Requires enable_approxdraw. Labcorp reuses a saved count or refreshes it with an eligible
+        account. Other labs may also generate and store a collection-instructions PDF.
+
+        Parameters
+        ----------
+        lab_test_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[GetLabTestCollectionInstructionsResponse]
+            Successful Response
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v3/lab_test/{encode_path_param(lab_test_id)}/collection_instructions",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    GetLabTestCollectionInstructionsResponse,
+                    parse_obj_as(
+                        type_=GetLabTestCollectionInstructionsResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     @contextlib.asynccontextmanager
     async def get_lab_test_collection_instruction_pdf(
         self, lab_test_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.AsyncIterator[AsyncHttpResponse[typing.AsyncIterator[bytes]]]:
         """
+        GET collection instructions for a lab test. Deprecated: use `POST /v3/lab_test/{lab_test_id}/create_collection_instruction_url`.
+
         Parameters
         ----------
         lab_test_id : str
@@ -4781,6 +6357,110 @@ class AsyncRawLabTestsClient:
 
             yield await _stream()
 
+    async def create_lab_test_collection_instruction_url(
+        self, lab_test_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[CreateFileUrlResponse]:
+        """
+        Create a short-lived download URL for a lab test's collection instructions PDF.
+
+        Parameters
+        ----------
+        lab_test_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[CreateFileUrlResponse]
+            Successful Response
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v3/lab_test/{encode_path_param(lab_test_id)}/create_collection_instruction_url",
+            method="POST",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CreateFileUrlResponse,
+                    parse_obj_as(
+                        type_=CreateFileUrlResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def get_promotion_source(
+        self, lab_test_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[LabTestPromotionSource]:
+        """
+        Parameters
+        ----------
+        lab_test_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[LabTestPromotionSource]
+            Successful Response
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v3/lab_test/{encode_path_param(lab_test_id)}/promotion_source",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    LabTestPromotionSource,
+                    parse_obj_as(
+                        type_=LabTestPromotionSource,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     async def get_orders(
         self,
         *,
@@ -4804,6 +6484,9 @@ class AsyncRawLabTestsClient:
         patient_name: typing.Optional[str] = None,
         shipping_recipient_name: typing.Optional[str] = None,
         order_ids: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
+        lab_ids: typing.Optional[typing.Union[int, typing.Sequence[int]]] = None,
+        lab_account_id: typing.Optional[str] = None,
+        lab_test_ids: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
         order_transaction_id: typing.Optional[str] = None,
         page: typing.Optional[int] = None,
         size: typing.Optional[int] = None,
@@ -4862,6 +6545,15 @@ class AsyncRawLabTestsClient:
         order_ids : typing.Optional[typing.Union[str, typing.Sequence[str]]]
             Filter by order ids.
 
+        lab_ids : typing.Optional[typing.Union[int, typing.Sequence[int]]]
+            Filter by lab partner IDs.
+
+        lab_account_id : typing.Optional[str]
+            Filter by lab account ID.
+
+        lab_test_ids : typing.Optional[typing.Union[str, typing.Sequence[str]]]
+            Filter by lab test IDs.
+
         order_transaction_id : typing.Optional[str]
             Filter by order transaction ID
 
@@ -4899,6 +6591,9 @@ class AsyncRawLabTestsClient:
                 "patient_name": patient_name,
                 "shipping_recipient_name": shipping_recipient_name,
                 "order_ids": order_ids,
+                "lab_ids": lab_ids,
+                "lab_account_id": lab_account_id,
+                "lab_test_ids": lab_test_ids,
                 "order_transaction_id": order_transaction_id,
                 "page": page,
                 "size": size,
@@ -5011,6 +6706,17 @@ class AsyncRawLabTestsClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 422:
                 raise UnprocessableEntityError(
                     headers=dict(_response.headers),
@@ -5097,6 +6803,17 @@ class AsyncRawLabTestsClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 422:
                 raise UnprocessableEntityError(
                     headers=dict(_response.headers),
@@ -5104,6 +6821,17 @@ class AsyncRawLabTestsClient:
                         HttpValidationError,
                         parse_obj_as(
                             type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PatientPhoneNumberNotFoundResponse,
+                        parse_obj_as(
+                            type_=PatientPhoneNumberNotFoundResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -5174,6 +6902,17 @@ class AsyncRawLabTestsClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 422:
                 raise UnprocessableEntityError(
                     headers=dict(_response.headers),
@@ -5181,6 +6920,17 @@ class AsyncRawLabTestsClient:
                         HttpValidationError,
                         parse_obj_as(
                             type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PatientPhoneNumberNotFoundResponse,
+                        parse_obj_as(
+                            type_=PatientPhoneNumberNotFoundResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -5245,6 +6995,17 @@ class AsyncRawLabTestsClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 422:
                 raise UnprocessableEntityError(
                     headers=dict(_response.headers),
@@ -5252,6 +7013,17 @@ class AsyncRawLabTestsClient:
                         HttpValidationError,
                         parse_obj_as(
                             type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PatientPhoneNumberNotFoundResponse,
+                        parse_obj_as(
+                            type_=PatientPhoneNumberNotFoundResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -5269,7 +7041,8 @@ class AsyncRawLabTestsClient:
         self,
         order_id: str,
         *,
-        cancellation_reason_id: str,
+        cancellation_reason: typing.Optional[PhlebotomyAppointmentCancellationReasonCode] = OMIT,
+        cancellation_reason_id: typing.Optional[str] = OMIT,
         notes: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[ClientFacingAppointment]:
@@ -5281,7 +7054,11 @@ class AsyncRawLabTestsClient:
         order_id : str
             Your Order ID.
 
-        cancellation_reason_id : str
+        cancellation_reason : typing.Optional[PhlebotomyAppointmentCancellationReasonCode]
+            Why the appointment is being cancelled: a `code` from the order's cancellation reasons. Unrelated to the `cancellation_reason` of a cancelled appointment event, which has its own values. ℹ️ This enum is non-exhaustive.
+
+        cancellation_reason_id : typing.Optional[str]
+            Deprecated. Use `cancellation_reason` instead. Mutually exclusive with `cancellation_reason`.
 
         notes : typing.Optional[str]
 
@@ -5297,6 +7074,7 @@ class AsyncRawLabTestsClient:
             f"v3/order/{encode_path_param(order_id)}/phlebotomy/appointment/cancel",
             method="PATCH",
             json={
+                "cancellation_reason": cancellation_reason,
                 "cancellation_reason_id": cancellation_reason_id,
                 "notes": notes,
             },
@@ -5316,6 +7094,17 @@ class AsyncRawLabTestsClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 422:
                 raise UnprocessableEntityError(
                     headers=dict(_response.headers),
@@ -5323,6 +7112,17 @@ class AsyncRawLabTestsClient:
                         HttpValidationError,
                         parse_obj_as(
                             type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PatientPhoneNumberNotFoundResponse,
+                        parse_obj_as(
+                            type_=PatientPhoneNumberNotFoundResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -5340,7 +7140,9 @@ class AsyncRawLabTestsClient:
         self, *, request_options: typing.Optional[RequestOptions] = None
     ) -> AsyncHttpResponse[typing.List[ClientFacingAppointmentCancellationReason]]:
         """
-        Get the list of reasons for cancelling an at-home phlebotomy appointment.
+        Get the list of reasons for cancelling an at-home phlebotomy appointment booked with GetLabs.
+
+        Use the order's cancellation reasons instead, which are the ones its appointment accepts.
 
         Parameters
         ----------
@@ -5367,6 +7169,82 @@ class AsyncRawLabTestsClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def get_phlebotomy_cancellation_reasons(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[GetOrderPhlebotomyAppointmentCancellationReasonsResponse]:
+        """
+        Get the reasons accepted when cancelling the order's at-home phlebotomy appointment.
+
+        Parameters
+        ----------
+        order_id : str
+            Your Order ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[GetOrderPhlebotomyAppointmentCancellationReasonsResponse]
+            Successful Response
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v3/order/{encode_path_param(order_id)}/phlebotomy/appointment/cancellation_reason",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    GetOrderPhlebotomyAppointmentCancellationReasonsResponse,
+                    parse_obj_as(
+                        type_=GetOrderPhlebotomyAppointmentCancellationReasonsResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PatientPhoneNumberNotFoundResponse,
+                        parse_obj_as(
+                            type_=PatientPhoneNumberNotFoundResponse,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             _response_json = _response.json()
         except JSONDecodeError:
             raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
@@ -5417,6 +7295,17 @@ class AsyncRawLabTestsClient:
                         HttpValidationError,
                         parse_obj_as(
                             type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 500:
+                raise InternalServerError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        PatientPhoneNumberNotFoundResponse,
+                        parse_obj_as(
+                            type_=PatientPhoneNumberNotFoundResponse,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -5668,7 +7557,7 @@ class AsyncRawLabTestsClient:
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.AsyncIterator[AsyncHttpResponse[typing.AsyncIterator[bytes]]]:
         """
-        This endpoint returns the lab results for the order.
+        This endpoint returns the lab results for the order. Deprecated: use `POST /v3/order/{order_id}/create_result_url`.
 
         Parameters
         ----------
@@ -5723,6 +7612,59 @@ class AsyncRawLabTestsClient:
                 raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
             yield await _stream()
+
+    async def create_result_url(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[CreateFileUrlResponse]:
+        """
+        Create a short-lived download URL for the order's result PDF.
+
+        Parameters
+        ----------
+        order_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[CreateFileUrlResponse]
+            Successful Response
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v3/order/{encode_path_param(order_id)}/create_result_url",
+            method="POST",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CreateFileUrlResponse,
+                    parse_obj_as(
+                        type_=CreateFileUrlResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
     async def get_result_metadata(
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
@@ -5831,6 +7773,84 @@ class AsyncRawLabTestsClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    async def get_clinical_report(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[GetOrderClinicalReportResponse]:
+        """
+        Return the current released Labcorp clinical report, including preliminary reports.
+
+        The saved report preserves the lab's specimen, test, observation, and note
+        structure. Lab times retain their source precision and have no inferred timezone.
+
+        Parameters
+        ----------
+        order_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[GetOrderClinicalReportResponse]
+            Successful Response
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v3/order/{encode_path_param(order_id)}/clinical_report",
+            method="GET",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    GetOrderClinicalReportResponse,
+                    parse_obj_as(
+                        type_=GetOrderClinicalReportResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 404:
+                raise NotFoundError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     @contextlib.asynccontextmanager
     async def get_labels_pdf(
         self,
@@ -5841,7 +7861,7 @@ class AsyncRawLabTestsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.AsyncIterator[AsyncHttpResponse[typing.AsyncIterator[bytes]]]:
         """
-        This endpoint returns the printed labels for the order.
+        This endpoint returns the printed labels for the order. Deprecated: use `POST /v3/order/{order_id}/create_labels_url`.
 
         Parameters
         ----------
@@ -5907,6 +7927,74 @@ class AsyncRawLabTestsClient:
 
             yield await _stream()
 
+    async def create_order_labels_url(
+        self,
+        order_id: str,
+        *,
+        collection_date: dt.datetime,
+        number_of_labels: typing.Optional[int] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[CreateFileUrlResponse]:
+        """
+        Create a short-lived download URL for the order's printed labels PDF.
+
+        Parameters
+        ----------
+        order_id : str
+
+        collection_date : dt.datetime
+            Collection date
+
+        number_of_labels : typing.Optional[int]
+            Number of labels to generate
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[CreateFileUrlResponse]
+            Successful Response
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v3/order/{encode_path_param(order_id)}/create_labels_url",
+            method="POST",
+            params={
+                "number_of_labels": number_of_labels,
+                "collection_date": serialize_datetime(collection_date),
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CreateFileUrlResponse,
+                    parse_obj_as(
+                        type_=CreateFileUrlResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     async def get_psc_appointment_availability(
         self,
         *,
@@ -5916,6 +8004,7 @@ class AsyncRawLabTestsClient:
         zip_code: typing.Optional[str] = None,
         radius: typing.Optional[AllowedRadius] = None,
         allow_stale: typing.Optional[bool] = None,
+        order_id: typing.Optional[str] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[AppointmentAvailabilitySlots]:
         """
@@ -5937,7 +8026,10 @@ class AsyncRawLabTestsClient:
             Radius in which to search in miles
 
         allow_stale : typing.Optional[bool]
-            If true, allows cached availability data to be returned.
+            Defaults to cached availability when supported, otherwise live availability. Set to false to require fresh availability.
+
+        order_id : typing.Optional[str]
+            Order the slots are for. Pass it for paid checkout orders or when searching to reschedule. A live appointment limits availability to its network; otherwise a paid checkout order's quote limits the eligible networks, since booking refuses sites outside them.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -5957,6 +8049,7 @@ class AsyncRawLabTestsClient:
                 "zip_code": zip_code,
                 "radius": radius,
                 "allow_stale": allow_stale,
+                "order_id": order_id,
             },
             request_options=request_options,
         )
@@ -5970,13 +8063,24 @@ class AsyncRawLabTestsClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 404:
                 raise NotFoundError(
                     headers=dict(_response.headers),
                     body=typing.cast(
-                        NotFoundErrorBody,
+                        typing.Any,
                         parse_obj_as(
-                            type_=NotFoundErrorBody,  # type: ignore
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -6023,7 +8127,7 @@ class AsyncRawLabTestsClient:
         booking_key : str
 
         idempotency_key : typing.Optional[str]
-            [!] This feature (Idempotency Key) is under closed beta. Idempotency Key support for booking PSC appointment.
+            Idempotency key for booking a PSC appointment.
 
         idempotency_error : typing.Optional[typing.Literal["no-cache"]]
             If `no-cache`, applies idempotency only to successful outcomes.
@@ -6379,12 +8483,86 @@ class AsyncRawLabTestsClient:
             )
         raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
+    async def get_order_communications(
+        self,
+        order_id: str,
+        *,
+        channel: typing.Optional[OrderCommunicationType] = None,
+        limit: typing.Optional[int] = None,
+        next_cursor: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[GetOrderCommunicationsResponse]:
+        """
+        List the email and SMS messages Junction sent for an order, newest first, with each message's latest delivery status.
+
+        Parameters
+        ----------
+        order_id : str
+            Your Order ID.
+
+        channel : typing.Optional[OrderCommunicationType]
+            Return only messages on this channel.
+
+        limit : typing.Optional[int]
+            The maximum number of messages to return.
+
+        next_cursor : typing.Optional[str]
+            The cursor for fetching the next page, or `null` to fetch the first page.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[GetOrderCommunicationsResponse]
+            Successful Response
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v3/order/{encode_path_param(order_id)}/communication",
+            method="GET",
+            params={
+                "channel": channel,
+                "limit": limit,
+                "next_cursor": next_cursor,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    GetOrderCommunicationsResponse,
+                    parse_obj_as(
+                        type_=GetOrderCommunicationsResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     @contextlib.asynccontextmanager
     async def get_order_collection_instruction_pdf(
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.AsyncIterator[AsyncHttpResponse[typing.AsyncIterator[bytes]]]:
         """
-        GET collection instructions for an order
+        GET collection instructions for an order. Deprecated: use `POST /v3/order/{order_id}/create_collection_instruction_url`.
 
         Parameters
         ----------
@@ -6441,12 +8619,66 @@ class AsyncRawLabTestsClient:
 
             yield await _stream()
 
+    async def create_order_collection_instruction_url(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[CreateFileUrlResponse]:
+        """
+        Create a short-lived download URL for an order's collection instructions PDF.
+
+        Parameters
+        ----------
+        order_id : str
+            Your Order ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[CreateFileUrlResponse]
+            Successful Response
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v3/order/{encode_path_param(order_id)}/create_collection_instruction_url",
+            method="POST",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CreateFileUrlResponse,
+                    parse_obj_as(
+                        type_=CreateFileUrlResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     @contextlib.asynccontextmanager
     async def get_order_requistion_pdf(
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.AsyncIterator[AsyncHttpResponse[typing.AsyncIterator[bytes]]]:
         """
-        GET requisition pdf for an order
+        GET requisition pdf for an order. Deprecated: use `POST /v3/order/{order_id}/create_requisition_url`.
 
         Parameters
         ----------
@@ -6503,12 +8735,66 @@ class AsyncRawLabTestsClient:
 
             yield await _stream()
 
+    async def create_order_requisition_url(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[CreateFileUrlResponse]:
+        """
+        Create a short-lived download URL for an order's requisition PDF.
+
+        Parameters
+        ----------
+        order_id : str
+            Your Order ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[CreateFileUrlResponse]
+            Successful Response
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v3/order/{encode_path_param(order_id)}/create_requisition_url",
+            method="POST",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CreateFileUrlResponse,
+                    parse_obj_as(
+                        type_=CreateFileUrlResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
     @contextlib.asynccontextmanager
     async def get_order_abn_pdf(
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.AsyncIterator[AsyncHttpResponse[typing.AsyncIterator[bytes]]]:
         """
-        GET ABN pdf for an order
+        GET ABN pdf for an order. Deprecated: use `POST /v3/order/{order_id}/create_abn_url`.
 
         Parameters
         ----------
@@ -6564,6 +8850,60 @@ class AsyncRawLabTestsClient:
                 raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
             yield await _stream()
+
+    async def create_order_abn_url(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[CreateFileUrlResponse]:
+        """
+        Create a short-lived download URL for an order's ABN PDF.
+
+        Parameters
+        ----------
+        order_id : str
+            Your Order ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[CreateFileUrlResponse]
+            Successful Response
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v3/order/{encode_path_param(order_id)}/create_abn_url",
+            method="POST",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CreateFileUrlResponse,
+                    parse_obj_as(
+                        type_=CreateFileUrlResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
     async def get_order(
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
@@ -6718,6 +9058,7 @@ class AsyncRawLabTestsClient:
         aoe_answers: typing.Optional[typing.Sequence[AoEAnswer]] = OMIT,
         passthrough: typing.Optional[str] = OMIT,
         clinical_notes: typing.Optional[str] = OMIT,
+        patient_communication_override: typing.Optional[PatientCommunicationOverride] = OMIT,
         lab_account_id: typing.Optional[str] = OMIT,
         creator_member_id: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
@@ -6765,6 +9106,9 @@ class AsyncRawLabTestsClient:
 
         clinical_notes : typing.Optional[str]
 
+        patient_communication_override : typing.Optional[PatientCommunicationOverride]
+            Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
+
         lab_account_id : typing.Optional[str]
 
         creator_member_id : typing.Optional[str]
@@ -6795,6 +9139,7 @@ class AsyncRawLabTestsClient:
                 "aoe_answers": aoe_answers,
                 "passthrough": passthrough,
                 "clinical_notes": clinical_notes,
+                "patient_communication_override": patient_communication_override,
                 "lab_account_id": lab_account_id,
                 "creator_member_id": creator_member_id,
                 "patient_details": patient_details,
@@ -6850,6 +9195,7 @@ class AsyncRawLabTestsClient:
         sample_id: str,
         physician: typing.Optional[PhysicianCreateRequest] = OMIT,
         lab_account_id: typing.Optional[str] = OMIT,
+        patient_communication_override: typing.Optional[PatientCommunicationOverride] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[PostOrderResponse]:
         """
@@ -6875,6 +9221,9 @@ class AsyncRawLabTestsClient:
 
         lab_account_id : typing.Optional[str]
 
+        patient_communication_override : typing.Optional[PatientCommunicationOverride]
+            Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -6896,6 +9245,7 @@ class AsyncRawLabTestsClient:
                 "patient_address": patient_address,
                 "sample_id": sample_id,
                 "lab_account_id": lab_account_id,
+                "patient_communication_override": patient_communication_override,
             },
             headers={
                 "content-type": "application/json",
@@ -7043,6 +9393,17 @@ class AsyncRawLabTestsClient:
                     ),
                 )
                 return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 400:
+                raise BadRequestError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
             if _response.status_code == 422:
                 raise UnprocessableEntityError(
                     headers=dict(_response.headers),
@@ -7050,6 +9411,17 @@ class AsyncRawLabTestsClient:
                         HttpValidationError,
                         parse_obj_as(
                             type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            if _response.status_code == 503:
+                raise ServiceUnavailableError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        typing.Any,
+                        parse_obj_as(
+                            type_=typing.Any,  # type: ignore
                             object_=_response.json(),
                         ),
                     ),
@@ -7093,6 +9465,68 @@ class AsyncRawLabTestsClient:
                     PostOrderResponse,
                     parse_obj_as(
                         type_=PostOrderResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def list_unmatched_result_physicians(
+        self,
+        *,
+        limit: typing.Optional[int] = None,
+        next_cursor: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[ListUnmatchedResultPhysiciansResponse]:
+        """
+        Parameters
+        ----------
+        limit : typing.Optional[int]
+
+        next_cursor : typing.Optional[str]
+            The cursor for fetching the next page, or `null` to fetch the first page.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[ListUnmatchedResultPhysiciansResponse]
+            Successful Response
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            "v3/unmatched_result_physician",
+            method="GET",
+            params={
+                "limit": limit,
+                "next_cursor": next_cursor,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    ListUnmatchedResultPhysiciansResponse,
+                    parse_obj_as(
+                        type_=ListUnmatchedResultPhysiciansResponse,  # type: ignore
                         object_=_response.json(),
                     ),
                 )
@@ -7310,6 +9744,9 @@ class AsyncRawLabTestsClient:
         created_at_start: typing.Optional[str] = None,
         created_at_end: typing.Optional[str] = None,
         search_input: typing.Optional[str] = None,
+        critical_only: typing.Optional[bool] = None,
+        physician_npi: typing.Optional[str] = None,
+        lab_account_id: typing.Optional[str] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[ListUnmatchedResultResponse]:
         """
@@ -7327,7 +9764,7 @@ class AsyncRawLabTestsClient:
             Filter by lab slug (e.g. `labcorp`, `quest`).
 
         status : typing.Optional[MatchReviewStatusFilter]
-            Filter by review status. `pending_customer_review` returns items awaiting your action; `pending_ops_review` returns items you have escalated for review.
+            Filter by review status. `pending_customer_review` returns items awaiting your action; `pending_customer_review:in_progress` returns items your team is working on; `pending_ops_review` returns items you have escalated for review.
 
         created_at_start : typing.Optional[str]
             Filter by result receipt date on or after this date (UTC, inclusive, YYYY-MM-DD).
@@ -7336,7 +9773,16 @@ class AsyncRawLabTestsClient:
             Filter by result receipt date on or before this date (UTC, inclusive, YYYY-MM-DD).
 
         search_input : typing.Optional[str]
-            Search by patient first name, last name, or date of birth (e.g. `Alice`, `Smith`, or `1990-01-15`).
+            Search by patient first name, last name, or date of birth (e.g. `Alice`, `Smith`, or `1990-01-15`), or by the raw result ID, order ID, or Junction user ID.
+
+        critical_only : typing.Optional[bool]
+            Return only critical unmatched results.
+
+        physician_npi : typing.Optional[str]
+            Filter by the NPI of the ordering physician reported by the lab on the result.
+
+        lab_account_id : typing.Optional[str]
+            Filter by the lab account reported on the result.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -7358,6 +9804,9 @@ class AsyncRawLabTestsClient:
                 "created_at_start": created_at_start,
                 "created_at_end": created_at_end,
                 "search_input": search_input,
+                "critical_only": critical_only,
+                "physician_npi": physician_npi,
+                "lab_account_id": lab_account_id,
             },
             request_options=request_options,
         )
@@ -7393,7 +9842,7 @@ class AsyncRawLabTestsClient:
 
     async def get_unmatched_result(
         self, raw_result_id: str, *, request_options: typing.Optional[RequestOptions] = None
-    ) -> AsyncHttpResponse[GetUnmatchedResultResponse]:
+    ) -> AsyncHttpResponse[UnmatchedResult]:
         """
         Parameters
         ----------
@@ -7404,7 +9853,7 @@ class AsyncRawLabTestsClient:
 
         Returns
         -------
-        AsyncHttpResponse[GetUnmatchedResultResponse]
+        AsyncHttpResponse[UnmatchedResult]
             Successful Response
         """
         _response = await self._client_wrapper.httpx_client.request(
@@ -7415,9 +9864,9 @@ class AsyncRawLabTestsClient:
         try:
             if 200 <= _response.status_code < 300:
                 _data = typing.cast(
-                    GetUnmatchedResultResponse,
+                    UnmatchedResult,
                     parse_obj_as(
-                        type_=GetUnmatchedResultResponse,  # type: ignore
+                        type_=UnmatchedResult,  # type: ignore
                         object_=_response.json(),
                     ),
                 )
@@ -7449,6 +9898,7 @@ class AsyncRawLabTestsClient:
         user_id: typing.Optional[str] = OMIT,
         order_id: typing.Optional[str] = OMIT,
         note: typing.Optional[str] = OMIT,
+        use_result_demographics: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[ClientFacingOrder]:
         """
@@ -7461,6 +9911,8 @@ class AsyncRawLabTestsClient:
         order_id : typing.Optional[str]
 
         note : typing.Optional[str]
+
+        use_result_demographics : typing.Optional[bool]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -7477,6 +9929,7 @@ class AsyncRawLabTestsClient:
                 "user_id": user_id,
                 "order_id": order_id,
                 "note": note,
+                "use_result_demographics": use_result_demographics,
             },
             headers={
                 "content-type": "application/json",
@@ -7546,6 +9999,140 @@ class AsyncRawLabTestsClient:
             json={
                 "action": action,
                 "note": note,
+            },
+            headers={
+                "content-type": "application/json",
+            },
+            request_options=request_options,
+            omit=OMIT,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    UnmatchedResult,
+                    parse_obj_as(
+                        type_=UnmatchedResult,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def list_unmatched_result_updates(
+        self,
+        raw_result_id: str,
+        *,
+        limit: typing.Optional[int] = None,
+        next_cursor: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[ListUnmatchedResultUpdatesResponse]:
+        """
+        Parameters
+        ----------
+        raw_result_id : str
+
+        limit : typing.Optional[int]
+
+        next_cursor : typing.Optional[str]
+            The cursor for fetching the next page, or `null` to fetch the first page.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[ListUnmatchedResultUpdatesResponse]
+            Successful Response
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v3/unmatched_result/{encode_path_param(raw_result_id)}/update",
+            method="GET",
+            params={
+                "limit": limit,
+                "next_cursor": next_cursor,
+            },
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    ListUnmatchedResultUpdatesResponse,
+                    parse_obj_as(
+                        type_=ListUnmatchedResultUpdatesResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
+
+    async def create_unmatched_result_update(
+        self,
+        raw_result_id: str,
+        *,
+        note: typing.Optional[str] = OMIT,
+        status: typing.Optional[UnmatchedResultUpdateStatus] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> AsyncHttpResponse[UnmatchedResult]:
+        """
+        Parameters
+        ----------
+        raw_result_id : str
+
+        note : typing.Optional[str]
+
+        status : typing.Optional[UnmatchedResultUpdateStatus]
+            ℹ️ This enum is non-exhaustive.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[UnmatchedResult]
+            Successful Response
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v3/unmatched_result/{encode_path_param(raw_result_id)}/update",
+            method="POST",
+            json={
+                "note": note,
+                "status": status,
             },
             headers={
                 "content-type": "application/json",

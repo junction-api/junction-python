@@ -8,7 +8,7 @@ from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 
 class ClientFacingProvider(UniversalBaseModel):
     """
-    A vendor, a service, or a platform which Vital can connect with.
+    A vendor, a service, or a platform which Junction can connect with.
     """
 
     name: str = pydantic.Field()

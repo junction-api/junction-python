@@ -16,7 +16,7 @@ class ClientFacingWalkInTestOrder(UniversalBaseModel):
 
     id: str = pydantic.Field()
     """
-    The Vital walk-in test Order ID
+    The Junction walk-in test Order ID
     """
 
     created_at: dt.datetime

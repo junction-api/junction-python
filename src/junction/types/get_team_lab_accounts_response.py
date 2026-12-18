@@ -5,10 +5,18 @@ import typing
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from .client_facing_lab_account import ClientFacingLabAccount
+from .lab_account_selection_state import LabAccountSelectionState
 
 
 class GetTeamLabAccountsResponse(UniversalBaseModel):
     data: typing.Optional[typing.List[ClientFacingLabAccount]] = None
+    customer_accounts: typing.Optional[typing.List[ClientFacingLabAccount]] = None
+    selection_state: LabAccountSelectionState = pydantic.Field()
+    """
+    ℹ️ This enum is non-exhaustive.
+    """
+
+    selected_account_id: typing.Optional[str] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

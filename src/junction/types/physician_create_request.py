@@ -10,9 +10,9 @@ from .physician_create_request_signature_image import PhysicianCreateRequestSign
 class PhysicianCreateRequest(UniversalBaseModel):
     first_name: str
     last_name: str
-    email: typing.Optional[str] = None
     npi: str
     licensed_states: typing.Optional[typing.List[str]] = None
+    email: typing.Optional[str] = None
     signature_image: typing.Optional[PhysicianCreateRequestSignatureImage] = pydantic.Field(default=None)
     """
     An image of the physician signature for health insurance billing

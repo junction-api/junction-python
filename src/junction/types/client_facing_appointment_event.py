@@ -5,6 +5,7 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from .appointment_event_cancellation_reason import AppointmentEventCancellationReason
 from .appointment_event_status import AppointmentEventStatus
 
 
@@ -16,6 +17,10 @@ class ClientFacingAppointmentEvent(UniversalBaseModel):
     """
 
     data: typing.Optional[typing.Dict[str, typing.Any]] = None
+    cancellation_reason: typing.Optional[AppointmentEventCancellationReason] = pydantic.Field(default=None)
+    """
+    Why Junction cancelled the appointment. Only set on cancelled events that Junction initiated for a known reason. ℹ️ This enum is non-exhaustive.
+    """
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

@@ -13,6 +13,7 @@ from ..errors.unprocessable_entity_error import UnprocessableEntityError
 from ..types.get_team_lab_accounts_response import GetTeamLabAccountsResponse
 from ..types.http_validation_error import HttpValidationError
 from ..types.lab_account_status import LabAccountStatus
+from ..types.labs import Labs
 from pydantic import ValidationError
 
 
@@ -25,6 +26,7 @@ class RawLabAccountClient:
         *,
         lab_account_id: typing.Optional[str] = None,
         status: typing.Optional[LabAccountStatus] = None,
+        lab_slug: typing.Optional[Labs] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[GetTeamLabAccountsResponse]:
         """
@@ -33,6 +35,8 @@ class RawLabAccountClient:
         lab_account_id : typing.Optional[str]
 
         status : typing.Optional[LabAccountStatus]
+
+        lab_slug : typing.Optional[Labs]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -48,6 +52,7 @@ class RawLabAccountClient:
             params={
                 "lab_account_id": lab_account_id,
                 "status": status,
+                "lab_slug": lab_slug,
             },
             request_options=request_options,
         )
@@ -91,6 +96,7 @@ class AsyncRawLabAccountClient:
         *,
         lab_account_id: typing.Optional[str] = None,
         status: typing.Optional[LabAccountStatus] = None,
+        lab_slug: typing.Optional[Labs] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[GetTeamLabAccountsResponse]:
         """
@@ -99,6 +105,8 @@ class AsyncRawLabAccountClient:
         lab_account_id : typing.Optional[str]
 
         status : typing.Optional[LabAccountStatus]
+
+        lab_slug : typing.Optional[Labs]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -114,6 +122,7 @@ class AsyncRawLabAccountClient:
             params={
                 "lab_account_id": lab_account_id,
                 "status": status,
+                "lab_slug": lab_slug,
             },
             request_options=request_options,
         )
