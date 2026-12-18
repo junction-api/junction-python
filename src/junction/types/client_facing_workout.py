@@ -16,7 +16,7 @@ class ClientFacingWorkout(UniversalBaseModel):
     id: str
     user_id: str = pydantic.Field()
     """
-    User id returned by vital create user request. This id should be stored in your database against the user and used for all interactions with the vital api.
+    User id returned by Junction create user request. This id should be stored in your database against the user and used for all interactions with the Junction API.
     """
 
     title: typing.Optional[str] = pydantic.Field(default=None)

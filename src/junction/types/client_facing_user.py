@@ -8,12 +8,13 @@ from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from .connected_source_client_facing import ConnectedSourceClientFacing
 from .fallback_birth_date import FallbackBirthDate
 from .fallback_time_zone import FallbackTimeZone
+from .preferred_language import PreferredLanguage
 
 
 class ClientFacingUser(UniversalBaseModel):
     user_id: str = pydantic.Field()
     """
-    User id returned by vital create user request. This id should be stored in your database against the user and used for all interactions with the vital api.
+    User id returned by Junction create user request. This id should be stored in your database against the user and used for all interactions with the Junction API.
     """
 
     team_id: str = pydantic.Field()
@@ -51,12 +52,17 @@ class ClientFacingUser(UniversalBaseModel):
 
     ingestion_start: typing.Optional[str] = pydantic.Field(default=None)
     """
-    Starting bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+    Starting bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
     """
 
     ingestion_end: typing.Optional[str] = pydantic.Field(default=None)
     """
-    Ending bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+    Ending bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
+    """
+
+    preferred_language: typing.Optional[PreferredLanguage] = pydantic.Field(default=None)
+    """
+    Language the patient prefers to be contacted in and to see the patient portal in, as a BCP 47 tag. Junction adds it to the patient portal links it generates, except embedded launch links, where the embedding partner sets the language. ℹ️ This enum is non-exhaustive.
     """
 
     if IS_PYDANTIC_V2:

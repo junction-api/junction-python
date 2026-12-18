@@ -9,12 +9,12 @@ from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 class LinkTokenExchangeResponse(UniversalBaseModel):
     link_token: str = pydantic.Field()
     """
-    A short-lived Vital Link token for your Custom Link Widget to communicate with the Vital API.
+    A short-lived Junction Link token for your Custom Link Widget to communicate with the Junction API.
     """
 
     link_web_url: str = pydantic.Field()
     """
-    The web browser link to launch the default Vital Link experience. If you requested the token for one specific provider, the link would redirect directly to the provider authentication flow. Otherwise, the user would be presented with a list of providers based on your team and token configurations.
+    The web browser link to launch the default Junction Link experience. If you requested the token for one specific provider, the link would redirect directly to the provider authentication flow. Otherwise, the user would be presented with a list of providers based on your team and token configurations.
     """
 
     if IS_PYDANTIC_V2:

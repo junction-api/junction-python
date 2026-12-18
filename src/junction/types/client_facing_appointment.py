@@ -21,6 +21,7 @@ class ClientFacingAppointment(UniversalBaseModel):
     order_transaction_id: typing.Optional[str] = None
     address: UsAddress
     location: LngLat
+    location_name: typing.Optional[str] = None
     start_at: typing.Optional[dt.datetime] = pydantic.Field(default=None)
     """
     Time is in UTC

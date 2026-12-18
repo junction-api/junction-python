@@ -7,6 +7,7 @@ from ..core.request_options import RequestOptions
 from ..types.consent import Consent
 from ..types.health_insurance_create_request import HealthInsuranceCreateRequest
 from ..types.patient_address_with_validation import PatientAddressWithValidation
+from ..types.patient_communication_override import PatientCommunicationOverride
 from ..types.patient_details_with_validation import PatientDetailsWithValidation
 from ..types.physician_create_request_base import PhysicianCreateRequestBase
 from ..types.post_order_response import PostOrderResponse
@@ -123,6 +124,7 @@ class TestkitClient:
         idempotency_error: typing.Optional[typing.Literal["no-cache"]] = None,
         passthrough: typing.Optional[str] = OMIT,
         lab_account_id: typing.Optional[str] = OMIT,
+        patient_communication_override: typing.Optional[PatientCommunicationOverride] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> PostOrderResponse:
         """
@@ -143,6 +145,9 @@ class TestkitClient:
         passthrough : typing.Optional[str]
 
         lab_account_id : typing.Optional[str]
+
+        patient_communication_override : typing.Optional[PatientCommunicationOverride]
+            Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -181,6 +186,7 @@ class TestkitClient:
             idempotency_error=idempotency_error,
             passthrough=passthrough,
             lab_account_id=lab_account_id,
+            patient_communication_override=patient_communication_override,
             request_options=request_options,
         )
         return _response.data
@@ -300,6 +306,7 @@ class AsyncTestkitClient:
         idempotency_error: typing.Optional[typing.Literal["no-cache"]] = None,
         passthrough: typing.Optional[str] = OMIT,
         lab_account_id: typing.Optional[str] = OMIT,
+        patient_communication_override: typing.Optional[PatientCommunicationOverride] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> PostOrderResponse:
         """
@@ -320,6 +327,9 @@ class AsyncTestkitClient:
         passthrough : typing.Optional[str]
 
         lab_account_id : typing.Optional[str]
+
+        patient_communication_override : typing.Optional[PatientCommunicationOverride]
+            Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -366,6 +376,7 @@ class AsyncTestkitClient:
             idempotency_error=idempotency_error,
             passthrough=passthrough,
             lab_account_id=lab_account_id,
+            patient_communication_override=patient_communication_override,
             request_options=request_options,
         )
         return _response.data

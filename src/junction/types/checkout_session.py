@@ -6,25 +6,16 @@ import typing
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from .checkout_appointment_hold_status import CheckoutAppointmentHoldStatus
+from .checkout_session_payment_handoff import CheckoutSessionPaymentHandoff
 from .checkout_session_status import CheckoutSessionStatus
+from .checkout_spt_redemption import CheckoutSptRedemption
 
 
 class CheckoutSession(UniversalBaseModel):
     """
-    The checkout session snapshot. One schema is shared by the REST
-    endpoints and the `checkout.session.*` webhook bodies.
-
-    Invariant on `payment_resource_url` / `payment_resource_client_secret`:
-    they are populated only on responses served from live workflow state over
-    the authenticated API while the session is unpaid, and are always `None`
-    everywhere else. In particular they are never populated in a webhook body
-    — the todo row, the logbook and the delivery pipeline all retain what they
-    are handed, so payment material must not enter any of them. Two things
-    hold that: `from_row` never sets the pair, and
-    `PublishCheckoutSessionEventTodoContext` strips it on validation, before
-    the event is persisted or recorded. Once the session leaves `unpaid`
-    they are `None` on every response, because the material is no longer
-    actionable.
+    A checkout session collects payment authorization for a quote.
+    Capture and order fulfillment are separate operations. The endpoints return this object, and
+    `checkout.session.*` webhooks carry it as `data`.
     """
 
     checkout_session_id: str
@@ -34,7 +25,6 @@ class CheckoutSession(UniversalBaseModel):
     """
 
     pay_before: dt.datetime
-    payment_resource_id: typing.Optional[str] = None
     order_id: typing.Optional[str] = None
     order_transaction_id: typing.Optional[str] = None
     appointment_hold_status: typing.Optional[CheckoutAppointmentHoldStatus] = pydantic.Field(default=None)
@@ -43,8 +33,11 @@ class CheckoutSession(UniversalBaseModel):
     """
 
     appointment_id: typing.Optional[str] = None
-    payment_resource_url: typing.Optional[str] = None
-    payment_resource_client_secret: typing.Optional[str] = None
+    spt_redemption: typing.Optional[CheckoutSptRedemption] = None
+    payment: typing.Optional[CheckoutSessionPaymentHandoff] = pydantic.Field(default=None)
+    """
+    Payment handoff returned by authenticated endpoints only while unpaid. Null in row snapshots and webhooks.
+    """
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

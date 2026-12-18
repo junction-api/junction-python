@@ -10,7 +10,7 @@ from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 class ClientFacingCriticalResult(UniversalBaseModel):
     order_id: str = pydantic.Field()
     """
-    The Vital Order ID
+    The Junction Order ID
     """
 
     sample_id: str = pydantic.Field()

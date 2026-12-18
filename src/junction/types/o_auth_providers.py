@@ -27,6 +27,7 @@ class OAuthProviders(enum.StrEnum):
     WHOOP_V2 = "whoop_v2"
     MY_FITNESS_PAL_V2 = "my_fitness_pal_v2"
     ULTRAHUMAN = "ultrahuman"
+    MAP_MY_FITNESS = "map_my_fitness"
     RUNKEEPER = "runkeeper"
     GOOGLE_HEALTH = "google_health"
     _UNKNOWN = "__OAUTHPROVIDERS_UNKNOWN__"
@@ -57,6 +58,7 @@ class OAuthProviders(enum.StrEnum):
         whoop_v2: typing.Callable[[], T_Result],
         my_fitness_pal_v2: typing.Callable[[], T_Result],
         ultrahuman: typing.Callable[[], T_Result],
+        map_my_fitness: typing.Callable[[], T_Result],
         runkeeper: typing.Callable[[], T_Result],
         google_health: typing.Callable[[], T_Result],
         _unknown_member: typing.Callable[[str], T_Result],
@@ -91,6 +93,8 @@ class OAuthProviders(enum.StrEnum):
             return my_fitness_pal_v2()
         if self is OAuthProviders.ULTRAHUMAN:
             return ultrahuman()
+        if self is OAuthProviders.MAP_MY_FITNESS:
+            return map_my_fitness()
         if self is OAuthProviders.RUNKEEPER:
             return runkeeper()
         if self is OAuthProviders.GOOGLE_HEALTH:
