@@ -14,8 +14,11 @@ class AppointmentProvider(enum.StrEnum):
 
     GETLABS = "getlabs"
     PHLEBFINDERS = "phlebfinders"
+    TRAVALAB = "travalab"
     QUEST = "quest"
     SONORA_QUEST = "sonora_quest"
+    LABCORP = "labcorp"
+    MOMS = "moms"
     _UNKNOWN = "__APPOINTMENTPROVIDER_UNKNOWN__"
     """
     This member is used for forward compatibility. If the value is not recognized by the enum, it will be stored here, and the raw value is accessible through `.value`.
@@ -31,16 +34,25 @@ class AppointmentProvider(enum.StrEnum):
         self,
         getlabs: typing.Callable[[], T_Result],
         phlebfinders: typing.Callable[[], T_Result],
+        travalab: typing.Callable[[], T_Result],
         quest: typing.Callable[[], T_Result],
         sonora_quest: typing.Callable[[], T_Result],
+        labcorp: typing.Callable[[], T_Result],
+        moms: typing.Callable[[], T_Result],
         _unknown_member: typing.Callable[[str], T_Result],
     ) -> T_Result:
         if self is AppointmentProvider.GETLABS:
             return getlabs()
         if self is AppointmentProvider.PHLEBFINDERS:
             return phlebfinders()
+        if self is AppointmentProvider.TRAVALAB:
+            return travalab()
         if self is AppointmentProvider.QUEST:
             return quest()
         if self is AppointmentProvider.SONORA_QUEST:
             return sonora_quest()
+        if self is AppointmentProvider.LABCORP:
+            return labcorp()
+        if self is AppointmentProvider.MOMS:
+            return moms()
         return _unknown_member(self._value_)

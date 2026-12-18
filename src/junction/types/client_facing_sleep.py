@@ -15,7 +15,7 @@ class ClientFacingSleep(UniversalBaseModel):
     id: str
     user_id: str = pydantic.Field()
     """
-    User id returned by vital create user request. This id should be stored in your database against the user and used for all interactions with the vital api.
+    User id returned by Junction create user request. This id should be stored in your database against the user and used for all interactions with the Junction API.
     """
 
     date: dt.datetime = pydantic.Field()
@@ -83,6 +83,11 @@ class ClientFacingSleep(UniversalBaseModel):
     Total amount of deep (N3) sleep registered during the sleep period::seconds
     """
 
+    stage_asleep_second: typing.Optional[int] = None
+    stage_awake_second: typing.Optional[int] = None
+    stage_light_second: typing.Optional[int] = None
+    stage_rem_second: typing.Optional[int] = None
+    stage_deep_second: typing.Optional[int] = None
     score: typing.Optional[int] = pydantic.Field(default=None)
     """
     A value between 1 and 100 representing how well the user slept. Currently only available for Withings, Oura, Whoop and Garmin::scalar

@@ -5,6 +5,8 @@ import typing
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from .pricing_modifier_marker_pricing_conditions import PricingModifierMarkerPricingConditions
+from .volume_assumption import VolumeAssumption
+from .volume_pricing_tier import VolumePricingTier
 
 
 class SpecifiedPricingMarkerPricingConditions(UniversalBaseModel):
@@ -14,6 +16,8 @@ class SpecifiedPricingMarkerPricingConditions(UniversalBaseModel):
     """
 
     modifiers: typing.Optional[typing.List[PricingModifierMarkerPricingConditions]] = None
+    volume_assumption: typing.Optional[VolumeAssumption] = None
+    volume_pricing: typing.Optional[typing.List[VolumePricingTier]] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

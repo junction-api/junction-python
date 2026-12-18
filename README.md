@@ -1,6 +1,6 @@
 # Junction Python Library
 
-[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=https%3A%2F%2Fgithub.com%2Fjunction-api%2Fjunction-python)
+[![fern shield](https://img.shields.io/badge/%F0%9F%8C%BF-Built%20with%20Fern-brightgreen)](https://buildwithfern.com?utm_source=github&utm_medium=github&utm_campaign=readme&utm_source=Vital%2FPython)
 [![pypi](https://img.shields.io/pypi/v/junction-api-sdk)](https://pypi.python.org/pypi/junction-api-sdk)
 
 Power Every Diagnostic Touchpoint – at Scale. Integrate 300+ wearables, streamline lab operations, and build your own lab testing experience spanning all 50 states – with a single API.
@@ -33,7 +33,7 @@ pip install junction-api-sdk
 
 ## Reference
 
-A full reference for this library is available [here](https://github.com/junction-api/junction-python/blob/HEAD/./reference.md).
+A full reference for this library is available [here](./reference.md).
 
 ## Usage
 

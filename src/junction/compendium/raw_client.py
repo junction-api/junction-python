@@ -192,6 +192,7 @@ class RawCompendiumClient:
         provider_ids: typing.Sequence[str],
         target_lab: CompendiumSearchLabs,
         per_provider_limit: typing.Optional[int] = OMIT,
+        lab_account_id: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[SearchOrderableTestsResponse]:
         """
@@ -203,6 +204,8 @@ class RawCompendiumClient:
             ℹ️ This enum is non-exhaustive.
 
         per_provider_limit : typing.Optional[int]
+
+        lab_account_id : typing.Optional[str]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -219,6 +222,7 @@ class RawCompendiumClient:
                 "provider_ids": provider_ids,
                 "target_lab": target_lab,
                 "per_provider_limit": per_provider_limit,
+                "lab_account_id": lab_account_id,
             },
             headers={
                 "content-type": "application/json",
@@ -427,6 +431,7 @@ class AsyncRawCompendiumClient:
         provider_ids: typing.Sequence[str],
         target_lab: CompendiumSearchLabs,
         per_provider_limit: typing.Optional[int] = OMIT,
+        lab_account_id: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[SearchOrderableTestsResponse]:
         """
@@ -438,6 +443,8 @@ class AsyncRawCompendiumClient:
             ℹ️ This enum is non-exhaustive.
 
         per_provider_limit : typing.Optional[int]
+
+        lab_account_id : typing.Optional[str]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -454,6 +461,7 @@ class AsyncRawCompendiumClient:
                 "provider_ids": provider_ids,
                 "target_lab": target_lab,
                 "per_provider_limit": per_provider_limit,
+                "lab_account_id": lab_account_id,
             },
             headers={
                 "content-type": "application/json",

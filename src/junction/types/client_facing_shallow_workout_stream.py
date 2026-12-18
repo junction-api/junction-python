@@ -11,7 +11,7 @@ from .client_facing_sport import ClientFacingSport
 class ClientFacingShallowWorkoutStream(UniversalBaseModel):
     user_id: str = pydantic.Field()
     """
-    User id returned by vital create user request. This id should be stored in your database against the user and used for all interactions with the vital api.
+    User id returned by Junction create user request. This id should be stored in your database against the user and used for all interactions with the Junction API.
     """
 
     workout_id: str

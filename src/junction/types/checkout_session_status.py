@@ -13,7 +13,7 @@ class CheckoutSessionStatus(enum.StrEnum):
     """
 
     UNPAID = "unpaid"
-    PAID = "paid"
+    AUTHORIZED = "authorized"
     EXPIRED = "expired"
     CANCELLED = "cancelled"
     _UNKNOWN = "__CHECKOUTSESSIONSTATUS_UNKNOWN__"
@@ -30,15 +30,15 @@ class CheckoutSessionStatus(enum.StrEnum):
     def visit(
         self,
         unpaid: typing.Callable[[], T_Result],
-        paid: typing.Callable[[], T_Result],
+        authorized: typing.Callable[[], T_Result],
         expired: typing.Callable[[], T_Result],
         cancelled: typing.Callable[[], T_Result],
         _unknown_member: typing.Callable[[str], T_Result],
     ) -> T_Result:
         if self is CheckoutSessionStatus.UNPAID:
             return unpaid()
-        if self is CheckoutSessionStatus.PAID:
-            return paid()
+        if self is CheckoutSessionStatus.AUTHORIZED:
+            return authorized()
         if self is CheckoutSessionStatus.EXPIRED:
             return expired()
         if self is CheckoutSessionStatus.CANCELLED:

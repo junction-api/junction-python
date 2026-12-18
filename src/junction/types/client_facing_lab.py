@@ -17,6 +17,7 @@ class ClientFacingLab(UniversalBaseModel):
     zipcode: str
     collection_methods: typing.List[LabTestCollectionMethod]
     sample_types: typing.List[LabTestSampleType]
+    supports_structured_results: typing.Optional[bool] = None
     logo_url: typing.Optional[str] = None
 
     if IS_PYDANTIC_V2:

@@ -11,6 +11,8 @@ from .single_historical_pull_statistics_error_details import SingleHistoricalPul
 
 
 class SingleHistoricalPullStatistics(UniversalBaseModel):
+    completed_range_start: typing.Optional[str] = None
+    completed_range_end: typing.Optional[str] = None
     status: HistoricalPullStatus = pydantic.Field()
     """
     ℹ️ This enum is non-exhaustive.

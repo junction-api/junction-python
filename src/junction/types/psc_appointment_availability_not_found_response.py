@@ -4,10 +4,17 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from .psc_appointment_availability_not_found_response_error_type import (
+    PscAppointmentAvailabilityNotFoundResponseErrorType,
+)
 
 
-class NotFoundErrorBody(UniversalBaseModel):
-    detail: typing.Optional[str] = None
+class PscAppointmentAvailabilityNotFoundResponse(UniversalBaseModel):
+    detail: str
+    error_type: typing.Optional[PscAppointmentAvailabilityNotFoundResponseErrorType] = pydantic.Field(default=None)
+    """
+    ℹ️ This enum is non-exhaustive.
+    """
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

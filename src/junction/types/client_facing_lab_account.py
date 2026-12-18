@@ -5,6 +5,7 @@ import typing
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from .lab_account_delegated_flow import LabAccountDelegatedFlow
+from .lab_account_owner import LabAccountOwner
 from .lab_account_status import LabAccountStatus
 from .labs import Labs
 from .us_state import UsState
@@ -32,6 +33,11 @@ class ClientFacingLabAccount(UniversalBaseModel):
     account_name: typing.Optional[str] = None
     default_clinical_notes: typing.Optional[str] = None
     business_units: typing.Optional[typing.List[str]] = None
+    owner: LabAccountOwner = pydantic.Field()
+    """
+    ℹ️ This enum is non-exhaustive.
+    """
+
     allowed_billing: typing.Dict[str, typing.List[UsState]]
     team_id_allowlist: typing.List[str]
 

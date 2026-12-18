@@ -5,16 +5,19 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from .critical_match_review_details import CriticalMatchReviewDetails
 from .interpretation import Interpretation
 from .match_decision_code import MatchDecisionCode
 from .match_review_candidate_group import MatchReviewCandidateGroup
 from .match_review_lab import MatchReviewLab
 from .match_review_marker import MatchReviewMarker
 from .match_review_patient import MatchReviewPatient
+from .match_review_physician import MatchReviewPhysician
 from .match_review_resolution_action import MatchReviewResolutionAction
 from .match_review_status import MatchReviewStatus
 from .match_sub_reason_code import MatchSubReasonCode
 from .result_status import ResultStatus
+from .unmatched_result_latest_activity_actor_type import UnmatchedResultLatestActivityActorType
 
 
 class UnmatchedResult(UniversalBaseModel):
@@ -32,8 +35,11 @@ class UnmatchedResult(UniversalBaseModel):
     sub_reason_codes: typing.Optional[typing.List[MatchSubReasonCode]] = None
     reason: str
     patient: typing.Optional[MatchReviewPatient] = None
+    physician: typing.Optional[MatchReviewPhysician] = None
     lab: MatchReviewLab
+    lab_account_id: typing.Optional[str] = None
     markers: typing.Optional[typing.List[MatchReviewMarker]] = None
+    critical: typing.Optional[CriticalMatchReviewDetails] = None
     interpretation: typing.Optional[Interpretation] = pydantic.Field(default=None)
     """
     ℹ️ This enum is non-exhaustive.
@@ -45,7 +51,6 @@ class UnmatchedResult(UniversalBaseModel):
     """
 
     note: typing.Optional[str] = None
-    is_stale: typing.Optional[bool] = None
     resolution_action: typing.Optional[MatchReviewResolutionAction] = pydantic.Field(default=None)
     """
     ℹ️ This enum is non-exhaustive.
@@ -58,6 +63,15 @@ class UnmatchedResult(UniversalBaseModel):
     created_at: dt.datetime
     updated_at: dt.datetime
     reviewed_at: typing.Optional[dt.datetime] = None
+    latest_activity_actor_id: typing.Optional[str] = None
+    latest_activity_actor_type: typing.Optional[UnmatchedResultLatestActivityActorType] = pydantic.Field(default=None)
+    """
+    ℹ️ This enum is non-exhaustive.
+    """
+
+    latest_activity_at: typing.Optional[dt.datetime] = None
+    accession_numbers: typing.Optional[typing.List[str]] = None
+    raw_result_collection_dates: typing.Optional[typing.List[dt.datetime]] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
