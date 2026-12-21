@@ -3,7 +3,9 @@
 import typing
 
 import pydantic
+import typing_extensions
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from ..core.serialization import FieldMetadata
 from .ao_e import AoE
 from .marker_type import MarkerType
 
@@ -15,6 +17,7 @@ class ClientFacingMarker(UniversalBaseModel):
     description: typing.Optional[str] = None
     lab_id: typing.Optional[int] = None
     provider_id: typing.Optional[str] = None
+    required_lab_account_id: typing.Optional[str] = None
     type: typing.Optional[MarkerType] = pydantic.Field(default=None)
     """
     ℹ️ This enum is non-exhaustive.
@@ -24,8 +27,88 @@ class ClientFacingMarker(UniversalBaseModel):
     price: typing.Optional[str] = None
     aoe: typing.Optional[AoE] = None
     a_la_carte_enabled: typing.Optional[bool] = None
-    common_tat_days: typing.Optional[int] = None
-    worst_case_tat_days: typing.Optional[int] = None
+    common_tat_days: typing.Optional[int] = pydantic.Field(default=None)
+    """
+    Common turnaround time for this marker, in days. Uses the legacy estimate, or `p90_tat_days_past_90_days` when percentile fields are included. Null when unavailable.
+    """
+
+    worst_case_tat_days: typing.Optional[int] = pydantic.Field(default=None)
+    """
+    Worst-case turnaround time for this marker, in days. Uses the legacy estimate, or `p95_tat_days_past_90_days` when percentile fields are included. Null when unavailable.
+    """
+
+    p50tat_days_past7days: typing_extensions.Annotated[
+        typing.Optional[int],
+        FieldMetadata(alias="p50_tat_days_past_7_days"),
+        pydantic.Field(
+            alias="p50_tat_days_past_7_days",
+            description="50th percentile marker turnaround time for the 7-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.",
+        ),
+    ] = None
+    """
+    50th percentile marker turnaround time for the 7-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.
+    """
+
+    p50tat_days_past90days: typing_extensions.Annotated[
+        typing.Optional[int],
+        FieldMetadata(alias="p50_tat_days_past_90_days"),
+        pydantic.Field(
+            alias="p50_tat_days_past_90_days",
+            description="50th percentile marker turnaround time for the 90-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.",
+        ),
+    ] = None
+    """
+    50th percentile marker turnaround time for the 90-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.
+    """
+
+    p90tat_days_past7days: typing_extensions.Annotated[
+        typing.Optional[int],
+        FieldMetadata(alias="p90_tat_days_past_7_days"),
+        pydantic.Field(
+            alias="p90_tat_days_past_7_days",
+            description="90th percentile marker turnaround time for the 7-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.",
+        ),
+    ] = None
+    """
+    90th percentile marker turnaround time for the 7-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.
+    """
+
+    p90tat_days_past90days: typing_extensions.Annotated[
+        typing.Optional[int],
+        FieldMetadata(alias="p90_tat_days_past_90_days"),
+        pydantic.Field(
+            alias="p90_tat_days_past_90_days",
+            description="90th percentile marker turnaround time for the 90-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.",
+        ),
+    ] = None
+    """
+    90th percentile marker turnaround time for the 90-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.
+    """
+
+    p95tat_days_past7days: typing_extensions.Annotated[
+        typing.Optional[int],
+        FieldMetadata(alias="p95_tat_days_past_7_days"),
+        pydantic.Field(
+            alias="p95_tat_days_past_7_days",
+            description="95th percentile marker turnaround time for the 7-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.",
+        ),
+    ] = None
+    """
+    95th percentile marker turnaround time for the 7-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.
+    """
+
+    p95tat_days_past90days: typing_extensions.Annotated[
+        typing.Optional[int],
+        FieldMetadata(alias="p95_tat_days_past_90_days"),
+        pydantic.Field(
+            alias="p95_tat_days_past_90_days",
+            description="95th percentile marker turnaround time for the 90-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.",
+        ),
+    ] = None
+    """
+    95th percentile marker turnaround time for the 90-day window, rounded up to days without a buffer. Omitted for legacy estimates; null when unavailable.
+    """
+
     is_orderable: typing.Optional[bool] = None
 
     if IS_PYDANTIC_V2:

@@ -16,18 +16,19 @@ from .interpretation import Interpretation
 from .order_origin import OrderOrigin
 from .order_top_level_status import OrderTopLevelStatus
 from .patient_address_compatible import PatientAddressCompatible
+from .patient_communication_override import PatientCommunicationOverride
 from .shipping_address import ShippingAddress
 
 
 class ClientFacingOrder(UniversalBaseModel):
-    user_id: str = pydantic.Field()
+    user_id: typing.Optional[str] = pydantic.Field(default=None)
     """
-    User id returned by vital create user request. This id should be stored in your database against the user and used for all interactions with the vital api.
+    Junction user ID. Null for orders awaiting user assignment.
     """
 
     id: str = pydantic.Field()
     """
-    The Vital Order ID
+    The Junction Order ID
     """
 
     team_id: str = pydantic.Field()
@@ -35,6 +36,7 @@ class ClientFacingOrder(UniversalBaseModel):
     Your team id.
     """
 
+    lab_account_id: typing.Optional[str] = None
     patient_details: typing.Optional[ClientFacingPatientDetailsCompatible] = pydantic.Field(default=None)
     """
     Patient Details
@@ -47,7 +49,7 @@ class ClientFacingOrder(UniversalBaseModel):
 
     lab_test: ClientFacingLabTest = pydantic.Field()
     """
-    The Vital Test associated with the order
+    The Junction Test associated with the order
     """
 
     details: ClientFacingOrderDetails
@@ -62,6 +64,11 @@ class ClientFacingOrder(UniversalBaseModel):
     """
 
     clinical_notes: typing.Optional[str] = None
+    patient_communication_override: typing.Optional[PatientCommunicationOverride] = pydantic.Field(default=None)
+    """
+    Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
+    """
+
     created_at: dt.datetime = pydantic.Field()
     """
     When your order was created
@@ -86,7 +93,7 @@ class ClientFacingOrder(UniversalBaseModel):
     physician: typing.Optional[ClientFacingPhysician] = None
     health_insurance_id: typing.Optional[str] = pydantic.Field(default=None)
     """
-    Vital ID of the health insurance.
+    Junction ID of the health insurance.
     """
 
     requisition_form_url: typing.Optional[str] = pydantic.Field(default=None)

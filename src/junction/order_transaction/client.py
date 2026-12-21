@@ -4,6 +4,7 @@ import typing
 
 from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
+from ..types.create_file_url_response import CreateFileUrlResponse
 from ..types.get_order_transaction_response import GetOrderTransactionResponse
 from ..types.lab_results_raw import LabResultsRaw
 from .raw_client import AsyncRawOrderTransactionClient, RawOrderTransactionClient
@@ -88,6 +89,8 @@ class OrderTransactionClient:
         self, transaction_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.Iterator[bytes]:
         """
+        Deprecated: use `POST /v3/order_transaction/{transaction_id}/create_result_url`.
+
         Parameters
         ----------
         transaction_id : str
@@ -113,6 +116,38 @@ class OrderTransactionClient:
         """
         with self._raw_client.get_transaction_result_pdf(transaction_id, request_options=request_options) as r:
             yield from r.data
+
+    def create_transaction_result_url(
+        self, transaction_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> CreateFileUrlResponse:
+        """
+        Create a short-lived download URL for the transaction's merged result PDF.
+
+        Parameters
+        ----------
+        transaction_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreateFileUrlResponse
+            Successful Response
+
+        Examples
+        --------
+        from junction import Junction
+
+        client = Junction(
+            api_key="YOUR_API_KEY",
+        )
+        client.order_transaction.create_transaction_result_url(
+            transaction_id="transaction_id",
+        )
+        """
+        _response = self._raw_client.create_transaction_result_url(transaction_id, request_options=request_options)
+        return _response.data
 
 
 class AsyncOrderTransactionClient:
@@ -210,6 +245,8 @@ class AsyncOrderTransactionClient:
         self, transaction_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.AsyncIterator[bytes]:
         """
+        Deprecated: use `POST /v3/order_transaction/{transaction_id}/create_result_url`.
+
         Parameters
         ----------
         transaction_id : str
@@ -244,3 +281,45 @@ class AsyncOrderTransactionClient:
         async with self._raw_client.get_transaction_result_pdf(transaction_id, request_options=request_options) as r:
             async for _chunk in r.data:
                 yield _chunk
+
+    async def create_transaction_result_url(
+        self, transaction_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> CreateFileUrlResponse:
+        """
+        Create a short-lived download URL for the transaction's merged result PDF.
+
+        Parameters
+        ----------
+        transaction_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreateFileUrlResponse
+            Successful Response
+
+        Examples
+        --------
+        import asyncio
+
+        from junction import AsyncJunction
+
+        client = AsyncJunction(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.order_transaction.create_transaction_result_url(
+                transaction_id="transaction_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.create_transaction_result_url(
+            transaction_id, request_options=request_options
+        )
+        return _response.data

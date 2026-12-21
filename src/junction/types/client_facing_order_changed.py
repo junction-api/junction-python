@@ -2,24 +2,7 @@
 
 import typing
 
-import pydantic
-from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
-from .client_facing_order import ClientFacingOrder
-from .client_facing_order_changed_event_type import ClientFacingOrderChangedEventType
+from .client_facing_assigned_order_changed import ClientFacingAssignedOrderChanged
+from .client_facing_unassigned_order_changed import ClientFacingUnassignedOrderChanged
 
-
-class ClientFacingOrderChanged(UniversalBaseModel):
-    event_type: ClientFacingOrderChangedEventType
-    user_id: str
-    client_user_id: str
-    team_id: str
-    data: ClientFacingOrder
-
-    if IS_PYDANTIC_V2:
-        model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
-    else:
-
-        class Config:
-            frozen = True
-            smart_union = True
-            extra = pydantic.Extra.allow
+ClientFacingOrderChanged = typing.Union[ClientFacingAssignedOrderChanged, ClientFacingUnassignedOrderChanged]

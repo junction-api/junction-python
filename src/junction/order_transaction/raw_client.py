@@ -12,6 +12,7 @@ from ..core.parse_error import ParsingError
 from ..core.pydantic_utilities import parse_obj_as
 from ..core.request_options import RequestOptions
 from ..errors.unprocessable_entity_error import UnprocessableEntityError
+from ..types.create_file_url_response import CreateFileUrlResponse
 from ..types.get_order_transaction_response import GetOrderTransactionResponse
 from ..types.http_validation_error import HttpValidationError
 from ..types.lab_results_raw import LabResultsRaw
@@ -129,6 +130,8 @@ class RawOrderTransactionClient:
         self, transaction_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.Iterator[HttpResponse[typing.Iterator[bytes]]]:
         """
+        Deprecated: use `POST /v3/order_transaction/{transaction_id}/create_result_url`.
+
         Parameters
         ----------
         transaction_id : str
@@ -181,6 +184,59 @@ class RawOrderTransactionClient:
                 raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
             yield _stream()
+
+    def create_transaction_result_url(
+        self, transaction_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> HttpResponse[CreateFileUrlResponse]:
+        """
+        Create a short-lived download URL for the transaction's merged result PDF.
+
+        Parameters
+        ----------
+        transaction_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        HttpResponse[CreateFileUrlResponse]
+            Successful Response
+        """
+        _response = self._client_wrapper.httpx_client.request(
+            f"v3/order_transaction/{encode_path_param(transaction_id)}/create_result_url",
+            method="POST",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CreateFileUrlResponse,
+                    parse_obj_as(
+                        type_=CreateFileUrlResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return HttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
 
 class AsyncRawOrderTransactionClient:
@@ -294,6 +350,8 @@ class AsyncRawOrderTransactionClient:
         self, transaction_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.AsyncIterator[AsyncHttpResponse[typing.AsyncIterator[bytes]]]:
         """
+        Deprecated: use `POST /v3/order_transaction/{transaction_id}/create_result_url`.
+
         Parameters
         ----------
         transaction_id : str
@@ -347,3 +405,56 @@ class AsyncRawOrderTransactionClient:
                 raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)
 
             yield await _stream()
+
+    async def create_transaction_result_url(
+        self, transaction_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> AsyncHttpResponse[CreateFileUrlResponse]:
+        """
+        Create a short-lived download URL for the transaction's merged result PDF.
+
+        Parameters
+        ----------
+        transaction_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        AsyncHttpResponse[CreateFileUrlResponse]
+            Successful Response
+        """
+        _response = await self._client_wrapper.httpx_client.request(
+            f"v3/order_transaction/{encode_path_param(transaction_id)}/create_result_url",
+            method="POST",
+            request_options=request_options,
+        )
+        try:
+            if 200 <= _response.status_code < 300:
+                _data = typing.cast(
+                    CreateFileUrlResponse,
+                    parse_obj_as(
+                        type_=CreateFileUrlResponse,  # type: ignore
+                        object_=_response.json(),
+                    ),
+                )
+                return AsyncHttpResponse(response=_response, data=_data)
+            if _response.status_code == 422:
+                raise UnprocessableEntityError(
+                    headers=dict(_response.headers),
+                    body=typing.cast(
+                        HttpValidationError,
+                        parse_obj_as(
+                            type_=HttpValidationError,  # type: ignore
+                            object_=_response.json(),
+                        ),
+                    ),
+                )
+            _response_json = _response.json()
+        except JSONDecodeError:
+            raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response.text)
+        except ValidationError as e:
+            raise ParsingError(
+                status_code=_response.status_code, headers=dict(_response.headers), body=_response.json(), cause=e
+            )
+        raise ApiError(status_code=_response.status_code, headers=dict(_response.headers), body=_response_json)

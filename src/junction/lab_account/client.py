@@ -6,6 +6,7 @@ from ..core.client_wrapper import AsyncClientWrapper, SyncClientWrapper
 from ..core.request_options import RequestOptions
 from ..types.get_team_lab_accounts_response import GetTeamLabAccountsResponse
 from ..types.lab_account_status import LabAccountStatus
+from ..types.labs import Labs
 from .raw_client import AsyncRawLabAccountClient, RawLabAccountClient
 
 
@@ -29,6 +30,7 @@ class LabAccountClient:
         *,
         lab_account_id: typing.Optional[str] = None,
         status: typing.Optional[LabAccountStatus] = None,
+        lab_slug: typing.Optional[Labs] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> GetTeamLabAccountsResponse:
         """
@@ -37,6 +39,8 @@ class LabAccountClient:
         lab_account_id : typing.Optional[str]
 
         status : typing.Optional[LabAccountStatus]
+
+        lab_slug : typing.Optional[Labs]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -48,7 +52,7 @@ class LabAccountClient:
 
         Examples
         --------
-        from junction import Junction, LabAccountStatus
+        from junction import Junction, LabAccountStatus, Labs
 
         client = Junction(
             api_key="YOUR_API_KEY",
@@ -56,10 +60,11 @@ class LabAccountClient:
         client.lab_account.get_team_lab_accounts(
             lab_account_id="lab_account_id",
             status=LabAccountStatus.ACTIVE,
+            lab_slug=Labs.AYUMETRIX,
         )
         """
         _response = self._raw_client.get_team_lab_accounts(
-            lab_account_id=lab_account_id, status=status, request_options=request_options
+            lab_account_id=lab_account_id, status=status, lab_slug=lab_slug, request_options=request_options
         )
         return _response.data
 
@@ -84,6 +89,7 @@ class AsyncLabAccountClient:
         *,
         lab_account_id: typing.Optional[str] = None,
         status: typing.Optional[LabAccountStatus] = None,
+        lab_slug: typing.Optional[Labs] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> GetTeamLabAccountsResponse:
         """
@@ -92,6 +98,8 @@ class AsyncLabAccountClient:
         lab_account_id : typing.Optional[str]
 
         status : typing.Optional[LabAccountStatus]
+
+        lab_slug : typing.Optional[Labs]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -105,7 +113,7 @@ class AsyncLabAccountClient:
         --------
         import asyncio
 
-        from junction import AsyncJunction, LabAccountStatus
+        from junction import AsyncJunction, LabAccountStatus, Labs
 
         client = AsyncJunction(
             api_key="YOUR_API_KEY",
@@ -116,12 +124,13 @@ class AsyncLabAccountClient:
             await client.lab_account.get_team_lab_accounts(
                 lab_account_id="lab_account_id",
                 status=LabAccountStatus.ACTIVE,
+                lab_slug=Labs.AYUMETRIX,
             )
 
 
         asyncio.run(main())
         """
         _response = await self._raw_client.get_team_lab_accounts(
-            lab_account_id=lab_account_id, status=status, request_options=request_options
+            lab_account_id=lab_account_id, status=status, lab_slug=lab_slug, request_options=request_options
         )
         return _response.data

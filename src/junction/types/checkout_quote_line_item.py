@@ -5,6 +5,7 @@ import typing
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from .checkout_quote_line_item_code import CheckoutQuoteLineItemCode
+from .checkout_quote_line_payee import CheckoutQuoteLinePayee
 
 
 class CheckoutQuoteLineItem(UniversalBaseModel):
@@ -15,6 +16,7 @@ class CheckoutQuoteLineItem(UniversalBaseModel):
 
     amount_minor: int
     currency: typing.Literal["USD"] = "USD"
+    payee: typing.Optional[CheckoutQuoteLinePayee] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

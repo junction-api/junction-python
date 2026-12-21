@@ -15,7 +15,7 @@ class ClientFacingShipment(UniversalBaseModel):
 
     id: str = pydantic.Field()
     """
-    The Vital Shipment ID
+    The Junction Shipment ID
     """
 
     outbound_tracking_number: typing.Optional[str] = pydantic.Field(default=None)
@@ -50,7 +50,7 @@ class ClientFacingShipment(UniversalBaseModel):
 
     notes: typing.Optional[str] = pydantic.Field(default=None)
     """
-    Notes associated to the Vital shipment
+    Notes associated to the Junction shipment
     """
 
     if IS_PYDANTIC_V2:
