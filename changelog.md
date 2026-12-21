@@ -23,6 +23,7 @@
 ### Beta
 
 * **Checkout payments** — replaced payment `method` with `flow` and moved hosted-checkout URLs and PaymentIntent secrets into a discriminated `payment` handoff. Added patient-experience and shared-payment-token controls, receipt URLs, and appointment and payee details.
+* **Checkout quotes** — replaced quote-level collection and pricing fields with condition-keyed `variants`, added `lab_account_id`, and narrowed `order_set` to a discriminated single-lab-test order set.
 
 
 ## 2.0.0 - 2026-09-24
