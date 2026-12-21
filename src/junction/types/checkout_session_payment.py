@@ -4,24 +4,35 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
-from .checkout_session_payment_method import CheckoutSessionPaymentMethod
+from .checkout_patient_experience import CheckoutPatientExperience
+from .checkout_session_payment_flow import CheckoutSessionPaymentFlow
 
 
 class CheckoutSessionPayment(UniversalBaseModel):
     channel: typing.Literal["stripe"] = "stripe"
-    method: CheckoutSessionPaymentMethod = pydantic.Field()
+    flow: CheckoutSessionPaymentFlow = pydantic.Field()
+    """
+    ℹ️ This enum is non-exhaustive.
+    """
+
+    allow_spt: typing.Optional[bool] = pydantic.Field(default=None)
+    """
+    Allow Stripe Shared Payment Token (SPT) submission for this PaymentIntent session. Defaults to false and is fixed at creation. SPT is Stripe's credential type: https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens.
+    """
+
+    patient_experience: typing.Optional[CheckoutPatientExperience] = pydantic.Field(default=None)
     """
     ℹ️ This enum is non-exhaustive.
     """
 
     success_url: typing.Optional[str] = pydantic.Field(default=None)
     """
-    Where the hosted checkout page redirects after a successful payment. Required for `checkout_session`, rejected for `payment_intent`. Include the literal `{JUNCTION_CHECKOUT_SESSION_ID}` anywhere in the URL to receive the Junction checkout session ID; Stripe's `{CHECKOUT_SESSION_ID}` placeholder still resolves to the Stripe session ID.
+    Where the hosted checkout page redirects after a successful payment. Optional for `hosted_checkout`; omitted URLs keep the patient in Junction. Rejected for native payment flows. Include the literal `{JUNCTION_CHECKOUT_SESSION_ID}` anywhere in the URL to receive the Junction checkout session ID; Stripe's `{CHECKOUT_SESSION_ID}` placeholder resolves to the Stripe resource ID.
     """
 
     cancel_url: typing.Optional[str] = pydantic.Field(default=None)
     """
-    Where the hosted checkout page redirects when the patient cancels. Only accepted for `checkout_session`. Include the literal `{JUNCTION_CHECKOUT_SESSION_ID}` anywhere in the URL to receive the Junction checkout session ID; Stripe's `{CHECKOUT_SESSION_ID}` placeholder still resolves to the Stripe session ID.
+    Where the hosted checkout page redirects when the patient cancels. Only accepted for `hosted_checkout`. Include the literal `{JUNCTION_CHECKOUT_SESSION_ID}` anywhere in the URL to receive the Junction checkout session ID; Stripe's `{CHECKOUT_SESSION_ID}` placeholder resolves to the Stripe resource ID.
     """
 
     if IS_PYDANTIC_V2:

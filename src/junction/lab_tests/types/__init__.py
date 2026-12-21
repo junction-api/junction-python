@@ -12,6 +12,7 @@ if typing.TYPE_CHECKING:
     from .get_orders_lab_tests_request_order_key import GetOrdersLabTestsRequestOrderKey
     from .get_paginated_lab_tests_request_order_direction import GetPaginatedLabTestsRequestOrderDirection
     from .get_paginated_lab_tests_request_order_key import GetPaginatedLabTestsRequestOrderKey
+    from .get_paginated_lab_tests_request_visibility import GetPaginatedLabTestsRequestVisibility
 _dynamic_imports: typing.Dict[str, str] = {
     "GetLabTestsRequestOrderDirection": ".get_lab_tests_request_order_direction",
     "GetLabTestsRequestOrderKey": ".get_lab_tests_request_order_key",
@@ -19,6 +20,7 @@ _dynamic_imports: typing.Dict[str, str] = {
     "GetOrdersLabTestsRequestOrderKey": ".get_orders_lab_tests_request_order_key",
     "GetPaginatedLabTestsRequestOrderDirection": ".get_paginated_lab_tests_request_order_direction",
     "GetPaginatedLabTestsRequestOrderKey": ".get_paginated_lab_tests_request_order_key",
+    "GetPaginatedLabTestsRequestVisibility": ".get_paginated_lab_tests_request_visibility",
 }
 
 
@@ -50,4 +52,5 @@ __all__ = [
     "GetOrdersLabTestsRequestOrderKey",
     "GetPaginatedLabTestsRequestOrderDirection",
     "GetPaginatedLabTestsRequestOrderKey",
+    "GetPaginatedLabTestsRequestVisibility",
 ]

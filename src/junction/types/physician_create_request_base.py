@@ -9,9 +9,9 @@ from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 class PhysicianCreateRequestBase(UniversalBaseModel):
     first_name: str
     last_name: str
-    email: typing.Optional[str] = None
     npi: str
     licensed_states: typing.Optional[typing.List[str]] = None
+    email: typing.Optional[str] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

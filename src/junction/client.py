@@ -34,6 +34,7 @@ if typing.TYPE_CHECKING:
     from .sleep_cycle.client import AsyncSleepCycleClient, SleepCycleClient
     from .team.client import AsyncTeamClient, TeamClient
     from .testkit.client import AsyncTestkitClient, TestkitClient
+    from .testkit_fulfillment.client import AsyncTestkitFulfillmentClient, TestkitFulfillmentClient
     from .user.client import AsyncUserClient, UserClient
     from .vitals.client import AsyncVitalsClient, VitalsClient
     from .workouts.client import AsyncWorkoutsClient, WorkoutsClient
@@ -140,6 +141,7 @@ class Junction:
         self._providers: typing.Optional[ProvidersClient] = None
         self._introspect: typing.Optional[IntrospectClient] = None
         self._lab_tests: typing.Optional[LabTestsClient] = None
+        self._testkit_fulfillment: typing.Optional[TestkitFulfillmentClient] = None
         self._compendium: typing.Optional[CompendiumClient] = None
         self._lab_account: typing.Optional[LabAccountClient] = None
         self._order_transaction: typing.Optional[OrderTransactionClient] = None
@@ -286,6 +288,14 @@ class Junction:
 
             self._lab_tests = LabTestsClient(client_wrapper=self._client_wrapper)
         return self._lab_tests
+
+    @property
+    def testkit_fulfillment(self):
+        if self._testkit_fulfillment is None:
+            from .testkit_fulfillment.client import TestkitFulfillmentClient  # noqa: E402
+
+            self._testkit_fulfillment = TestkitFulfillmentClient(client_wrapper=self._client_wrapper)
+        return self._testkit_fulfillment
 
     @property
     def compendium(self):
@@ -485,6 +495,7 @@ class AsyncJunction:
         self._providers: typing.Optional[AsyncProvidersClient] = None
         self._introspect: typing.Optional[AsyncIntrospectClient] = None
         self._lab_tests: typing.Optional[AsyncLabTestsClient] = None
+        self._testkit_fulfillment: typing.Optional[AsyncTestkitFulfillmentClient] = None
         self._compendium: typing.Optional[AsyncCompendiumClient] = None
         self._lab_account: typing.Optional[AsyncLabAccountClient] = None
         self._order_transaction: typing.Optional[AsyncOrderTransactionClient] = None
@@ -631,6 +642,14 @@ class AsyncJunction:
 
             self._lab_tests = AsyncLabTestsClient(client_wrapper=self._client_wrapper)
         return self._lab_tests
+
+    @property
+    def testkit_fulfillment(self):
+        if self._testkit_fulfillment is None:
+            from .testkit_fulfillment.client import AsyncTestkitFulfillmentClient  # noqa: E402
+
+            self._testkit_fulfillment = AsyncTestkitFulfillmentClient(client_wrapper=self._client_wrapper)
+        return self._testkit_fulfillment
 
     @property
     def compendium(self):

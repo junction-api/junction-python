@@ -15,6 +15,7 @@ class HistoricalPullNonRetriableErrorDetails(enum.StrEnum):
     NON_RETRIABLE_ERROR = "non_retriable_error"
     UNEXPECTED_ERROR = "unexpected_error"
     RETRY_QUOTA_EXHAUSTED = "retry_quota_exhausted"
+    SDK_WINDOW_SKIPPED = "sdk_window_skipped"
     _UNKNOWN = "__HISTORICALPULLNONRETRIABLEERRORDETAILS_UNKNOWN__"
     """
     This member is used for forward compatibility. If the value is not recognized by the enum, it will be stored here, and the raw value is accessible through `.value`.
@@ -31,6 +32,7 @@ class HistoricalPullNonRetriableErrorDetails(enum.StrEnum):
         non_retriable_error: typing.Callable[[], T_Result],
         unexpected_error: typing.Callable[[], T_Result],
         retry_quota_exhausted: typing.Callable[[], T_Result],
+        sdk_window_skipped: typing.Callable[[], T_Result],
         _unknown_member: typing.Callable[[str], T_Result],
     ) -> T_Result:
         if self is HistoricalPullNonRetriableErrorDetails.NON_RETRIABLE_ERROR:
@@ -39,4 +41,6 @@ class HistoricalPullNonRetriableErrorDetails(enum.StrEnum):
             return unexpected_error()
         if self is HistoricalPullNonRetriableErrorDetails.RETRY_QUOTA_EXHAUSTED:
             return retry_quota_exhausted()
+        if self is HistoricalPullNonRetriableErrorDetails.SDK_WINDOW_SKIPPED:
+            return sdk_window_skipped()
         return _unknown_member(self._value_)

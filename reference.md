@@ -140,7 +140,7 @@ Whether or not the endpoint should wait for the Bulk Op to complete before respo
 When `wait_for_completion` is enabled, the endpoint may respond 200 OK if the Bulk Op takes less than 20 seconds to complete.
 
 Otherwise, the endpoint always responds with 202 Created once the submitted data have been enqueued successfully. You can use
-the [List Bulk Ops](https://docs.tryvital.io/api-reference/link/list-bulk-ops) endpoint to inspect the progress of the Bulk Op.
+the [List Bulk Ops](https://docs.junction.com/api-reference/link/list-bulk-ops) endpoint to inspect the progress of the Bulk Op.
     
 </dd>
 </dl>
@@ -226,7 +226,7 @@ Whether or not the endpoint should wait for the Bulk Op to complete before respo
 When `wait_for_completion` is enabled, the endpoint may respond 200 OK if the Bulk Op takes less than 20 seconds to complete.
 
 Otherwise, the endpoint always responds with 202 Created once the submitted data have been enqueued successfully. You can use
-the [List Bulk Ops](https://docs.tryvital.io/api-reference/link/list-bulk-ops) endpoint to inspect the progress of the Bulk Op.
+the [List Bulk Ops](https://docs.junction.com/api-reference/link/list-bulk-ops) endpoint to inspect the progress of the Bulk Op.
     
 </dd>
 </dl>
@@ -403,9 +403,9 @@ client.link.bulk_pause(
 <dl>
 <dd>
 
-Endpoint to generate a user link token, to be used throughout the vital
-link process. The vital link token is a one time use token, that
-expires after 10 minutes. If you would like vital-link widget to launch
+Endpoint to generate a user link token, to be used throughout the Junction
+link process. The Junction link token is a one time use token, that
+expires after 10 minutes. If you would like Junction Link widget to launch
 with a specific provider, pass in a provider in the body. If you would
 like to redirect to a custom url after successful or error connection,
 pass in your own custom redirect_url parameter.
@@ -449,7 +449,7 @@ client.link.token(
 <dl>
 <dd>
 
-**user_id:** `str` — User id returned by vital create user request. This id should be stored in your database against the user and used for all interactions with the vital api.
+**user_id:** `str` — User id returned by Junction create user request. This id should be stored in your database against the user and used for all interactions with the Junction API.
     
 </dd>
 </dl>
@@ -475,10 +475,10 @@ client.link.token(
 
 **filter_on_providers:** `typing.Optional[typing.List[Providers]]` 
 
-An allowlist of providers dictating what Vital Link Widget should show to the end user.
+An allowlist of providers dictating what Junction Link Widget should show to the end user.
 If unspecified, all linkable providers are shown.
 
-This has no effect on programmatic Vital Link API usage.
+This has no effect on programmatic Junction Link API usage.
     
 </dd>
 </dl>
@@ -488,13 +488,13 @@ This has no effect on programmatic Vital Link API usage.
 
 **on_error:** `typing.Optional[typing.Literal]` 
 
-By default, Vital Link Widget input forms for password and email providers have in-built error handling.
+By default, Junction Link Widget input forms for password and email providers have in-built error handling.
 
-Specifying `on_error=redirect` disables this Vital Link Widget UI behaviour — it would
+Specifying `on_error=redirect` disables this Junction Link Widget UI behaviour — it would
 instead redirect to your `redirect_url`, with Link Error parameters injected.
 
 This has no effect on OAuth providers — they always redirect to your `redirect_url`. This also has
-no effect on programmatic Vital Link API usage.
+no effect on programmatic Junction Link API usage.
     
 </dd>
 </dl>
@@ -504,12 +504,12 @@ no effect on programmatic Vital Link API usage.
 
 **on_close:** `typing.Optional[typing.Literal]` 
 
-By default, Vital Link Widget closes the window or tab when the user taps the Close button.
+By default, Junction Link Widget closes the window or tab when the user taps the Close button.
 
 Specifying `on_close=redirect` would change the Close button behaviour to redirect to your `redirect_url`
 with the `user_cancelled` error specified.
 
-This has no effect on programmatic Vital Link API usage.
+This has no effect on programmatic Junction Link API usage.
     
 </dd>
 </dl>
@@ -541,7 +541,7 @@ This has no effect on programmatic Vital Link API usage.
 <dl>
 <dd>
 
-Generate a token to invite a user of Vital mobile app to your team
+Generate a token to invite a user of Junction mobile app to your team
 </dd>
 </dl>
 </dd>
@@ -1078,7 +1078,7 @@ client.link.get_all_providers()
 <dl>
 <dd>
 
-POST Connect the given Vital user to a demo provider.
+POST Connect the given Junction user to a demo provider.
 </dd>
 </dl>
 </dd>
@@ -1120,7 +1120,7 @@ client.link.connect_demo_provider(
 <dl>
 <dd>
 
-**user_id:** `str` — Vital user ID
+**user_id:** `str` — Junction user ID
     
 </dd>
 </dl>
@@ -1128,7 +1128,7 @@ client.link.connect_demo_provider(
 <dl>
 <dd>
 
-**provider:** `DemoProviders` — Demo provider. For more information, please check out our docs (https://docs.tryvital.io/wearables/providers/test_data) ℹ️ This enum is non-exhaustive.
+**provider:** `DemoProviders` — Demo provider. For more information, please check out our docs (https://docs.junction.com/wearables/providers/test_data) ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -2039,7 +2039,7 @@ client.workouts.get_by_workout_id(
 <dl>
 <dd>
 
-**workout_id:** `str` — The Vital ID for the workout
+**workout_id:** `str` — The Junction ID for the workout
     
 </dd>
 </dl>
@@ -2313,7 +2313,7 @@ client.sleep.get_stream_by_sleep_id(
 <dl>
 <dd>
 
-**sleep_id:** `str` — The Vital Sleep ID
+**sleep_id:** `str` — The Junction Sleep ID
     
 </dd>
 </dl>
@@ -8018,7 +8018,7 @@ client.user.get_all(
 <dl>
 <dd>
 
-POST Create a Vital user given a client_user_id and returns the user_id.
+POST Create a Junction user given a client_user_id and returns the user_id.
 </dd>
 </dl>
 </dd>
@@ -8088,7 +8088,7 @@ client.user.create(
 <dl>
 <dd>
 
-**ingestion_start:** `typing.Optional[str]` — Starting bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+**ingestion_start:** `typing.Optional[str]` — Starting bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
     
 </dd>
 </dl>
@@ -8096,7 +8096,15 @@ client.user.create(
 <dl>
 <dd>
 
-**ingestion_end:** `typing.Optional[str]` — Ending bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+**ingestion_end:** `typing.Optional[str]` — Ending bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**preferred_language:** `typing.Optional[PreferredLanguage]` — Language the patient prefers to be contacted in and to see the patient portal in, as a BCP 47 tag. Junction adds it to the patient portal links it generates, except embedded launch links, where the embedding partner sets the language. ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -9007,7 +9015,7 @@ client.user.patch(
 <dl>
 <dd>
 
-**ingestion_start:** `typing.Optional[str]` — Starting bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+**ingestion_start:** `typing.Optional[str]` — Starting bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
     
 </dd>
 </dl>
@@ -9015,7 +9023,7 @@ client.user.patch(
 <dl>
 <dd>
 
-**ingestion_end:** `typing.Optional[str]` — Ending bound for user [data ingestion bounds](https://docs.tryvital.io/wearables/providers/data-ingestion-bounds).
+**ingestion_end:** `typing.Optional[str]` — Ending bound for user [data ingestion bounds](https://docs.junction.com/wearables/providers/data-ingestion-bounds).
     
 </dd>
 </dl>
@@ -9024,6 +9032,14 @@ client.user.patch(
 <dd>
 
 **client_user_id:** `typing.Optional[str]` — A unique ID representing the end user. Typically this will be a user ID from your application. Personally identifiable information, such as an email address or phone number, should not be used in the client_user_id.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**preferred_language:** `typing.Optional[PreferredLanguage]` — Language the patient prefers to be contacted in and to see the patient portal in, as a BCP 47 tag. Junction adds it to the patient portal links it generates, except embedded launch links, where the embedding partner sets the language. ℹ️ This enum is non-exhaustive.
     
 </dd>
 </dl>
@@ -10187,7 +10203,7 @@ client.lab_tests.get(
 <dl>
 <dd>
 
-**generation_method:** `typing.Optional[LabTestGenerationMethodFilter]` — Filter on whether auto-generated lab tests created by Vital, manually created lab tests, or all lab tests should be returned.
+**generation_method:** `typing.Optional[LabTestGenerationMethodFilter]` — Filter on whether auto-generated lab tests created by Junction, manually created lab tests, or all lab tests should be returned.
     
 </dd>
 </dl>
@@ -10425,6 +10441,7 @@ client = Junction(
 
 client.lab_tests.get_by_id(
     lab_test_id="lab_test_id",
+    version=1,
     lab_account_id="lab_account_id",
 )
 
@@ -10443,6 +10460,14 @@ client.lab_tests.get_by_id(
 <dd>
 
 **lab_test_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**version:** `typing.Optional[int]` — Immutable marker-set version. Omit to read the latest version.
     
 </dd>
 </dl>
@@ -10533,6 +10558,30 @@ client.lab_tests.update_lab_test(
 <dl>
 <dd>
 
+**lab_account_id:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**marker_ids:** `typing.Optional[typing.List[int]]` — Complete marker membership for the panel. A changed set creates the new default version used by all subsequent orders.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**provider_ids:** `typing.Optional[typing.List[str]]` — Complete provider-code membership for the panel. A changed set creates the new default version used by all subsequent orders.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
@@ -10588,6 +10637,7 @@ client.lab_tests.get_markers(
     name="name",
     a_la_carte_enabled=True,
     include_pricing=True,
+    pricing="platform",
     lab_account_id="lab_account_id",
     page=1,
     size=1,
@@ -10607,7 +10657,7 @@ client.lab_tests.get_markers(
 <dl>
 <dd>
 
-**lab_id:** `typing.Optional[typing.Union[typing.Optional[int], typing.Sequence[typing.Optional[int]]]]` — The identifier Vital assigned to a lab partner.
+**lab_id:** `typing.Optional[typing.Union[typing.Optional[int], typing.Sequence[typing.Optional[int]]]]` — The identifier Junction assigned to a lab partner.
     
 </dd>
 </dl>
@@ -10640,6 +10690,14 @@ client.lab_tests.get_markers(
 <dd>
 
 **include_pricing:** `typing.Optional[bool]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**pricing:** `typing.Optional[typing.Literal]` 
     
 </dd>
 </dl>
@@ -10796,6 +10854,7 @@ client = Junction(
 
 client.lab_tests.get_markers_for_lab_test(
     lab_test_id="lab_test_id",
+    version=1,
     lab_account_id="lab_account_id",
     page=1,
     size=1,
@@ -10816,6 +10875,14 @@ client.lab_tests.get_markers_for_lab_test(
 <dd>
 
 **lab_test_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**version:** `typing.Optional[int]` — Immutable marker-set version. Omit to read the latest version.
     
 </dd>
 </dl>
@@ -11013,6 +11080,217 @@ client.lab_tests.get_labs()
 </dl>
 </details>
 
+<details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">get_version_history</a>(...) -> GetLabTestVersionHistoryResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List immutable marker-set versions under the established lab-tests resource.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.lab_tests.get_version_history(
+    lab_test_id="lab_test_id",
+    next_cursor="next_cursor",
+    size=1,
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**lab_test_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**next_cursor:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**size:** `typing.Optional[int]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">list_promotions</a>(...) -> typing.List[LabTestPromotion]</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.lab_tests.list_promotions(
+    source_sandbox_lab_test_ids=[
+        "source_sandbox_lab_test_ids"
+    ],
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**source_sandbox_lab_test_ids:** `typing.Optional[typing.Union[str, typing.Sequence[str]]]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">resolve_org_template_lab_test</a>(...) -> ResolveLabTestTemplateResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.lab_tests.resolve_org_template_lab_test(
+    template_id="template_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**template_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">estimate_order_set_pricing</a>(...) -> EstimateOrderSetPricingResponse</code></summary>
 <dl>
 <dd>
@@ -11129,7 +11407,7 @@ GET lab tests the team has access to as a paginated list.
 ```python
 from junction import Junction, LabTestGenerationMethodFilter, LabTestCollectionMethod, LabTestStatus
 from junction.environment import JunctionEnvironment
-from junction.lab_tests import GetPaginatedLabTestsRequestOrderKey, GetPaginatedLabTestsRequestOrderDirection
+from junction.lab_tests import GetPaginatedLabTestsRequestVisibility, GetPaginatedLabTestsRequestOrderKey, GetPaginatedLabTestsRequestOrderDirection
 
 client = Junction(
     api_key="<value>",
@@ -11140,7 +11418,9 @@ client.lab_tests.get_paginated(
     lab_test_limit=1,
     next_cursor="next_cursor",
     include_pricing=True,
+    pricing="platform",
     lab_account_id="lab_account_id",
+    visibility=GetPaginatedLabTestsRequestVisibility.TEAM,
     generation_method=LabTestGenerationMethodFilter.AUTO,
     lab_slug="lab_slug",
     collection_method=LabTestCollectionMethod.TESTKIT,
@@ -11194,6 +11474,14 @@ client.lab_tests.get_paginated(
 <dl>
 <dd>
 
+**pricing:** `typing.Optional[typing.Literal]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **lab_account_id:** `typing.Optional[str]` — The lab account ID. This lab account is used to determine the availability of markers and lab tests.
     
 </dd>
@@ -11202,7 +11490,15 @@ client.lab_tests.get_paginated(
 <dl>
 <dd>
 
-**generation_method:** `typing.Optional[LabTestGenerationMethodFilter]` — Filter on whether auto-generated lab tests created by Vital, manually created lab tests, or all lab tests should be returned.
+**visibility:** `typing.Optional[GetPaginatedLabTestsRequestVisibility]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**generation_method:** `typing.Optional[LabTestGenerationMethodFilter]` — Filter on whether auto-generated lab tests created by Junction, manually created lab tests, or all lab tests should be returned.
     
 </dd>
 </dl>
@@ -11286,7 +11582,229 @@ client.lab_tests.get_paginated(
 </dl>
 </details>
 
+<details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">get_lab_test_collection_instructions</a>(...) -> GetLabTestCollectionInstructionsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the tube count for an at-home phlebotomy lab test.
+
+Requires enable_approxdraw. Labcorp reuses a saved count or refreshes it with an eligible
+account. Other labs may also generate and store a collection-instructions PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.lab_tests.get_lab_test_collection_instructions(
+    lab_test_id="lab_test_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**lab_test_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">get_lab_test_collection_instruction_pdf</a>(...) -> typing.Iterator[bytes]</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+GET collection instructions for a lab test. Deprecated: use `POST /v3/lab_test/{lab_test_id}/create_collection_instruction_url`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.lab_tests.get_lab_test_collection_instruction_pdf(
+    lab_test_id="lab_test_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**lab_test_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">create_lab_test_collection_instruction_url</a>(...) -> CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for a lab test's collection instructions PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.lab_tests.create_lab_test_collection_instruction_url(
+    lab_test_id="lab_test_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**lab_test_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">get_promotion_source</a>(...) -> LabTestPromotionSource</code></summary>
 <dl>
 <dd>
 
@@ -11307,7 +11825,7 @@ client = Junction(
     environment=JunctionEnvironment.PRODUCTION,
 )
 
-client.lab_tests.get_lab_test_collection_instruction_pdf(
+client.lab_tests.get_promotion_source(
     lab_test_id="lab_test_id",
 )
 
@@ -11406,6 +11924,13 @@ client.lab_tests.get_orders(
     shipping_recipient_name="shipping_recipient_name",
     order_ids=[
         "order_ids"
+    ],
+    lab_ids=[
+        1
+    ],
+    lab_account_id="lab_account_id",
+    lab_test_ids=[
+        "lab_test_ids"
     ],
     order_transaction_id="order_transaction_id",
     page=1,
@@ -11547,6 +12072,30 @@ client.lab_tests.get_orders(
 <dd>
 
 **order_ids:** `typing.Optional[typing.Union[typing.Optional[str], typing.Sequence[typing.Optional[str]]]]` — Filter by order ids.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**lab_ids:** `typing.Optional[typing.Union[typing.Optional[int], typing.Sequence[typing.Optional[int]]]]` — Filter by lab partner IDs.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**lab_account_id:** `typing.Optional[str]` — Filter by lab account ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**lab_test_ids:** `typing.Optional[typing.Union[typing.Optional[str], typing.Sequence[typing.Optional[str]]]]` — Filter by lab test IDs.
     
 </dd>
 </dl>
@@ -11981,7 +12530,6 @@ client = Junction(
 
 client.lab_tests.cancel_phlebotomy_appointment(
     order_id="order_id",
-    cancellation_reason_id="cancellation_reason_id",
 )
 
 ```
@@ -12006,7 +12554,15 @@ client.lab_tests.cancel_phlebotomy_appointment(
 <dl>
 <dd>
 
-**cancellation_reason_id:** `str` 
+**cancellation_reason:** `typing.Optional[PhlebotomyAppointmentCancellationReasonCode]` — Why the appointment is being cancelled: a `code` from the order's cancellation reasons. Unrelated to the `cancellation_reason` of a cancelled appointment event, which has its own values. ℹ️ This enum is non-exhaustive.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cancellation_reason_id:** `typing.Optional[str]` — Deprecated. Use `cancellation_reason` instead. Mutually exclusive with `cancellation_reason`.
     
 </dd>
 </dl>
@@ -12046,7 +12602,9 @@ client.lab_tests.cancel_phlebotomy_appointment(
 <dl>
 <dd>
 
-Get the list of reasons for cancelling an at-home phlebotomy appointment.
+Get the list of reasons for cancelling an at-home phlebotomy appointment booked with GetLabs.
+
+Use the order's cancellation reasons instead, which are the ones its appointment accepts.
 </dd>
 </dl>
 </dd>
@@ -12081,6 +12639,79 @@ client.lab_tests.get_phlebotomy_appointment_cancellation_reason()
 
 <dl>
 <dd>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">get_phlebotomy_cancellation_reasons</a>(...) -> GetOrderPhlebotomyAppointmentCancellationReasonsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the reasons accepted when cancelling the order's at-home phlebotomy appointment.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.lab_tests.get_phlebotomy_cancellation_reasons(
+    order_id="order_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**order_id:** `str` — Your Order ID.
+    
+</dd>
+</dl>
 
 <dl>
 <dd>
@@ -12473,7 +13104,7 @@ client.lab_tests.get_order_psc_info(
 <dl>
 <dd>
 
-This endpoint returns the lab results for the order.
+This endpoint returns the lab results for the order. Deprecated: use `POST /v3/order/{order_id}/create_result_url`.
 </dd>
 </dl>
 </dd>
@@ -12497,6 +13128,79 @@ client = Junction(
 )
 
 client.lab_tests.get_result_pdf(
+    order_id="order_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**order_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">create_result_url</a>(...) -> CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for the order's result PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.lab_tests.create_result_url(
     order_id="order_id",
 )
 
@@ -12681,6 +13385,82 @@ client.lab_tests.get_result_raw(
 </dl>
 </details>
 
+<details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">get_clinical_report</a>(...) -> GetOrderClinicalReportResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Return the current released Labcorp clinical report, including preliminary reports.
+
+The saved report preserves the lab's specimen, test, observation, and note
+structure. Lab times retain their source precision and have no inferred timezone.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.lab_tests.get_clinical_report(
+    order_id="order_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**order_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">get_labels_pdf</a>(...) -> typing.Iterator[bytes]</code></summary>
 <dl>
 <dd>
@@ -12693,7 +13473,7 @@ client.lab_tests.get_result_raw(
 <dl>
 <dd>
 
-This endpoint returns the printed labels for the order.
+This endpoint returns the printed labels for the order. Deprecated: use `POST /v3/order/{order_id}/create_labels_url`.
 </dd>
 </dl>
 </dd>
@@ -12719,6 +13499,98 @@ client = Junction(
 
 client.lab_tests.get_labels_pdf(
     order_id="order_id",
+    collection_date=datetime.datetime.fromisoformat("2024-01-15T09:30:00+00:00"),
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**order_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**collection_date:** `datetime.datetime` — Collection date
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**number_of_labels:** `typing.Optional[int]` — Number of labels to generate
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">create_order_labels_url</a>(...) -> CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for the order's printed labels PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+import datetime
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.lab_tests.create_order_labels_url(
+    order_id="order_id",
+    number_of_labels=1,
     collection_date=datetime.datetime.fromisoformat("2024-01-15T09:30:00+00:00"),
 )
 
@@ -12802,6 +13674,7 @@ client.lab_tests.get_psc_appointment_availability(
     zip_code="zip_code",
     radius=AllowedRadius.TEN,
     allow_stale=True,
+    order_id="order_id",
 )
 
 ```
@@ -12858,7 +13731,15 @@ client.lab_tests.get_psc_appointment_availability(
 <dl>
 <dd>
 
-**allow_stale:** `typing.Optional[bool]` — If true, allows cached availability data to be returned.
+**allow_stale:** `typing.Optional[bool]` — Defaults to cached availability when supported, otherwise live availability. Set to false to require fresh availability.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**order_id:** `typing.Optional[str]` — Order the slots are for. Pass it for paid checkout orders or when searching to reschedule. A live appointment limits availability to its network; otherwise a paid checkout order's quote limits the eligible networks, since booking refuses sites outside them.
     
 </dd>
 </dl>
@@ -12934,7 +13815,7 @@ client.lab_tests.book_psc_appointment(
 <dl>
 <dd>
 
-**idempotency_key:** `typing.Optional[str]` — [!] This feature (Idempotency Key) is under closed beta. Idempotency Key support for booking PSC appointment.
+**idempotency_key:** `typing.Optional[str]` — Idempotency key for booking a PSC appointment.
     
 </dd>
 </dl>
@@ -13301,6 +14182,106 @@ client.lab_tests.get_order_tracking(
 </dl>
 </details>
 
+<details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">get_order_communications</a>(...) -> GetOrderCommunicationsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+List the email and SMS messages Junction sent for an order, newest first, with each message's latest delivery status.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction, OrderCommunicationType
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.lab_tests.get_order_communications(
+    order_id="order_id",
+    channel=OrderCommunicationType.SMS,
+    limit=1,
+    next_cursor="next_cursor",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**order_id:** `str` — Your Order ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**channel:** `typing.Optional[OrderCommunicationType]` — Return only messages on this channel.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` — The maximum number of messages to return.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**next_cursor:** `typing.Optional[str]` — The cursor for fetching the next page, or `null` to fetch the first page.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">get_order_collection_instruction_pdf</a>(...) -> typing.Iterator[bytes]</code></summary>
 <dl>
 <dd>
@@ -13313,7 +14294,7 @@ client.lab_tests.get_order_tracking(
 <dl>
 <dd>
 
-GET collection instructions for an order
+GET collection instructions for an order. Deprecated: use `POST /v3/order/{order_id}/create_collection_instruction_url`.
 </dd>
 </dl>
 </dd>
@@ -13374,6 +14355,79 @@ client.lab_tests.get_order_collection_instruction_pdf(
 </dl>
 </details>
 
+<details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">create_order_collection_instruction_url</a>(...) -> CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for an order's collection instructions PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.lab_tests.create_order_collection_instruction_url(
+    order_id="order_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**order_id:** `str` — Your Order ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">get_order_requistion_pdf</a>(...) -> typing.Iterator[bytes]</code></summary>
 <dl>
 <dd>
@@ -13386,7 +14440,7 @@ client.lab_tests.get_order_collection_instruction_pdf(
 <dl>
 <dd>
 
-GET requisition pdf for an order
+GET requisition pdf for an order. Deprecated: use `POST /v3/order/{order_id}/create_requisition_url`.
 </dd>
 </dl>
 </dd>
@@ -13447,6 +14501,79 @@ client.lab_tests.get_order_requistion_pdf(
 </dl>
 </details>
 
+<details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">create_order_requisition_url</a>(...) -> CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for an order's requisition PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.lab_tests.create_order_requisition_url(
+    order_id="order_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**order_id:** `str` — Your Order ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">get_order_abn_pdf</a>(...) -> typing.Iterator[bytes]</code></summary>
 <dl>
 <dd>
@@ -13459,7 +14586,7 @@ client.lab_tests.get_order_requistion_pdf(
 <dl>
 <dd>
 
-GET ABN pdf for an order
+GET ABN pdf for an order. Deprecated: use `POST /v3/order/{order_id}/create_abn_url`.
 </dd>
 </dl>
 </dd>
@@ -13483,6 +14610,79 @@ client = Junction(
 )
 
 client.lab_tests.get_order_abn_pdf(
+    order_id="order_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**order_id:** `str` — Your Order ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">create_order_abn_url</a>(...) -> CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for an order's ABN PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.lab_tests.create_order_abn_url(
     order_id="order_id",
 )
 
@@ -13640,7 +14840,6 @@ client = Junction(
 
 client.lab_tests.update_order(
     order_id="order_id",
-    activate_by=None,
 )
 
 ```
@@ -13883,6 +15082,14 @@ client.lab_tests.create_order(
 <dl>
 <dd>
 
+**patient_communication_override:** `typing.Optional[PatientCommunicationOverride]` — Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **lab_account_id:** `typing.Optional[str]` 
     
 </dd>
@@ -14035,6 +15242,14 @@ client.lab_tests.import_order(
 <dd>
 
 **lab_account_id:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**patient_communication_override:** `typing.Optional[PatientCommunicationOverride]` — Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
     
 </dd>
 </dl>
@@ -14281,6 +15496,74 @@ client.lab_tests.update_on_site_collection_order_draw_completed(
 <dd>
 
 **order_id:** `str` — Your Order ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">list_unmatched_result_physicians</a>(...) -> ListUnmatchedResultPhysiciansResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.lab_tests.list_unmatched_result_physicians(
+    limit=1,
+    next_cursor="next_cursor",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**next_cursor:** `typing.Optional[str]` — The cursor for fetching the next page, or `null` to fetch the first page.
     
 </dd>
 </dl>
@@ -14555,6 +15838,15 @@ client.lab_tests.list_unmatched_results(
     created_at_start="created_at_start",
     created_at_end="created_at_end",
     search_input="search_input",
+    critical_only=True,
+    physician_npi="physician_npi",
+    physician_npis=[
+        "physician_npis"
+    ],
+    exclude_physician_npis=[
+        "exclude_physician_npis"
+    ],
+    lab_account_id="lab_account_id",
 )
 
 ```
@@ -14603,7 +15895,7 @@ client.lab_tests.list_unmatched_results(
 <dl>
 <dd>
 
-**status:** `typing.Optional[MatchReviewStatusFilter]` — Filter by review status. `pending_customer_review` returns items awaiting your action; `pending_ops_review` returns items you have escalated for review.
+**status:** `typing.Optional[MatchReviewStatusFilter]` — Filter by review status. `pending_customer_review` returns items awaiting your action; `pending_customer_review:in_progress` returns items your team is working on; `pending_ops_review` returns items you have escalated for review.
     
 </dd>
 </dl>
@@ -14627,7 +15919,47 @@ client.lab_tests.list_unmatched_results(
 <dl>
 <dd>
 
-**search_input:** `typing.Optional[str]` — Search by patient first name, last name, or date of birth (e.g. `Alice`, `Smith`, or `1990-01-15`).
+**search_input:** `typing.Optional[str]` — Search by patient first name, last name, or date of birth (e.g. `Alice`, `Smith`, or `1990-01-15`), or by the raw result ID, order ID, or Junction user ID.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**critical_only:** `typing.Optional[bool]` — Return only critical unmatched results.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**physician_npi:** `typing.Optional[str]` — Filter by the NPI of the ordering physician reported by the lab on the result.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**physician_npis:** `typing.Optional[typing.Union[typing.Optional[str], typing.Sequence[typing.Optional[str]]]]` — Filter by several lab-reported ordering physician NPIs; a result matches any of them. Repeat the parameter for each NPI.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**exclude_physician_npis:** `typing.Optional[typing.Union[typing.Optional[str], typing.Sequence[typing.Optional[str]]]]` — Exclude results whose lab-reported ordering physician NPI is listed. Repeat the parameter for each NPI. Results without a reported physician are kept.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**lab_account_id:** `typing.Optional[str]` — Filter by the lab account reported on the result.
     
 </dd>
 </dl>
@@ -14647,7 +15979,7 @@ client.lab_tests.list_unmatched_results(
 </dl>
 </details>
 
-<details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">get_unmatched_result</a>(...) -> GetUnmatchedResultResponse</code></summary>
+<details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">get_unmatched_result</a>(...) -> UnmatchedResult</code></summary>
 <dl>
 <dd>
 
@@ -14777,6 +16109,14 @@ client.lab_tests.accept_unmatched_result(
 <dl>
 <dd>
 
+**use_result_demographics:** `typing.Optional[bool]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
@@ -14865,6 +16205,158 @@ client.lab_tests.resolve_unmatched_result(
 </dl>
 </details>
 
+<details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">list_unmatched_result_updates</a>(...) -> ListUnmatchedResultUpdatesResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.lab_tests.list_unmatched_result_updates(
+    raw_result_id="raw_result_id",
+    limit=1,
+    next_cursor="next_cursor",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**raw_result_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**next_cursor:** `typing.Optional[str]` — The cursor for fetching the next page, or `null` to fetch the first page.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">create_unmatched_result_update</a>(...) -> UnmatchedResult</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.lab_tests.create_unmatched_result_update(
+    raw_result_id="raw_result_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**raw_result_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**note:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**status:** `typing.Optional[UnmatchedResultUpdateStatus]` — ℹ️ This enum is non-exhaustive.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.lab_tests.<a href="src/junction/lab_tests/client.py">validate_icd_codes</a>(...) -> ValidateIcdCodesResponse</code></summary>
 <dl>
 <dd>
@@ -14907,6 +16399,367 @@ client.lab_tests.validate_icd_codes(
 <dd>
 
 **codes:** `typing.List[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## TestkitFulfillment
+<details><summary><code>client.testkit_fulfillment.<a href="src/junction/testkit_fulfillment/client.py">cancel</a>(...) -> ClientFacingTestkitFulfillment</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.testkit_fulfillment.cancel(
+    testkit_fulfillment_id="testkit_fulfillment_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**testkit_fulfillment_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.testkit_fulfillment.<a href="src/junction/testkit_fulfillment/client.py">get_many</a>(...) -> ListTestkitFulfillmentsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.testkit_fulfillment.get_many(
+    next_cursor="next_cursor",
+    limit=1,
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**next_cursor:** `typing.Optional[str]` — The cursor for fetching the next page, or `null` to fetch the first page.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.testkit_fulfillment.<a href="src/junction/testkit_fulfillment/client.py">create</a>(...) -> CreateTestkitFulfillmentResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction, CreateTestkitFulfillmentShippingDetails, CreateTestkitFulfillmentItemBody
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.testkit_fulfillment.create(
+    shipping_details=CreateTestkitFulfillmentShippingDetails(
+        receiver_name="receiver_name",
+        first_line="first_line",
+        city="city",
+        state="state",
+        zip="zip",
+        country="country",
+        phone_number="phone_number",
+    ),
+    items=[
+        CreateTestkitFulfillmentItemBody(
+            lab_test_id="lab_test_id",
+            quantity=1,
+        )
+    ],
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**shipping_details:** `CreateTestkitFulfillmentShippingDetails` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**items:** `typing.List[CreateTestkitFulfillmentItemBody]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**idempotency_key:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**idempotency_error:** `typing.Optional[typing.Literal]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.testkit_fulfillment.<a href="src/junction/testkit_fulfillment/client.py">get_orders</a>(...) -> ListTestkitFulfillmentOrdersResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.testkit_fulfillment.get_orders(
+    testkit_fulfillment_id="testkit_fulfillment_id",
+    next_cursor="next_cursor",
+    limit=1,
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**testkit_fulfillment_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**next_cursor:** `typing.Optional[str]` — The cursor for fetching the next page, or `null` to fetch the first page.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.testkit_fulfillment.<a href="src/junction/testkit_fulfillment/client.py">get</a>(...) -> ClientFacingTestkitFulfillment</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.testkit_fulfillment.get(
+    testkit_fulfillment_id="testkit_fulfillment_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**testkit_fulfillment_id:** `str` 
     
 </dd>
 </dl>
@@ -15183,6 +17036,14 @@ client.compendium.search_orderable_tests(
 <dl>
 <dd>
 
+**lab_account_id:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
@@ -15209,7 +17070,7 @@ client.compendium.search_orderable_tests(
 <dd>
 
 ```python
-from junction import Junction, LabAccountStatus
+from junction import Junction, LabAccountStatus, Labs
 from junction.environment import JunctionEnvironment
 
 client = Junction(
@@ -15220,6 +17081,7 @@ client = Junction(
 client.lab_account.get_team_lab_accounts(
     lab_account_id="lab_account_id",
     status=LabAccountStatus.ACTIVE,
+    lab_slug=Labs.AYUMETRIX,
 )
 
 ```
@@ -15245,6 +17107,14 @@ client.lab_account.get_team_lab_accounts(
 <dd>
 
 **status:** `typing.Optional[LabAccountStatus]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**lab_slug:** `typing.Optional[Labs]` 
     
 </dd>
 </dl>
@@ -15387,6 +17257,20 @@ client.order_transaction.get_transaction_result(
 <dl>
 <dd>
 
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Deprecated: use `POST /v3/order_transaction/{transaction_id}/create_result_url`.
+</dd>
+</dl>
+</dd>
+</dl>
+
 #### 🔌 Usage
 
 <dl>
@@ -15405,6 +17289,79 @@ client = Junction(
 )
 
 client.order_transaction.get_transaction_result_pdf(
+    transaction_id="transaction_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**transaction_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.order_transaction.<a href="src/junction/order_transaction/client.py">create_transaction_result_url</a>(...) -> CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for the transaction's merged result PDF.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.order_transaction.create_transaction_result_url(
     transaction_id="transaction_id",
 )
 
@@ -15677,6 +17634,14 @@ client.testkit.create_order(
 <dd>
 
 **lab_account_id:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**patient_communication_override:** `typing.Optional[PatientCommunicationOverride]` — Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
     
 </dd>
 </dl>
@@ -16286,7 +18251,7 @@ creation, whichever comes first.
 <dd>
 
 ```python
-from junction import Junction, CheckoutSessionPayment, CheckoutSessionPaymentMethod, PatientDetailsWithValidation, Gender, PatientAddressWithValidation
+from junction import Junction, CheckoutSessionPayment, CheckoutSessionPaymentFlow, PatientDetailsWithValidation, Gender, PatientAddressWithValidation
 from junction.environment import JunctionEnvironment
 
 client = Junction(
@@ -16299,7 +18264,7 @@ client.checkout.create_checkout_session(
     user_id="user_id",
     payment=CheckoutSessionPayment(
         channel="stripe",
-        method=CheckoutSessionPaymentMethod.CHECKOUT_SESSION,
+        flow=CheckoutSessionPaymentFlow.HOSTED_CHECKOUT,
     ),
     patient_details=PatientDetailsWithValidation(
         first_name="first_name",
@@ -16380,6 +18345,14 @@ client.checkout.create_checkout_session(
 <dl>
 <dd>
 
+**appointment:** `typing.Optional[CheckoutSessionAppointment]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
@@ -16432,6 +18405,94 @@ client = Junction(
 )
 
 client.checkout.get_checkout_session(
+    checkout_session_id="checkout_session_id",
+    include_payment=True,
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**checkout_session_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**include_payment:** `typing.Optional[bool]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.checkout.<a href="src/junction/checkout/client.py">create_checkout_session_receipt_url</a>(...) -> CreateFileUrlResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a short-lived download URL for the checkout session's receipt PDF.
+
+The receipt is available once the card payment is captured. Until then the card is only authorized and this
+returns 404. It shows the tests ordered and the lab performing them, then the quote's lines, with those paid directly
+to the lab grouped under its name, with their subtotal when there is more than one. Then the subtotal, sales tax,
+the total and who to contact with questions. A receipt keeps the layout it was first created with, so older receipts
+can differ.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.checkout.create_checkout_session_receipt_url(
     checkout_session_id="checkout_session_id",
 )
 
@@ -16545,6 +18606,418 @@ client.checkout.confirm_checkout_session(
 </dl>
 </details>
 
+<details><summary><code>client.checkout.<a href="src/junction/checkout/client.py">list_addenda</a>(...) -> ListCheckoutAddendaResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.checkout.list_addenda(
+    next_cursor="next_cursor",
+    limit=1,
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**next_cursor:** `typing.Optional[str]` — The cursor for fetching the next page, or `null` to fetch the first page.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `typing.Optional[int]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.checkout.<a href="src/junction/checkout/client.py">create_addendum</a>(...) -> CheckoutAddendum</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction, CheckoutAddendumLineItem, CheckoutAddendumLineItemPublicLineItemCode, CheckoutAddendumCalculationType, TaxLineCategory
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.checkout.create_addendum(
+    description="description",
+    line_items=[
+        CheckoutAddendumLineItem(
+            public_line_item_code=CheckoutAddendumLineItemPublicLineItemCode.ORDER,
+            code="code",
+            description="description",
+            calculation_type=CheckoutAddendumCalculationType.FIXED,
+            tax_category=TaxLineCategory.LAB,
+        )
+    ],
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**description:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**currency:** `typing.Literal` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**line_items:** `typing.List[CheckoutAddendumLineItem]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.checkout.<a href="src/junction/checkout/client.py">get_addendum</a>(...) -> CheckoutAddendum</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.checkout.get_addendum(
+    addendum_id="addendum_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**addendum_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.checkout.<a href="src/junction/checkout/client.py">update_addendum</a>(...) -> CheckoutAddendum</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.checkout.update_addendum(
+    addendum_id="addendum_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**addendum_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**description:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**currency:** `typing.Optional[typing.Literal]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**line_items:** `typing.Optional[typing.List[CheckoutAddendumLineItem]]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.checkout.<a href="src/junction/checkout/client.py">submit_addendum</a>(...) -> CheckoutAddendum</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.checkout.submit_addendum(
+    addendum_id="addendum_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**addendum_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.checkout.<a href="src/junction/checkout/client.py">archive_addendum</a>(...) -> CheckoutAddendum</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```python
+from junction import Junction
+from junction.environment import JunctionEnvironment
+
+client = Junction(
+    api_key="<value>",
+    environment=JunctionEnvironment.PRODUCTION,
+)
+
+client.checkout.archive_addendum(
+    addendum_id="addendum_id",
+)
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**addendum_id:** `str` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.checkout.<a href="src/junction/checkout/client.py">create_quote</a>(...) -> CheckoutQuote</code></summary>
 <dl>
 <dd>
@@ -16619,6 +19092,22 @@ client.checkout.create_quote(
 <dl>
 <dd>
 
+**checkout_addendum_id:** `typing.Optional[str]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**walk_in_collection_networks:** `typing.Optional[typing.List[WalkInCollectionNetworkSlug]]` — The collection network whose PSC the patient will visit, at most one. Required when the lab fee is paid to the lab or the customer, as for Labcorp orders in NY, NJ and RI and for orders on the customer's own lab account elsewhere, since the PSC then decides who is paid the draw fee. Without one, the draw is priced at the highest draw fee across the networks the team can book for the lab and state.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
     
 </dd>
@@ -16679,6 +19168,14 @@ client.checkout.refine_quote(
 <dd>
 
 **priority:** `typing.Optional[bool]` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**walk_in_collection_networks:** `typing.Optional[typing.List[WalkInCollectionNetworkSlug]]` — Replaces the quote's collection network, at most one, and prices the draw again. A network can't be removed.
     
 </dd>
 </dl>

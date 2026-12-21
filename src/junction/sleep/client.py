@@ -138,7 +138,7 @@ class SleepClient:
         Parameters
         ----------
         sleep_id : str
-            The Vital Sleep ID
+            The Junction Sleep ID
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -307,7 +307,7 @@ class AsyncSleepClient:
         Parameters
         ----------
         sleep_id : str
-            The Vital Sleep ID
+            The Junction Sleep ID
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.

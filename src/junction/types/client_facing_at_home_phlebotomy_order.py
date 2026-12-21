@@ -16,7 +16,7 @@ class ClientFacingAtHomePhlebotomyOrder(UniversalBaseModel):
 
     id: str = pydantic.Field()
     """
-    The Vital at-home phlebotomy Order ID
+    The Junction at-home phlebotomy Order ID
     """
 
     appointment_id: typing.Optional[str] = None

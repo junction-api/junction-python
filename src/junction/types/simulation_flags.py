@@ -6,6 +6,7 @@ import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from .interpretation import Interpretation
 from .result_type import ResultType
+from .simulation_data_source import SimulationDataSource
 
 
 class SimulationFlags(UniversalBaseModel):
@@ -16,6 +17,10 @@ class SimulationFlags(UniversalBaseModel):
 
     result_types: typing.Optional[typing.List[ResultType]] = None
     has_missing_results: typing.Optional[bool] = None
+    data_source: typing.Optional[SimulationDataSource] = pydantic.Field(default=None)
+    """
+    ℹ️ This enum is non-exhaustive.
+    """
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2
