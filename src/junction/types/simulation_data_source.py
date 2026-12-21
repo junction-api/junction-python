@@ -7,32 +7,32 @@ from ..core import enum
 T_Result = typing.TypeVar("T_Result")
 
 
-class CheckoutSessionPaymentMethod(enum.StrEnum):
+class SimulationDataSource(enum.StrEnum):
     """
     ℹ️ This enum is non-exhaustive.
     """
 
-    CHECKOUT_SESSION = "checkout_session"
-    PAYMENT_INTENT = "payment_intent"
-    _UNKNOWN = "__CHECKOUTSESSIONPAYMENTMETHOD_UNKNOWN__"
+    SYNTHETIC = "synthetic"
+    OBSERVED = "observed"
+    _UNKNOWN = "__SIMULATIONDATASOURCE_UNKNOWN__"
     """
     This member is used for forward compatibility. If the value is not recognized by the enum, it will be stored here, and the raw value is accessible through `.value`.
     """
 
     @classmethod
-    def _missing_(cls, value: typing.Any) -> "CheckoutSessionPaymentMethod":
+    def _missing_(cls, value: typing.Any) -> "SimulationDataSource":
         unknown = cls._UNKNOWN
         unknown._value_ = value
         return unknown
 
     def visit(
         self,
-        checkout_session: typing.Callable[[], T_Result],
-        payment_intent: typing.Callable[[], T_Result],
+        synthetic: typing.Callable[[], T_Result],
+        observed: typing.Callable[[], T_Result],
         _unknown_member: typing.Callable[[str], T_Result],
     ) -> T_Result:
-        if self is CheckoutSessionPaymentMethod.CHECKOUT_SESSION:
-            return checkout_session()
-        if self is CheckoutSessionPaymentMethod.PAYMENT_INTENT:
-            return payment_intent()
+        if self is SimulationDataSource.SYNTHETIC:
+            return synthetic()
+        if self is SimulationDataSource.OBSERVED:
+            return observed()
         return _unknown_member(self._value_)

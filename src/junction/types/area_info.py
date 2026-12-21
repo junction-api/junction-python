@@ -10,6 +10,11 @@ from .psc_area_info import PscAreaInfo
 
 class AreaInfo(UniversalBaseModel):
     zip_code: str
+    state: typing.Optional[str] = pydantic.Field(default=None)
+    """
+    State resolved from the ZIP code for billing availability.
+    """
+
     phlebotomy: PhlebotomyAreaInfo
     central_labs: typing.Dict[str, PscAreaInfo]
 

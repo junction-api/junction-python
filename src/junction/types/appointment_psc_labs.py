@@ -14,6 +14,7 @@ class AppointmentPscLabs(enum.StrEnum):
 
     QUEST = "quest"
     SONORA_QUEST = "sonora_quest"
+    LABCORP = "labcorp"
     _UNKNOWN = "__APPOINTMENTPSCLABS_UNKNOWN__"
     """
     This member is used for forward compatibility. If the value is not recognized by the enum, it will be stored here, and the raw value is accessible through `.value`.
@@ -29,10 +30,13 @@ class AppointmentPscLabs(enum.StrEnum):
         self,
         quest: typing.Callable[[], T_Result],
         sonora_quest: typing.Callable[[], T_Result],
+        labcorp: typing.Callable[[], T_Result],
         _unknown_member: typing.Callable[[str], T_Result],
     ) -> T_Result:
         if self is AppointmentPscLabs.QUEST:
             return quest()
         if self is AppointmentPscLabs.SONORA_QUEST:
             return sonora_quest()
+        if self is AppointmentPscLabs.LABCORP:
+            return labcorp()
         return _unknown_member(self._value_)

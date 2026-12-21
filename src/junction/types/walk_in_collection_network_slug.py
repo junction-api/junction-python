@@ -16,6 +16,7 @@ class WalkInCollectionNetworkSlug(enum.StrEnum):
     SONORA_QUEST = "sonora_quest"
     LABCORP = "labcorp"
     BIOREFERENCE = "bioreference"
+    MOMS = "moms"
     _UNKNOWN = "__WALKINCOLLECTIONNETWORKSLUG_UNKNOWN__"
     """
     This member is used for forward compatibility. If the value is not recognized by the enum, it will be stored here, and the raw value is accessible through `.value`.
@@ -33,6 +34,7 @@ class WalkInCollectionNetworkSlug(enum.StrEnum):
         sonora_quest: typing.Callable[[], T_Result],
         labcorp: typing.Callable[[], T_Result],
         bioreference: typing.Callable[[], T_Result],
+        moms: typing.Callable[[], T_Result],
         _unknown_member: typing.Callable[[str], T_Result],
     ) -> T_Result:
         if self is WalkInCollectionNetworkSlug.QUEST:
@@ -43,4 +45,6 @@ class WalkInCollectionNetworkSlug(enum.StrEnum):
             return labcorp()
         if self is WalkInCollectionNetworkSlug.BIOREFERENCE:
             return bioreference()
+        if self is WalkInCollectionNetworkSlug.MOMS:
+            return moms()
         return _unknown_member(self._value_)

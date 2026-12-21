@@ -14,6 +14,7 @@ from ..types.consent import Consent
 from ..types.health_insurance_create_request import HealthInsuranceCreateRequest
 from ..types.http_validation_error import HttpValidationError
 from ..types.patient_address_with_validation import PatientAddressWithValidation
+from ..types.patient_communication_override import PatientCommunicationOverride
 from ..types.patient_details_with_validation import PatientDetailsWithValidation
 from ..types.physician_create_request_base import PhysicianCreateRequestBase
 from ..types.post_order_response import PostOrderResponse
@@ -124,6 +125,7 @@ class RawTestkitClient:
         idempotency_error: typing.Optional[typing.Literal["no-cache"]] = None,
         passthrough: typing.Optional[str] = OMIT,
         lab_account_id: typing.Optional[str] = OMIT,
+        patient_communication_override: typing.Optional[PatientCommunicationOverride] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> HttpResponse[PostOrderResponse]:
         """
@@ -145,6 +147,9 @@ class RawTestkitClient:
 
         lab_account_id : typing.Optional[str]
 
+        patient_communication_override : typing.Optional[PatientCommunicationOverride]
+            Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -162,6 +167,7 @@ class RawTestkitClient:
                 "shipping_details": shipping_details,
                 "passthrough": passthrough,
                 "lab_account_id": lab_account_id,
+                "patient_communication_override": patient_communication_override,
             },
             headers={
                 "content-type": "application/json",
@@ -302,6 +308,7 @@ class AsyncRawTestkitClient:
         idempotency_error: typing.Optional[typing.Literal["no-cache"]] = None,
         passthrough: typing.Optional[str] = OMIT,
         lab_account_id: typing.Optional[str] = OMIT,
+        patient_communication_override: typing.Optional[PatientCommunicationOverride] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AsyncHttpResponse[PostOrderResponse]:
         """
@@ -323,6 +330,9 @@ class AsyncRawTestkitClient:
 
         lab_account_id : typing.Optional[str]
 
+        patient_communication_override : typing.Optional[PatientCommunicationOverride]
+            Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
+
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
 
@@ -340,6 +350,7 @@ class AsyncRawTestkitClient:
                 "shipping_details": shipping_details,
                 "passthrough": passthrough,
                 "lab_account_id": lab_account_id,
+                "patient_communication_override": patient_communication_override,
             },
             headers={
                 "content-type": "application/json",

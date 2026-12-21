@@ -5,6 +5,7 @@ import typing
 
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
+from .raw_result_patient_address import RawResultPatientAddress
 
 
 class MatchReviewPatient(UniversalBaseModel):
@@ -12,6 +13,9 @@ class MatchReviewPatient(UniversalBaseModel):
     last_name: typing.Optional[str] = None
     dob: typing.Optional[dt.datetime] = None
     gender: typing.Optional[str] = None
+    email: typing.Optional[str] = None
+    phone_number: typing.Optional[str] = None
+    address: typing.Optional[RawResultPatientAddress] = None
 
     if IS_PYDANTIC_V2:
         model_config: typing.ClassVar[pydantic.ConfigDict] = pydantic.ConfigDict(extra="allow", frozen=True)  # type: ignore # Pydantic v2

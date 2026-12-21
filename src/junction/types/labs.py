@@ -27,6 +27,7 @@ class Labs(enum.StrEnum):
     MY_UTI = "my_uti"
     CRL = "crl"
     MTL = "mtl"
+    SLOPES = "slopes"
     _UNKNOWN = "__LABS_UNKNOWN__"
     """
     This member is used for forward compatibility. If the value is not recognized by the enum, it will be stored here, and the raw value is accessible through `.value`.
@@ -55,6 +56,7 @@ class Labs(enum.StrEnum):
         my_uti: typing.Callable[[], T_Result],
         crl: typing.Callable[[], T_Result],
         mtl: typing.Callable[[], T_Result],
+        slopes: typing.Callable[[], T_Result],
         _unknown_member: typing.Callable[[str], T_Result],
     ) -> T_Result:
         if self is Labs.AYUMETRIX:
@@ -87,4 +89,6 @@ class Labs(enum.StrEnum):
             return crl()
         if self is Labs.MTL:
             return mtl()
+        if self is Labs.SLOPES:
+            return slopes()
         return _unknown_member(self._value_)

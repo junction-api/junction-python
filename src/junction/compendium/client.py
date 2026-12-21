@@ -146,6 +146,7 @@ class CompendiumClient:
         provider_ids: typing.Sequence[str],
         target_lab: CompendiumSearchLabs,
         per_provider_limit: typing.Optional[int] = OMIT,
+        lab_account_id: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SearchOrderableTestsResponse:
         """
@@ -157,6 +158,8 @@ class CompendiumClient:
             ℹ️ This enum is non-exhaustive.
 
         per_provider_limit : typing.Optional[int]
+
+        lab_account_id : typing.Optional[str]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -182,6 +185,7 @@ class CompendiumClient:
             provider_ids=provider_ids,
             target_lab=target_lab,
             per_provider_limit=per_provider_limit,
+            lab_account_id=lab_account_id,
             request_options=request_options,
         )
         return _response.data
@@ -334,6 +338,7 @@ class AsyncCompendiumClient:
         provider_ids: typing.Sequence[str],
         target_lab: CompendiumSearchLabs,
         per_provider_limit: typing.Optional[int] = OMIT,
+        lab_account_id: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> SearchOrderableTestsResponse:
         """
@@ -345,6 +350,8 @@ class AsyncCompendiumClient:
             ℹ️ This enum is non-exhaustive.
 
         per_provider_limit : typing.Optional[int]
+
+        lab_account_id : typing.Optional[str]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -378,6 +385,7 @@ class AsyncCompendiumClient:
             provider_ids=provider_ids,
             target_lab=target_lab,
             per_provider_limit=per_provider_limit,
+            lab_account_id=lab_account_id,
             request_options=request_options,
         )
         return _response.data

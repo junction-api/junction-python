@@ -17,7 +17,7 @@ class ClientFacingTestkitOrder(UniversalBaseModel):
 
     id: str = pydantic.Field()
     """
-    The Vital TestKit Order ID
+    The Junction TestKit Order ID
     """
 
     shipment: typing.Optional[ClientFacingShipment] = pydantic.Field(default=None)

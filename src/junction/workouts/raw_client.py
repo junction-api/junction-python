@@ -175,7 +175,7 @@ class RawWorkoutsClient:
         Parameters
         ----------
         workout_id : str
-            The Vital ID for the workout
+            The Junction ID for the workout
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -378,7 +378,7 @@ class AsyncRawWorkoutsClient:
         Parameters
         ----------
         workout_id : str
-            The Vital ID for the workout
+            The Junction ID for the workout
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.

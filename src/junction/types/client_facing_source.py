@@ -19,7 +19,7 @@ class ClientFacingSource(UniversalBaseModel):
 
     type: typing.Optional[str] = pydantic.Field(default=None)
     """
-    The type of the data source (app or device) by which the summary or the timeseries data were recorded. This defaults to `unknown` when Vital cannot extract or infer that information
+    The type of the data source (app or device) by which the summary or the timeseries data were recorded. This defaults to `unknown` when Junction cannot extract or infer that information
     """
 
     app_id: typing.Optional[str] = pydantic.Field(default=None)

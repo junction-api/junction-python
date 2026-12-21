@@ -9,19 +9,17 @@ from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 class ConnectionRecipe(UniversalBaseModel):
     user_id: str = pydantic.Field()
     """
-    Vital User ID. The user must be created ahead of the bulk import operation.
+    Junction User ID. The user must be created ahead of the bulk import operation.
     """
 
     access_token: str = pydantic.Field()
     """
-    * OAuth 2.0 providers (Fitbit, etc): The latest Access Token.
-    * OAuth 1.0 providers (Garmin): The Access Token.
+    The latest OAuth 2.0 Access Token, including for Garmin.
     """
 
     refresh_token: str = pydantic.Field()
     """
-    * OAuth 2.0 providers (Fitbit, etc): The latest Refresh Token.
-    * OAuth 1.0 providers (Garmin): The Token Secret.
+    The latest OAuth 2.0 Refresh Token, including for Garmin.
     """
 
     provider_id: str = pydantic.Field()
@@ -36,8 +34,7 @@ class ConnectionRecipe(UniversalBaseModel):
     """
     Access token expiry date, in terms of UNIX epoch seconds.
     
-    * OAuth 2.0 providers (Fitbit, etc): The latest expiry date on your record.
-    * OAuth 1.0 providers (Garmin): Use the constant value `2147483647`.
+    Use the latest expiry date on your record, including for Garmin.
     """
 
     oauth_scopes: typing.Optional[typing.List[str]] = pydantic.Field(default=None)
@@ -45,8 +42,7 @@ class ConnectionRecipe(UniversalBaseModel):
     OAuth scopes of the data provider. Specify `null` if you do not
     have any scopes on record.
     
-    * Fitbit: Has scopes
-    * Garmin: No scope
+    Specify the granted OAuth 2.0 scopes when available.
     """
 
     if IS_PYDANTIC_V2:

@@ -21,11 +21,18 @@ from ..types.client_facing_labs import ClientFacingLabs
 from ..types.client_facing_marker import ClientFacingMarker
 from ..types.client_facing_order import ClientFacingOrder
 from ..types.consent import Consent
+from ..types.create_file_url_response import CreateFileUrlResponse
 from ..types.create_unmatched_result_test_response import CreateUnmatchedResultTestResponse
 from ..types.estimate_order_set_pricing_response import EstimateOrderSetPricingResponse
+from ..types.get_lab_test_collection_instructions_response import GetLabTestCollectionInstructionsResponse
+from ..types.get_lab_test_version_history_response import GetLabTestVersionHistoryResponse
 from ..types.get_markers_response import GetMarkersResponse
+from ..types.get_order_clinical_report_response import GetOrderClinicalReportResponse
+from ..types.get_order_communications_response import GetOrderCommunicationsResponse
+from ..types.get_order_phlebotomy_appointment_cancellation_reasons_response import (
+    GetOrderPhlebotomyAppointmentCancellationReasonsResponse,
+)
 from ..types.get_orders_response import GetOrdersResponse
-from ..types.get_unmatched_result_response import GetUnmatchedResultResponse
 from ..types.get_unmatched_result_test_response import GetUnmatchedResultTestResponse
 from ..types.health_insurance_create_request import HealthInsuranceCreateRequest
 from ..types.interpretation import Interpretation
@@ -34,30 +41,40 @@ from ..types.lab_results_metadata import LabResultsMetadata
 from ..types.lab_results_raw import LabResultsRaw
 from ..types.lab_test_collection_method import LabTestCollectionMethod
 from ..types.lab_test_generation_method_filter import LabTestGenerationMethodFilter
+from ..types.lab_test_promotion import LabTestPromotion
+from ..types.lab_test_promotion_source import LabTestPromotionSource
 from ..types.lab_test_resources_response import LabTestResourcesResponse
 from ..types.lab_test_status import LabTestStatus
 from ..types.labs import Labs
+from ..types.list_unmatched_result_physicians_response import ListUnmatchedResultPhysiciansResponse
 from ..types.list_unmatched_result_response import ListUnmatchedResultResponse
 from ..types.list_unmatched_result_test_cases_response import ListUnmatchedResultTestCasesResponse
+from ..types.list_unmatched_result_updates_response import ListUnmatchedResultUpdatesResponse
 from ..types.match_decision_code import MatchDecisionCode
 from ..types.match_review_status_filter import MatchReviewStatusFilter
 from ..types.order_activation_type import OrderActivationType
+from ..types.order_communication_type import OrderCommunicationType
 from ..types.order_low_level_status import OrderLowLevelStatus
+from ..types.order_set_parameters import OrderSetParameters
 from ..types.order_set_request import OrderSetRequest
 from ..types.order_status import OrderStatus
 from ..types.order_tracking import OrderTracking
 from ..types.patient_address import PatientAddress
 from ..types.patient_address_with_validation import PatientAddressWithValidation
+from ..types.patient_communication_override import PatientCommunicationOverride
 from ..types.patient_details_with_validation import PatientDetailsWithValidation
+from ..types.phlebotomy_appointment_cancellation_reason_code import PhlebotomyAppointmentCancellationReasonCode
 from ..types.physician_create_request import PhysicianCreateRequest
 from ..types.post_order_response import PostOrderResponse
 from ..types.psc_info import PscInfo
+from ..types.resolve_lab_test_template_response import ResolveLabTestTemplateResponse
 from ..types.result_status import ResultStatus
 from ..types.simulation_flags import SimulationFlags
 from ..types.unmatched_result import UnmatchedResult
 from ..types.unmatched_result_resolution_action import UnmatchedResultResolutionAction
 from ..types.unmatched_result_test_case import UnmatchedResultTestCase
 from ..types.unmatched_result_test_order_source import UnmatchedResultTestOrderSource
+from ..types.unmatched_result_update_status import UnmatchedResultUpdateStatus
 from ..types.us_address import UsAddress
 from ..types.validate_icd_codes_response import ValidateIcdCodesResponse
 from .raw_client import AsyncRawLabTestsClient, RawLabTestsClient
@@ -67,6 +84,7 @@ from .types.get_orders_lab_tests_request_order_direction import GetOrdersLabTest
 from .types.get_orders_lab_tests_request_order_key import GetOrdersLabTestsRequestOrderKey
 from .types.get_paginated_lab_tests_request_order_direction import GetPaginatedLabTestsRequestOrderDirection
 from .types.get_paginated_lab_tests_request_order_key import GetPaginatedLabTestsRequestOrderKey
+from .types.get_paginated_lab_tests_request_visibility import GetPaginatedLabTestsRequestVisibility
 
 # this is used as the default value for optional parameters
 OMIT = typing.cast(typing.Any, ...)
@@ -107,7 +125,7 @@ class LabTestsClient:
         Parameters
         ----------
         generation_method : typing.Optional[LabTestGenerationMethodFilter]
-            Filter on whether auto-generated lab tests created by Vital, manually created lab tests, or all lab tests should be returned.
+            Filter on whether auto-generated lab tests created by Junction, manually created lab tests, or all lab tests should be returned.
 
         lab_slug : typing.Optional[str]
             Filter by the slug of the lab for these lab tests.
@@ -253,6 +271,7 @@ class LabTestsClient:
         self,
         lab_test_id: str,
         *,
+        version: typing.Optional[int] = None,
         lab_account_id: typing.Optional[str] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ClientFacingLabTest:
@@ -262,6 +281,9 @@ class LabTestsClient:
         Parameters
         ----------
         lab_test_id : str
+
+        version : typing.Optional[int]
+            Immutable marker-set version. Omit to read the latest version.
 
         lab_account_id : typing.Optional[str]
             The lab account ID. This lab account is used to determine the availability of markers and lab tests.
@@ -283,11 +305,12 @@ class LabTestsClient:
         )
         client.lab_tests.get_by_id(
             lab_test_id="lab_test_id",
+            version=1,
             lab_account_id="lab_account_id",
         )
         """
         _response = self._raw_client.get_by_id(
-            lab_test_id, lab_account_id=lab_account_id, request_options=request_options
+            lab_test_id, version=version, lab_account_id=lab_account_id, request_options=request_options
         )
         return _response.data
 
@@ -297,6 +320,9 @@ class LabTestsClient:
         *,
         name: typing.Optional[str] = OMIT,
         active: typing.Optional[bool] = OMIT,
+        lab_account_id: typing.Optional[str] = OMIT,
+        marker_ids: typing.Optional[typing.Sequence[int]] = OMIT,
+        provider_ids: typing.Optional[typing.Sequence[str]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ClientFacingLabTest:
         """
@@ -307,6 +333,14 @@ class LabTestsClient:
         name : typing.Optional[str]
 
         active : typing.Optional[bool]
+
+        lab_account_id : typing.Optional[str]
+
+        marker_ids : typing.Optional[typing.Sequence[int]]
+            Complete marker membership for the panel. A changed set creates the new default version used by all subsequent orders.
+
+        provider_ids : typing.Optional[typing.Sequence[str]]
+            Complete provider-code membership for the panel. A changed set creates the new default version used by all subsequent orders.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -328,7 +362,13 @@ class LabTestsClient:
         )
         """
         _response = self._raw_client.update_lab_test(
-            lab_test_id, name=name, active=active, request_options=request_options
+            lab_test_id,
+            name=name,
+            active=active,
+            lab_account_id=lab_account_id,
+            marker_ids=marker_ids,
+            provider_ids=provider_ids,
+            request_options=request_options,
         )
         return _response.data
 
@@ -340,6 +380,7 @@ class LabTestsClient:
         name: typing.Optional[str] = None,
         a_la_carte_enabled: typing.Optional[bool] = None,
         include_pricing: typing.Optional[bool] = None,
+        pricing: typing.Optional[typing.Literal["platform"]] = None,
         lab_account_id: typing.Optional[str] = None,
         page: typing.Optional[int] = None,
         size: typing.Optional[int] = None,
@@ -351,7 +392,7 @@ class LabTestsClient:
         Parameters
         ----------
         lab_id : typing.Optional[typing.Union[int, typing.Sequence[int]]]
-            The identifier Vital assigned to a lab partner.
+            The identifier Junction assigned to a lab partner.
 
         lab_slug : typing.Optional[str]
             The slug of the lab for these markers. If both lab_id and lab_slug are provided, lab_slug will be used.
@@ -362,6 +403,8 @@ class LabTestsClient:
         a_la_carte_enabled : typing.Optional[bool]
 
         include_pricing : typing.Optional[bool]
+
+        pricing : typing.Optional[typing.Literal["platform"]]
 
         lab_account_id : typing.Optional[str]
             The lab account ID. This lab account is used to determine the availability of markers and lab tests.
@@ -402,6 +445,7 @@ class LabTestsClient:
             name=name,
             a_la_carte_enabled=a_la_carte_enabled,
             include_pricing=include_pricing,
+            pricing=pricing,
             lab_account_id=lab_account_id,
             page=page,
             size=size,
@@ -417,6 +461,7 @@ class LabTestsClient:
         lab_test_ids: typing.Optional[typing.Sequence[str]] = OMIT,
         add_on: typing.Optional[AddOnOrder] = OMIT,
         lab_account_id: typing.Optional[str] = OMIT,
+        parameters: typing.Optional[OrderSetParameters] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> GetMarkersResponse:
         """
@@ -431,6 +476,8 @@ class LabTestsClient:
         add_on : typing.Optional[AddOnOrder]
 
         lab_account_id : typing.Optional[str]
+
+        parameters : typing.Optional[OrderSetParameters]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -458,6 +505,7 @@ class LabTestsClient:
             lab_test_ids=lab_test_ids,
             add_on=add_on,
             lab_account_id=lab_account_id,
+            parameters=parameters,
             request_options=request_options,
         )
         return _response.data
@@ -466,6 +514,7 @@ class LabTestsClient:
         self,
         lab_test_id: str,
         *,
+        version: typing.Optional[int] = None,
         lab_account_id: typing.Optional[str] = None,
         page: typing.Optional[int] = None,
         size: typing.Optional[int] = None,
@@ -477,6 +526,9 @@ class LabTestsClient:
         Parameters
         ----------
         lab_test_id : str
+
+        version : typing.Optional[int]
+            Immutable marker-set version. Omit to read the latest version.
 
         lab_account_id : typing.Optional[str]
             The lab account ID. This lab account is used to determine the availability of markers and lab tests.
@@ -502,13 +554,19 @@ class LabTestsClient:
         )
         client.lab_tests.get_markers_for_lab_test(
             lab_test_id="lab_test_id",
+            version=1,
             lab_account_id="lab_account_id",
             page=1,
             size=1,
         )
         """
         _response = self._raw_client.get_markers_for_lab_test(
-            lab_test_id, lab_account_id=lab_account_id, page=page, size=size, request_options=request_options
+            lab_test_id,
+            version=version,
+            lab_account_id=lab_account_id,
+            page=page,
+            size=size,
+            request_options=request_options,
         )
         return _response.data
 
@@ -584,6 +642,116 @@ class LabTestsClient:
         _response = self._raw_client.get_labs(request_options=request_options)
         return _response.data
 
+    def get_version_history(
+        self,
+        lab_test_id: str,
+        *,
+        next_cursor: typing.Optional[str] = None,
+        size: typing.Optional[int] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> GetLabTestVersionHistoryResponse:
+        """
+        List immutable marker-set versions under the established lab-tests resource.
+
+        Parameters
+        ----------
+        lab_test_id : str
+
+        next_cursor : typing.Optional[str]
+
+        size : typing.Optional[int]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetLabTestVersionHistoryResponse
+            Successful Response
+
+        Examples
+        --------
+        from junction import Junction
+
+        client = Junction(
+            api_key="YOUR_API_KEY",
+        )
+        client.lab_tests.get_version_history(
+            lab_test_id="lab_test_id",
+            next_cursor="next_cursor",
+            size=1,
+        )
+        """
+        _response = self._raw_client.get_version_history(
+            lab_test_id, next_cursor=next_cursor, size=size, request_options=request_options
+        )
+        return _response.data
+
+    def list_promotions(
+        self,
+        *,
+        source_sandbox_lab_test_ids: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> typing.List[LabTestPromotion]:
+        """
+        Parameters
+        ----------
+        source_sandbox_lab_test_ids : typing.Optional[typing.Union[str, typing.Sequence[str]]]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        typing.List[LabTestPromotion]
+            Successful Response
+
+        Examples
+        --------
+        from junction import Junction
+
+        client = Junction(
+            api_key="YOUR_API_KEY",
+        )
+        client.lab_tests.list_promotions(
+            source_sandbox_lab_test_ids=["source_sandbox_lab_test_ids"],
+        )
+        """
+        _response = self._raw_client.list_promotions(
+            source_sandbox_lab_test_ids=source_sandbox_lab_test_ids, request_options=request_options
+        )
+        return _response.data
+
+    def resolve_org_template_lab_test(
+        self, template_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> ResolveLabTestTemplateResponse:
+        """
+        Parameters
+        ----------
+        template_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ResolveLabTestTemplateResponse
+            Successful Response
+
+        Examples
+        --------
+        from junction import Junction
+
+        client = Junction(
+            api_key="YOUR_API_KEY",
+        )
+        client.lab_tests.resolve_org_template_lab_test(
+            template_id="template_id",
+        )
+        """
+        _response = self._raw_client.resolve_org_template_lab_test(template_id, request_options=request_options)
+        return _response.data
+
     def estimate_order_set_pricing(
         self,
         *,
@@ -642,7 +810,9 @@ class LabTestsClient:
         lab_test_limit: typing.Optional[int] = None,
         next_cursor: typing.Optional[str] = None,
         include_pricing: typing.Optional[bool] = None,
+        pricing: typing.Optional[typing.Literal["platform"]] = None,
         lab_account_id: typing.Optional[str] = None,
+        visibility: typing.Optional[GetPaginatedLabTestsRequestVisibility] = None,
         generation_method: typing.Optional[LabTestGenerationMethodFilter] = None,
         lab_slug: typing.Optional[str] = None,
         collection_method: typing.Optional[LabTestCollectionMethod] = None,
@@ -666,11 +836,15 @@ class LabTestsClient:
 
         include_pricing : typing.Optional[bool]
 
+        pricing : typing.Optional[typing.Literal["platform"]]
+
         lab_account_id : typing.Optional[str]
             The lab account ID. This lab account is used to determine the availability of markers and lab tests.
 
+        visibility : typing.Optional[GetPaginatedLabTestsRequestVisibility]
+
         generation_method : typing.Optional[LabTestGenerationMethodFilter]
-            Filter on whether auto-generated lab tests created by Vital, manually created lab tests, or all lab tests should be returned.
+            Filter on whether auto-generated lab tests created by Junction, manually created lab tests, or all lab tests should be returned.
 
         lab_slug : typing.Optional[str]
             Filter by the slug of the lab for these lab tests.
@@ -713,6 +887,7 @@ class LabTestsClient:
         from junction.lab_tests import (
             GetPaginatedLabTestsRequestOrderDirection,
             GetPaginatedLabTestsRequestOrderKey,
+            GetPaginatedLabTestsRequestVisibility,
         )
 
         client = Junction(
@@ -723,6 +898,7 @@ class LabTestsClient:
             next_cursor="next_cursor",
             include_pricing=True,
             lab_account_id="lab_account_id",
+            visibility=GetPaginatedLabTestsRequestVisibility.TEAM,
             generation_method=LabTestGenerationMethodFilter.AUTO,
             lab_slug="lab_slug",
             collection_method=LabTestCollectionMethod.TESTKIT,
@@ -738,7 +914,9 @@ class LabTestsClient:
             lab_test_limit=lab_test_limit,
             next_cursor=next_cursor,
             include_pricing=include_pricing,
+            pricing=pricing,
             lab_account_id=lab_account_id,
+            visibility=visibility,
             generation_method=generation_method,
             lab_slug=lab_slug,
             collection_method=collection_method,
@@ -752,10 +930,47 @@ class LabTestsClient:
         )
         return _response.data
 
+    def get_lab_test_collection_instructions(
+        self, lab_test_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> GetLabTestCollectionInstructionsResponse:
+        """
+        Get the tube count for an at-home phlebotomy lab test.
+
+        Requires enable_approxdraw. Labcorp reuses a saved count or refreshes it with an eligible
+        account. Other labs may also generate and store a collection-instructions PDF.
+
+        Parameters
+        ----------
+        lab_test_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetLabTestCollectionInstructionsResponse
+            Successful Response
+
+        Examples
+        --------
+        from junction import Junction
+
+        client = Junction(
+            api_key="YOUR_API_KEY",
+        )
+        client.lab_tests.get_lab_test_collection_instructions(
+            lab_test_id="lab_test_id",
+        )
+        """
+        _response = self._raw_client.get_lab_test_collection_instructions(lab_test_id, request_options=request_options)
+        return _response.data
+
     def get_lab_test_collection_instruction_pdf(
         self, lab_test_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.Iterator[bytes]:
         """
+        GET collection instructions for a lab test. Deprecated: use `POST /v3/lab_test/{lab_test_id}/create_collection_instruction_url`.
+
         Parameters
         ----------
         lab_test_id : str
@@ -784,6 +999,70 @@ class LabTestsClient:
         ) as r:
             yield from r.data
 
+    def create_lab_test_collection_instruction_url(
+        self, lab_test_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> CreateFileUrlResponse:
+        """
+        Create a short-lived download URL for a lab test's collection instructions PDF.
+
+        Parameters
+        ----------
+        lab_test_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreateFileUrlResponse
+            Successful Response
+
+        Examples
+        --------
+        from junction import Junction
+
+        client = Junction(
+            api_key="YOUR_API_KEY",
+        )
+        client.lab_tests.create_lab_test_collection_instruction_url(
+            lab_test_id="lab_test_id",
+        )
+        """
+        _response = self._raw_client.create_lab_test_collection_instruction_url(
+            lab_test_id, request_options=request_options
+        )
+        return _response.data
+
+    def get_promotion_source(
+        self, lab_test_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> LabTestPromotionSource:
+        """
+        Parameters
+        ----------
+        lab_test_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        LabTestPromotionSource
+            Successful Response
+
+        Examples
+        --------
+        from junction import Junction
+
+        client = Junction(
+            api_key="YOUR_API_KEY",
+        )
+        client.lab_tests.get_promotion_source(
+            lab_test_id="lab_test_id",
+        )
+        """
+        _response = self._raw_client.get_promotion_source(lab_test_id, request_options=request_options)
+        return _response.data
+
     def get_orders(
         self,
         *,
@@ -807,6 +1086,9 @@ class LabTestsClient:
         patient_name: typing.Optional[str] = None,
         shipping_recipient_name: typing.Optional[str] = None,
         order_ids: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
+        lab_ids: typing.Optional[typing.Union[int, typing.Sequence[int]]] = None,
+        lab_account_id: typing.Optional[str] = None,
+        lab_test_ids: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
         order_transaction_id: typing.Optional[str] = None,
         page: typing.Optional[int] = None,
         size: typing.Optional[int] = None,
@@ -864,6 +1146,15 @@ class LabTestsClient:
 
         order_ids : typing.Optional[typing.Union[str, typing.Sequence[str]]]
             Filter by order ids.
+
+        lab_ids : typing.Optional[typing.Union[int, typing.Sequence[int]]]
+            Filter by lab partner IDs.
+
+        lab_account_id : typing.Optional[str]
+            Filter by lab account ID.
+
+        lab_test_ids : typing.Optional[typing.Union[str, typing.Sequence[str]]]
+            Filter by lab test IDs.
 
         order_transaction_id : typing.Optional[str]
             Filter by order transaction ID
@@ -924,6 +1215,9 @@ class LabTestsClient:
             patient_name="patient_name",
             shipping_recipient_name="shipping_recipient_name",
             order_ids=["order_ids"],
+            lab_ids=[1],
+            lab_account_id="lab_account_id",
+            lab_test_ids=["lab_test_ids"],
             order_transaction_id="order_transaction_id",
             page=1,
             size=1,
@@ -946,6 +1240,9 @@ class LabTestsClient:
             patient_name=patient_name,
             shipping_recipient_name=shipping_recipient_name,
             order_ids=order_ids,
+            lab_ids=lab_ids,
+            lab_account_id=lab_account_id,
+            lab_test_ids=lab_test_ids,
             order_transaction_id=order_transaction_id,
             page=page,
             size=size,
@@ -1198,7 +1495,8 @@ class LabTestsClient:
         self,
         order_id: str,
         *,
-        cancellation_reason_id: str,
+        cancellation_reason: typing.Optional[PhlebotomyAppointmentCancellationReasonCode] = OMIT,
+        cancellation_reason_id: typing.Optional[str] = OMIT,
         notes: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ClientFacingAppointment:
@@ -1210,7 +1508,11 @@ class LabTestsClient:
         order_id : str
             Your Order ID.
 
-        cancellation_reason_id : str
+        cancellation_reason : typing.Optional[PhlebotomyAppointmentCancellationReasonCode]
+            Why the appointment is being cancelled: a `code` from the order's cancellation reasons. Unrelated to the `cancellation_reason` of a cancelled appointment event, which has its own values. ℹ️ This enum is non-exhaustive.
+
+        cancellation_reason_id : typing.Optional[str]
+            Deprecated. Use `cancellation_reason` instead. Mutually exclusive with `cancellation_reason`.
 
         notes : typing.Optional[str]
 
@@ -1231,11 +1533,14 @@ class LabTestsClient:
         )
         client.lab_tests.cancel_phlebotomy_appointment(
             order_id="order_id",
-            cancellation_reason_id="cancellation_reason_id",
         )
         """
         _response = self._raw_client.cancel_phlebotomy_appointment(
-            order_id, cancellation_reason_id=cancellation_reason_id, notes=notes, request_options=request_options
+            order_id,
+            cancellation_reason=cancellation_reason,
+            cancellation_reason_id=cancellation_reason_id,
+            notes=notes,
+            request_options=request_options,
         )
         return _response.data
 
@@ -1243,7 +1548,9 @@ class LabTestsClient:
         self, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.List[ClientFacingAppointmentCancellationReason]:
         """
-        Get the list of reasons for cancelling an at-home phlebotomy appointment.
+        Get the list of reasons for cancelling an at-home phlebotomy appointment booked with GetLabs.
+
+        Use the order's cancellation reasons instead, which are the ones its appointment accepts.
 
         Parameters
         ----------
@@ -1265,6 +1572,39 @@ class LabTestsClient:
         client.lab_tests.get_phlebotomy_appointment_cancellation_reason()
         """
         _response = self._raw_client.get_phlebotomy_appointment_cancellation_reason(request_options=request_options)
+        return _response.data
+
+    def get_phlebotomy_cancellation_reasons(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> GetOrderPhlebotomyAppointmentCancellationReasonsResponse:
+        """
+        Get the reasons accepted when cancelling the order's at-home phlebotomy appointment.
+
+        Parameters
+        ----------
+        order_id : str
+            Your Order ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetOrderPhlebotomyAppointmentCancellationReasonsResponse
+            Successful Response
+
+        Examples
+        --------
+        from junction import Junction
+
+        client = Junction(
+            api_key="YOUR_API_KEY",
+        )
+        client.lab_tests.get_phlebotomy_cancellation_reasons(
+            order_id="order_id",
+        )
+        """
+        _response = self._raw_client.get_phlebotomy_cancellation_reasons(order_id, request_options=request_options)
         return _response.data
 
     def get_phlebotomy_appointment(
@@ -1482,7 +1822,7 @@ class LabTestsClient:
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.Iterator[bytes]:
         """
-        This endpoint returns the lab results for the order.
+        This endpoint returns the lab results for the order. Deprecated: use `POST /v3/order/{order_id}/create_result_url`.
 
         Parameters
         ----------
@@ -1509,6 +1849,38 @@ class LabTestsClient:
         """
         with self._raw_client.get_result_pdf(order_id, request_options=request_options) as r:
             yield from r.data
+
+    def create_result_url(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> CreateFileUrlResponse:
+        """
+        Create a short-lived download URL for the order's result PDF.
+
+        Parameters
+        ----------
+        order_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreateFileUrlResponse
+            Successful Response
+
+        Examples
+        --------
+        from junction import Junction
+
+        client = Junction(
+            api_key="YOUR_API_KEY",
+        )
+        client.lab_tests.create_result_url(
+            order_id="order_id",
+        )
+        """
+        _response = self._raw_client.create_result_url(order_id, request_options=request_options)
+        return _response.data
 
     def get_result_metadata(
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
@@ -1575,6 +1947,41 @@ class LabTestsClient:
         _response = self._raw_client.get_result_raw(order_id, request_options=request_options)
         return _response.data
 
+    def get_clinical_report(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> GetOrderClinicalReportResponse:
+        """
+        Return the current released Labcorp clinical report, including preliminary reports.
+
+        The saved report preserves the lab's specimen, test, observation, and note
+        structure. Lab times retain their source precision and have no inferred timezone.
+
+        Parameters
+        ----------
+        order_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetOrderClinicalReportResponse
+            Successful Response
+
+        Examples
+        --------
+        from junction import Junction
+
+        client = Junction(
+            api_key="YOUR_API_KEY",
+        )
+        client.lab_tests.get_clinical_report(
+            order_id="order_id",
+        )
+        """
+        _response = self._raw_client.get_clinical_report(order_id, request_options=request_options)
+        return _response.data
+
     def get_labels_pdf(
         self,
         order_id: str,
@@ -1584,7 +1991,7 @@ class LabTestsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.Iterator[bytes]:
         """
-        This endpoint returns the printed labels for the order.
+        This endpoint returns the printed labels for the order. Deprecated: use `POST /v3/order/{order_id}/create_labels_url`.
 
         Parameters
         ----------
@@ -1628,6 +2035,60 @@ class LabTestsClient:
         ) as r:
             yield from r.data
 
+    def create_order_labels_url(
+        self,
+        order_id: str,
+        *,
+        collection_date: dt.datetime,
+        number_of_labels: typing.Optional[int] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> CreateFileUrlResponse:
+        """
+        Create a short-lived download URL for the order's printed labels PDF.
+
+        Parameters
+        ----------
+        order_id : str
+
+        collection_date : dt.datetime
+            Collection date
+
+        number_of_labels : typing.Optional[int]
+            Number of labels to generate
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreateFileUrlResponse
+            Successful Response
+
+        Examples
+        --------
+        import datetime
+
+        from junction import Junction
+
+        client = Junction(
+            api_key="YOUR_API_KEY",
+        )
+        client.lab_tests.create_order_labels_url(
+            order_id="order_id",
+            number_of_labels=1,
+            collection_date=datetime.datetime.fromisoformat(
+                "2024-01-15 09:30:00+00:00",
+            ),
+        )
+        """
+        _response = self._raw_client.create_order_labels_url(
+            order_id,
+            collection_date=collection_date,
+            number_of_labels=number_of_labels,
+            request_options=request_options,
+        )
+        return _response.data
+
     def get_psc_appointment_availability(
         self,
         *,
@@ -1637,6 +2098,7 @@ class LabTestsClient:
         zip_code: typing.Optional[str] = None,
         radius: typing.Optional[AllowedRadius] = None,
         allow_stale: typing.Optional[bool] = None,
+        order_id: typing.Optional[str] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AppointmentAvailabilitySlots:
         """
@@ -1658,7 +2120,10 @@ class LabTestsClient:
             Radius in which to search in miles
 
         allow_stale : typing.Optional[bool]
-            If true, allows cached availability data to be returned.
+            Defaults to cached availability when supported, otherwise live availability. Set to false to require fresh availability.
+
+        order_id : typing.Optional[str]
+            Order the slots are for. Pass it for paid checkout orders or when searching to reschedule. A live appointment limits availability to its network; otherwise a paid checkout order's quote limits the eligible networks, since booking refuses sites outside them.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -1682,6 +2147,7 @@ class LabTestsClient:
             zip_code="zip_code",
             radius=AllowedRadius.TEN,
             allow_stale=True,
+            order_id="order_id",
         )
         """
         _response = self._raw_client.get_psc_appointment_availability(
@@ -1691,6 +2157,7 @@ class LabTestsClient:
             zip_code=zip_code,
             radius=radius,
             allow_stale=allow_stale,
+            order_id=order_id,
             request_options=request_options,
         )
         return _response.data
@@ -1717,7 +2184,7 @@ class LabTestsClient:
         booking_key : str
 
         idempotency_key : typing.Optional[str]
-            [!] This feature (Idempotency Key) is under closed beta. Idempotency Key support for booking PSC appointment.
+            Idempotency key for booking a PSC appointment.
 
         idempotency_error : typing.Optional[typing.Literal["no-cache"]]
             If `no-cache`, applies idempotency only to successful outcomes.
@@ -1944,11 +2411,64 @@ class LabTestsClient:
         _response = self._raw_client.get_order_tracking(order_id, request_options=request_options)
         return _response.data
 
+    def get_order_communications(
+        self,
+        order_id: str,
+        *,
+        channel: typing.Optional[OrderCommunicationType] = None,
+        limit: typing.Optional[int] = None,
+        next_cursor: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> GetOrderCommunicationsResponse:
+        """
+        List the email and SMS messages Junction sent for an order, newest first, with each message's latest delivery status.
+
+        Parameters
+        ----------
+        order_id : str
+            Your Order ID.
+
+        channel : typing.Optional[OrderCommunicationType]
+            Return only messages on this channel.
+
+        limit : typing.Optional[int]
+            The maximum number of messages to return.
+
+        next_cursor : typing.Optional[str]
+            The cursor for fetching the next page, or `null` to fetch the first page.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetOrderCommunicationsResponse
+            Successful Response
+
+        Examples
+        --------
+        from junction import Junction, OrderCommunicationType
+
+        client = Junction(
+            api_key="YOUR_API_KEY",
+        )
+        client.lab_tests.get_order_communications(
+            order_id="order_id",
+            channel=OrderCommunicationType.SMS,
+            limit=1,
+            next_cursor="next_cursor",
+        )
+        """
+        _response = self._raw_client.get_order_communications(
+            order_id, channel=channel, limit=limit, next_cursor=next_cursor, request_options=request_options
+        )
+        return _response.data
+
     def get_order_collection_instruction_pdf(
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.Iterator[bytes]:
         """
-        GET collection instructions for an order
+        GET collection instructions for an order. Deprecated: use `POST /v3/order/{order_id}/create_collection_instruction_url`.
 
         Parameters
         ----------
@@ -1977,11 +2497,44 @@ class LabTestsClient:
         with self._raw_client.get_order_collection_instruction_pdf(order_id, request_options=request_options) as r:
             yield from r.data
 
+    def create_order_collection_instruction_url(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> CreateFileUrlResponse:
+        """
+        Create a short-lived download URL for an order's collection instructions PDF.
+
+        Parameters
+        ----------
+        order_id : str
+            Your Order ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreateFileUrlResponse
+            Successful Response
+
+        Examples
+        --------
+        from junction import Junction
+
+        client = Junction(
+            api_key="YOUR_API_KEY",
+        )
+        client.lab_tests.create_order_collection_instruction_url(
+            order_id="order_id",
+        )
+        """
+        _response = self._raw_client.create_order_collection_instruction_url(order_id, request_options=request_options)
+        return _response.data
+
     def get_order_requistion_pdf(
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.Iterator[bytes]:
         """
-        GET requisition pdf for an order
+        GET requisition pdf for an order. Deprecated: use `POST /v3/order/{order_id}/create_requisition_url`.
 
         Parameters
         ----------
@@ -2010,11 +2563,44 @@ class LabTestsClient:
         with self._raw_client.get_order_requistion_pdf(order_id, request_options=request_options) as r:
             yield from r.data
 
+    def create_order_requisition_url(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> CreateFileUrlResponse:
+        """
+        Create a short-lived download URL for an order's requisition PDF.
+
+        Parameters
+        ----------
+        order_id : str
+            Your Order ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreateFileUrlResponse
+            Successful Response
+
+        Examples
+        --------
+        from junction import Junction
+
+        client = Junction(
+            api_key="YOUR_API_KEY",
+        )
+        client.lab_tests.create_order_requisition_url(
+            order_id="order_id",
+        )
+        """
+        _response = self._raw_client.create_order_requisition_url(order_id, request_options=request_options)
+        return _response.data
+
     def get_order_abn_pdf(
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.Iterator[bytes]:
         """
-        GET ABN pdf for an order
+        GET ABN pdf for an order. Deprecated: use `POST /v3/order/{order_id}/create_abn_url`.
 
         Parameters
         ----------
@@ -2042,6 +2628,39 @@ class LabTestsClient:
         """
         with self._raw_client.get_order_abn_pdf(order_id, request_options=request_options) as r:
             yield from r.data
+
+    def create_order_abn_url(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> CreateFileUrlResponse:
+        """
+        Create a short-lived download URL for an order's ABN PDF.
+
+        Parameters
+        ----------
+        order_id : str
+            Your Order ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreateFileUrlResponse
+            Successful Response
+
+        Examples
+        --------
+        from junction import Junction
+
+        client = Junction(
+            api_key="YOUR_API_KEY",
+        )
+        client.lab_tests.create_order_abn_url(
+            order_id="order_id",
+        )
+        """
+        _response = self._raw_client.create_order_abn_url(order_id, request_options=request_options)
+        return _response.data
 
     def get_order(self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None) -> ClientFacingOrder:
         """
@@ -2145,6 +2764,7 @@ class LabTestsClient:
         aoe_answers: typing.Optional[typing.Sequence[AoEAnswer]] = OMIT,
         passthrough: typing.Optional[str] = OMIT,
         clinical_notes: typing.Optional[str] = OMIT,
+        patient_communication_override: typing.Optional[PatientCommunicationOverride] = OMIT,
         lab_account_id: typing.Optional[str] = OMIT,
         creator_member_id: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
@@ -2191,6 +2811,9 @@ class LabTestsClient:
         passthrough : typing.Optional[str]
 
         clinical_notes : typing.Optional[str]
+
+        patient_communication_override : typing.Optional[PatientCommunicationOverride]
+            Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
 
         lab_account_id : typing.Optional[str]
 
@@ -2254,6 +2877,7 @@ class LabTestsClient:
             aoe_answers=aoe_answers,
             passthrough=passthrough,
             clinical_notes=clinical_notes,
+            patient_communication_override=patient_communication_override,
             lab_account_id=lab_account_id,
             creator_member_id=creator_member_id,
             request_options=request_options,
@@ -2272,6 +2896,7 @@ class LabTestsClient:
         sample_id: str,
         physician: typing.Optional[PhysicianCreateRequest] = OMIT,
         lab_account_id: typing.Optional[str] = OMIT,
+        patient_communication_override: typing.Optional[PatientCommunicationOverride] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> PostOrderResponse:
         """
@@ -2296,6 +2921,9 @@ class LabTestsClient:
         physician : typing.Optional[PhysicianCreateRequest]
 
         lab_account_id : typing.Optional[str]
+
+        patient_communication_override : typing.Optional[PatientCommunicationOverride]
+            Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -2354,6 +2982,7 @@ class LabTestsClient:
             sample_id=sample_id,
             physician=physician,
             lab_account_id=lab_account_id,
+            patient_communication_override=patient_communication_override,
             request_options=request_options,
         )
         return _response.data
@@ -2472,6 +3101,46 @@ class LabTestsClient:
         """
         _response = self._raw_client.update_on_site_collection_order_draw_completed(
             order_id, request_options=request_options
+        )
+        return _response.data
+
+    def list_unmatched_result_physicians(
+        self,
+        *,
+        limit: typing.Optional[int] = None,
+        next_cursor: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ListUnmatchedResultPhysiciansResponse:
+        """
+        Parameters
+        ----------
+        limit : typing.Optional[int]
+
+        next_cursor : typing.Optional[str]
+            The cursor for fetching the next page, or `null` to fetch the first page.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListUnmatchedResultPhysiciansResponse
+            Successful Response
+
+        Examples
+        --------
+        from junction import Junction
+
+        client = Junction(
+            api_key="YOUR_API_KEY",
+        )
+        client.lab_tests.list_unmatched_result_physicians(
+            limit=1,
+            next_cursor="next_cursor",
+        )
+        """
+        _response = self._raw_client.list_unmatched_result_physicians(
+            limit=limit, next_cursor=next_cursor, request_options=request_options
         )
         return _response.data
 
@@ -2616,6 +3285,11 @@ class LabTestsClient:
         created_at_start: typing.Optional[str] = None,
         created_at_end: typing.Optional[str] = None,
         search_input: typing.Optional[str] = None,
+        critical_only: typing.Optional[bool] = None,
+        physician_npi: typing.Optional[str] = None,
+        physician_npis: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
+        exclude_physician_npis: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
+        lab_account_id: typing.Optional[str] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ListUnmatchedResultResponse:
         """
@@ -2633,7 +3307,7 @@ class LabTestsClient:
             Filter by lab slug (e.g. `labcorp`, `quest`).
 
         status : typing.Optional[MatchReviewStatusFilter]
-            Filter by review status. `pending_customer_review` returns items awaiting your action; `pending_ops_review` returns items you have escalated for review.
+            Filter by review status. `pending_customer_review` returns items awaiting your action; `pending_customer_review:in_progress` returns items your team is working on; `pending_ops_review` returns items you have escalated for review.
 
         created_at_start : typing.Optional[str]
             Filter by result receipt date on or after this date (UTC, inclusive, YYYY-MM-DD).
@@ -2642,7 +3316,22 @@ class LabTestsClient:
             Filter by result receipt date on or before this date (UTC, inclusive, YYYY-MM-DD).
 
         search_input : typing.Optional[str]
-            Search by patient first name, last name, or date of birth (e.g. `Alice`, `Smith`, or `1990-01-15`).
+            Search by patient first name, last name, or date of birth (e.g. `Alice`, `Smith`, or `1990-01-15`), or by the raw result ID, order ID, or Junction user ID.
+
+        critical_only : typing.Optional[bool]
+            Return only critical unmatched results.
+
+        physician_npi : typing.Optional[str]
+            Filter by the NPI of the ordering physician reported by the lab on the result.
+
+        physician_npis : typing.Optional[typing.Union[str, typing.Sequence[str]]]
+            Filter by several lab-reported ordering physician NPIs; a result matches any of them. Repeat the parameter for each NPI.
+
+        exclude_physician_npis : typing.Optional[typing.Union[str, typing.Sequence[str]]]
+            Exclude results whose lab-reported ordering physician NPI is listed. Repeat the parameter for each NPI. Results without a reported physician are kept.
+
+        lab_account_id : typing.Optional[str]
+            Filter by the lab account reported on the result.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -2668,6 +3357,11 @@ class LabTestsClient:
             created_at_start="created_at_start",
             created_at_end="created_at_end",
             search_input="search_input",
+            critical_only=True,
+            physician_npi="physician_npi",
+            physician_npis=["physician_npis"],
+            exclude_physician_npis=["exclude_physician_npis"],
+            lab_account_id="lab_account_id",
         )
         """
         _response = self._raw_client.list_unmatched_results(
@@ -2679,13 +3373,18 @@ class LabTestsClient:
             created_at_start=created_at_start,
             created_at_end=created_at_end,
             search_input=search_input,
+            critical_only=critical_only,
+            physician_npi=physician_npi,
+            physician_npis=physician_npis,
+            exclude_physician_npis=exclude_physician_npis,
+            lab_account_id=lab_account_id,
             request_options=request_options,
         )
         return _response.data
 
     def get_unmatched_result(
         self, raw_result_id: str, *, request_options: typing.Optional[RequestOptions] = None
-    ) -> GetUnmatchedResultResponse:
+    ) -> UnmatchedResult:
         """
         Parameters
         ----------
@@ -2696,7 +3395,7 @@ class LabTestsClient:
 
         Returns
         -------
-        GetUnmatchedResultResponse
+        UnmatchedResult
             Successful Response
 
         Examples
@@ -2720,6 +3419,7 @@ class LabTestsClient:
         user_id: typing.Optional[str] = OMIT,
         order_id: typing.Optional[str] = OMIT,
         note: typing.Optional[str] = OMIT,
+        use_result_demographics: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ClientFacingOrder:
         """
@@ -2732,6 +3432,8 @@ class LabTestsClient:
         order_id : typing.Optional[str]
 
         note : typing.Optional[str]
+
+        use_result_demographics : typing.Optional[bool]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -2753,7 +3455,12 @@ class LabTestsClient:
         )
         """
         _response = self._raw_client.accept_unmatched_result(
-            raw_result_id, user_id=user_id, order_id=order_id, note=note, request_options=request_options
+            raw_result_id,
+            user_id=user_id,
+            order_id=order_id,
+            note=note,
+            use_result_demographics=use_result_demographics,
+            request_options=request_options,
         )
         return _response.data
 
@@ -2797,6 +3504,92 @@ class LabTestsClient:
         """
         _response = self._raw_client.resolve_unmatched_result(
             raw_result_id, action=action, note=note, request_options=request_options
+        )
+        return _response.data
+
+    def list_unmatched_result_updates(
+        self,
+        raw_result_id: str,
+        *,
+        limit: typing.Optional[int] = None,
+        next_cursor: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ListUnmatchedResultUpdatesResponse:
+        """
+        Parameters
+        ----------
+        raw_result_id : str
+
+        limit : typing.Optional[int]
+
+        next_cursor : typing.Optional[str]
+            The cursor for fetching the next page, or `null` to fetch the first page.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListUnmatchedResultUpdatesResponse
+            Successful Response
+
+        Examples
+        --------
+        from junction import Junction
+
+        client = Junction(
+            api_key="YOUR_API_KEY",
+        )
+        client.lab_tests.list_unmatched_result_updates(
+            raw_result_id="raw_result_id",
+            limit=1,
+            next_cursor="next_cursor",
+        )
+        """
+        _response = self._raw_client.list_unmatched_result_updates(
+            raw_result_id, limit=limit, next_cursor=next_cursor, request_options=request_options
+        )
+        return _response.data
+
+    def create_unmatched_result_update(
+        self,
+        raw_result_id: str,
+        *,
+        note: typing.Optional[str] = OMIT,
+        status: typing.Optional[UnmatchedResultUpdateStatus] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> UnmatchedResult:
+        """
+        Parameters
+        ----------
+        raw_result_id : str
+
+        note : typing.Optional[str]
+
+        status : typing.Optional[UnmatchedResultUpdateStatus]
+            ℹ️ This enum is non-exhaustive.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        UnmatchedResult
+            Successful Response
+
+        Examples
+        --------
+        from junction import Junction
+
+        client = Junction(
+            api_key="YOUR_API_KEY",
+        )
+        client.lab_tests.create_unmatched_result_update(
+            raw_result_id="raw_result_id",
+        )
+        """
+        _response = self._raw_client.create_unmatched_result_update(
+            raw_result_id, note=note, status=status, request_options=request_options
         )
         return _response.data
 
@@ -2866,7 +3659,7 @@ class AsyncLabTestsClient:
         Parameters
         ----------
         generation_method : typing.Optional[LabTestGenerationMethodFilter]
-            Filter on whether auto-generated lab tests created by Vital, manually created lab tests, or all lab tests should be returned.
+            Filter on whether auto-generated lab tests created by Junction, manually created lab tests, or all lab tests should be returned.
 
         lab_slug : typing.Optional[str]
             Filter by the slug of the lab for these lab tests.
@@ -3028,6 +3821,7 @@ class AsyncLabTestsClient:
         self,
         lab_test_id: str,
         *,
+        version: typing.Optional[int] = None,
         lab_account_id: typing.Optional[str] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ClientFacingLabTest:
@@ -3037,6 +3831,9 @@ class AsyncLabTestsClient:
         Parameters
         ----------
         lab_test_id : str
+
+        version : typing.Optional[int]
+            Immutable marker-set version. Omit to read the latest version.
 
         lab_account_id : typing.Optional[str]
             The lab account ID. This lab account is used to determine the availability of markers and lab tests.
@@ -3063,6 +3860,7 @@ class AsyncLabTestsClient:
         async def main() -> None:
             await client.lab_tests.get_by_id(
                 lab_test_id="lab_test_id",
+                version=1,
                 lab_account_id="lab_account_id",
             )
 
@@ -3070,7 +3868,7 @@ class AsyncLabTestsClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.get_by_id(
-            lab_test_id, lab_account_id=lab_account_id, request_options=request_options
+            lab_test_id, version=version, lab_account_id=lab_account_id, request_options=request_options
         )
         return _response.data
 
@@ -3080,6 +3878,9 @@ class AsyncLabTestsClient:
         *,
         name: typing.Optional[str] = OMIT,
         active: typing.Optional[bool] = OMIT,
+        lab_account_id: typing.Optional[str] = OMIT,
+        marker_ids: typing.Optional[typing.Sequence[int]] = OMIT,
+        provider_ids: typing.Optional[typing.Sequence[str]] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ClientFacingLabTest:
         """
@@ -3090,6 +3891,14 @@ class AsyncLabTestsClient:
         name : typing.Optional[str]
 
         active : typing.Optional[bool]
+
+        lab_account_id : typing.Optional[str]
+
+        marker_ids : typing.Optional[typing.Sequence[int]]
+            Complete marker membership for the panel. A changed set creates the new default version used by all subsequent orders.
+
+        provider_ids : typing.Optional[typing.Sequence[str]]
+            Complete provider-code membership for the panel. A changed set creates the new default version used by all subsequent orders.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -3119,7 +3928,13 @@ class AsyncLabTestsClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.update_lab_test(
-            lab_test_id, name=name, active=active, request_options=request_options
+            lab_test_id,
+            name=name,
+            active=active,
+            lab_account_id=lab_account_id,
+            marker_ids=marker_ids,
+            provider_ids=provider_ids,
+            request_options=request_options,
         )
         return _response.data
 
@@ -3131,6 +3946,7 @@ class AsyncLabTestsClient:
         name: typing.Optional[str] = None,
         a_la_carte_enabled: typing.Optional[bool] = None,
         include_pricing: typing.Optional[bool] = None,
+        pricing: typing.Optional[typing.Literal["platform"]] = None,
         lab_account_id: typing.Optional[str] = None,
         page: typing.Optional[int] = None,
         size: typing.Optional[int] = None,
@@ -3142,7 +3958,7 @@ class AsyncLabTestsClient:
         Parameters
         ----------
         lab_id : typing.Optional[typing.Union[int, typing.Sequence[int]]]
-            The identifier Vital assigned to a lab partner.
+            The identifier Junction assigned to a lab partner.
 
         lab_slug : typing.Optional[str]
             The slug of the lab for these markers. If both lab_id and lab_slug are provided, lab_slug will be used.
@@ -3153,6 +3969,8 @@ class AsyncLabTestsClient:
         a_la_carte_enabled : typing.Optional[bool]
 
         include_pricing : typing.Optional[bool]
+
+        pricing : typing.Optional[typing.Literal["platform"]]
 
         lab_account_id : typing.Optional[str]
             The lab account ID. This lab account is used to determine the availability of markers and lab tests.
@@ -3201,6 +4019,7 @@ class AsyncLabTestsClient:
             name=name,
             a_la_carte_enabled=a_la_carte_enabled,
             include_pricing=include_pricing,
+            pricing=pricing,
             lab_account_id=lab_account_id,
             page=page,
             size=size,
@@ -3216,6 +4035,7 @@ class AsyncLabTestsClient:
         lab_test_ids: typing.Optional[typing.Sequence[str]] = OMIT,
         add_on: typing.Optional[AddOnOrder] = OMIT,
         lab_account_id: typing.Optional[str] = OMIT,
+        parameters: typing.Optional[OrderSetParameters] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> GetMarkersResponse:
         """
@@ -3230,6 +4050,8 @@ class AsyncLabTestsClient:
         add_on : typing.Optional[AddOnOrder]
 
         lab_account_id : typing.Optional[str]
+
+        parameters : typing.Optional[OrderSetParameters]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -3265,6 +4087,7 @@ class AsyncLabTestsClient:
             lab_test_ids=lab_test_ids,
             add_on=add_on,
             lab_account_id=lab_account_id,
+            parameters=parameters,
             request_options=request_options,
         )
         return _response.data
@@ -3273,6 +4096,7 @@ class AsyncLabTestsClient:
         self,
         lab_test_id: str,
         *,
+        version: typing.Optional[int] = None,
         lab_account_id: typing.Optional[str] = None,
         page: typing.Optional[int] = None,
         size: typing.Optional[int] = None,
@@ -3284,6 +4108,9 @@ class AsyncLabTestsClient:
         Parameters
         ----------
         lab_test_id : str
+
+        version : typing.Optional[int]
+            Immutable marker-set version. Omit to read the latest version.
 
         lab_account_id : typing.Optional[str]
             The lab account ID. This lab account is used to determine the availability of markers and lab tests.
@@ -3314,6 +4141,7 @@ class AsyncLabTestsClient:
         async def main() -> None:
             await client.lab_tests.get_markers_for_lab_test(
                 lab_test_id="lab_test_id",
+                version=1,
                 lab_account_id="lab_account_id",
                 page=1,
                 size=1,
@@ -3323,7 +4151,12 @@ class AsyncLabTestsClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.get_markers_for_lab_test(
-            lab_test_id, lab_account_id=lab_account_id, page=page, size=size, request_options=request_options
+            lab_test_id,
+            version=version,
+            lab_account_id=lab_account_id,
+            page=page,
+            size=size,
+            request_options=request_options,
         )
         return _response.data
 
@@ -3417,6 +4250,140 @@ class AsyncLabTestsClient:
         _response = await self._raw_client.get_labs(request_options=request_options)
         return _response.data
 
+    async def get_version_history(
+        self,
+        lab_test_id: str,
+        *,
+        next_cursor: typing.Optional[str] = None,
+        size: typing.Optional[int] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> GetLabTestVersionHistoryResponse:
+        """
+        List immutable marker-set versions under the established lab-tests resource.
+
+        Parameters
+        ----------
+        lab_test_id : str
+
+        next_cursor : typing.Optional[str]
+
+        size : typing.Optional[int]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetLabTestVersionHistoryResponse
+            Successful Response
+
+        Examples
+        --------
+        import asyncio
+
+        from junction import AsyncJunction
+
+        client = AsyncJunction(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.lab_tests.get_version_history(
+                lab_test_id="lab_test_id",
+                next_cursor="next_cursor",
+                size=1,
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_version_history(
+            lab_test_id, next_cursor=next_cursor, size=size, request_options=request_options
+        )
+        return _response.data
+
+    async def list_promotions(
+        self,
+        *,
+        source_sandbox_lab_test_ids: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> typing.List[LabTestPromotion]:
+        """
+        Parameters
+        ----------
+        source_sandbox_lab_test_ids : typing.Optional[typing.Union[str, typing.Sequence[str]]]
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        typing.List[LabTestPromotion]
+            Successful Response
+
+        Examples
+        --------
+        import asyncio
+
+        from junction import AsyncJunction
+
+        client = AsyncJunction(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.lab_tests.list_promotions(
+                source_sandbox_lab_test_ids=["source_sandbox_lab_test_ids"],
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.list_promotions(
+            source_sandbox_lab_test_ids=source_sandbox_lab_test_ids, request_options=request_options
+        )
+        return _response.data
+
+    async def resolve_org_template_lab_test(
+        self, template_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> ResolveLabTestTemplateResponse:
+        """
+        Parameters
+        ----------
+        template_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ResolveLabTestTemplateResponse
+            Successful Response
+
+        Examples
+        --------
+        import asyncio
+
+        from junction import AsyncJunction
+
+        client = AsyncJunction(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.lab_tests.resolve_org_template_lab_test(
+                template_id="template_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.resolve_org_template_lab_test(template_id, request_options=request_options)
+        return _response.data
+
     async def estimate_order_set_pricing(
         self,
         *,
@@ -3483,7 +4450,9 @@ class AsyncLabTestsClient:
         lab_test_limit: typing.Optional[int] = None,
         next_cursor: typing.Optional[str] = None,
         include_pricing: typing.Optional[bool] = None,
+        pricing: typing.Optional[typing.Literal["platform"]] = None,
         lab_account_id: typing.Optional[str] = None,
+        visibility: typing.Optional[GetPaginatedLabTestsRequestVisibility] = None,
         generation_method: typing.Optional[LabTestGenerationMethodFilter] = None,
         lab_slug: typing.Optional[str] = None,
         collection_method: typing.Optional[LabTestCollectionMethod] = None,
@@ -3507,11 +4476,15 @@ class AsyncLabTestsClient:
 
         include_pricing : typing.Optional[bool]
 
+        pricing : typing.Optional[typing.Literal["platform"]]
+
         lab_account_id : typing.Optional[str]
             The lab account ID. This lab account is used to determine the availability of markers and lab tests.
 
+        visibility : typing.Optional[GetPaginatedLabTestsRequestVisibility]
+
         generation_method : typing.Optional[LabTestGenerationMethodFilter]
-            Filter on whether auto-generated lab tests created by Vital, manually created lab tests, or all lab tests should be returned.
+            Filter on whether auto-generated lab tests created by Junction, manually created lab tests, or all lab tests should be returned.
 
         lab_slug : typing.Optional[str]
             Filter by the slug of the lab for these lab tests.
@@ -3556,6 +4529,7 @@ class AsyncLabTestsClient:
         from junction.lab_tests import (
             GetPaginatedLabTestsRequestOrderDirection,
             GetPaginatedLabTestsRequestOrderKey,
+            GetPaginatedLabTestsRequestVisibility,
         )
 
         client = AsyncJunction(
@@ -3569,6 +4543,7 @@ class AsyncLabTestsClient:
                 next_cursor="next_cursor",
                 include_pricing=True,
                 lab_account_id="lab_account_id",
+                visibility=GetPaginatedLabTestsRequestVisibility.TEAM,
                 generation_method=LabTestGenerationMethodFilter.AUTO,
                 lab_slug="lab_slug",
                 collection_method=LabTestCollectionMethod.TESTKIT,
@@ -3587,7 +4562,9 @@ class AsyncLabTestsClient:
             lab_test_limit=lab_test_limit,
             next_cursor=next_cursor,
             include_pricing=include_pricing,
+            pricing=pricing,
             lab_account_id=lab_account_id,
+            visibility=visibility,
             generation_method=generation_method,
             lab_slug=lab_slug,
             collection_method=collection_method,
@@ -3601,10 +4578,57 @@ class AsyncLabTestsClient:
         )
         return _response.data
 
+    async def get_lab_test_collection_instructions(
+        self, lab_test_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> GetLabTestCollectionInstructionsResponse:
+        """
+        Get the tube count for an at-home phlebotomy lab test.
+
+        Requires enable_approxdraw. Labcorp reuses a saved count or refreshes it with an eligible
+        account. Other labs may also generate and store a collection-instructions PDF.
+
+        Parameters
+        ----------
+        lab_test_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetLabTestCollectionInstructionsResponse
+            Successful Response
+
+        Examples
+        --------
+        import asyncio
+
+        from junction import AsyncJunction
+
+        client = AsyncJunction(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.lab_tests.get_lab_test_collection_instructions(
+                lab_test_id="lab_test_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_lab_test_collection_instructions(
+            lab_test_id, request_options=request_options
+        )
+        return _response.data
+
     async def get_lab_test_collection_instruction_pdf(
         self, lab_test_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.AsyncIterator[bytes]:
         """
+        GET collection instructions for a lab test. Deprecated: use `POST /v3/lab_test/{lab_test_id}/create_collection_instruction_url`.
+
         Parameters
         ----------
         lab_test_id : str
@@ -3642,6 +4666,86 @@ class AsyncLabTestsClient:
             async for _chunk in r.data:
                 yield _chunk
 
+    async def create_lab_test_collection_instruction_url(
+        self, lab_test_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> CreateFileUrlResponse:
+        """
+        Create a short-lived download URL for a lab test's collection instructions PDF.
+
+        Parameters
+        ----------
+        lab_test_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreateFileUrlResponse
+            Successful Response
+
+        Examples
+        --------
+        import asyncio
+
+        from junction import AsyncJunction
+
+        client = AsyncJunction(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.lab_tests.create_lab_test_collection_instruction_url(
+                lab_test_id="lab_test_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.create_lab_test_collection_instruction_url(
+            lab_test_id, request_options=request_options
+        )
+        return _response.data
+
+    async def get_promotion_source(
+        self, lab_test_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> LabTestPromotionSource:
+        """
+        Parameters
+        ----------
+        lab_test_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        LabTestPromotionSource
+            Successful Response
+
+        Examples
+        --------
+        import asyncio
+
+        from junction import AsyncJunction
+
+        client = AsyncJunction(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.lab_tests.get_promotion_source(
+                lab_test_id="lab_test_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_promotion_source(lab_test_id, request_options=request_options)
+        return _response.data
+
     async def get_orders(
         self,
         *,
@@ -3665,6 +4769,9 @@ class AsyncLabTestsClient:
         patient_name: typing.Optional[str] = None,
         shipping_recipient_name: typing.Optional[str] = None,
         order_ids: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
+        lab_ids: typing.Optional[typing.Union[int, typing.Sequence[int]]] = None,
+        lab_account_id: typing.Optional[str] = None,
+        lab_test_ids: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
         order_transaction_id: typing.Optional[str] = None,
         page: typing.Optional[int] = None,
         size: typing.Optional[int] = None,
@@ -3722,6 +4829,15 @@ class AsyncLabTestsClient:
 
         order_ids : typing.Optional[typing.Union[str, typing.Sequence[str]]]
             Filter by order ids.
+
+        lab_ids : typing.Optional[typing.Union[int, typing.Sequence[int]]]
+            Filter by lab partner IDs.
+
+        lab_account_id : typing.Optional[str]
+            Filter by lab account ID.
+
+        lab_test_ids : typing.Optional[typing.Union[str, typing.Sequence[str]]]
+            Filter by lab test IDs.
 
         order_transaction_id : typing.Optional[str]
             Filter by order transaction ID
@@ -3786,6 +4902,9 @@ class AsyncLabTestsClient:
                 patient_name="patient_name",
                 shipping_recipient_name="shipping_recipient_name",
                 order_ids=["order_ids"],
+                lab_ids=[1],
+                lab_account_id="lab_account_id",
+                lab_test_ids=["lab_test_ids"],
                 order_transaction_id="order_transaction_id",
                 page=1,
                 size=1,
@@ -3811,6 +4930,9 @@ class AsyncLabTestsClient:
             patient_name=patient_name,
             shipping_recipient_name=shipping_recipient_name,
             order_ids=order_ids,
+            lab_ids=lab_ids,
+            lab_account_id=lab_account_id,
+            lab_test_ids=lab_test_ids,
             order_transaction_id=order_transaction_id,
             page=page,
             size=size,
@@ -4095,7 +5217,8 @@ class AsyncLabTestsClient:
         self,
         order_id: str,
         *,
-        cancellation_reason_id: str,
+        cancellation_reason: typing.Optional[PhlebotomyAppointmentCancellationReasonCode] = OMIT,
+        cancellation_reason_id: typing.Optional[str] = OMIT,
         notes: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ClientFacingAppointment:
@@ -4107,7 +5230,11 @@ class AsyncLabTestsClient:
         order_id : str
             Your Order ID.
 
-        cancellation_reason_id : str
+        cancellation_reason : typing.Optional[PhlebotomyAppointmentCancellationReasonCode]
+            Why the appointment is being cancelled: a `code` from the order's cancellation reasons. Unrelated to the `cancellation_reason` of a cancelled appointment event, which has its own values. ℹ️ This enum is non-exhaustive.
+
+        cancellation_reason_id : typing.Optional[str]
+            Deprecated. Use `cancellation_reason` instead. Mutually exclusive with `cancellation_reason`.
 
         notes : typing.Optional[str]
 
@@ -4133,14 +5260,17 @@ class AsyncLabTestsClient:
         async def main() -> None:
             await client.lab_tests.cancel_phlebotomy_appointment(
                 order_id="order_id",
-                cancellation_reason_id="cancellation_reason_id",
             )
 
 
         asyncio.run(main())
         """
         _response = await self._raw_client.cancel_phlebotomy_appointment(
-            order_id, cancellation_reason_id=cancellation_reason_id, notes=notes, request_options=request_options
+            order_id,
+            cancellation_reason=cancellation_reason,
+            cancellation_reason_id=cancellation_reason_id,
+            notes=notes,
+            request_options=request_options,
         )
         return _response.data
 
@@ -4148,7 +5278,9 @@ class AsyncLabTestsClient:
         self, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.List[ClientFacingAppointmentCancellationReason]:
         """
-        Get the list of reasons for cancelling an at-home phlebotomy appointment.
+        Get the list of reasons for cancelling an at-home phlebotomy appointment booked with GetLabs.
+
+        Use the order's cancellation reasons instead, which are the ones its appointment accepts.
 
         Parameters
         ----------
@@ -4179,6 +5311,49 @@ class AsyncLabTestsClient:
         """
         _response = await self._raw_client.get_phlebotomy_appointment_cancellation_reason(
             request_options=request_options
+        )
+        return _response.data
+
+    async def get_phlebotomy_cancellation_reasons(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> GetOrderPhlebotomyAppointmentCancellationReasonsResponse:
+        """
+        Get the reasons accepted when cancelling the order's at-home phlebotomy appointment.
+
+        Parameters
+        ----------
+        order_id : str
+            Your Order ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetOrderPhlebotomyAppointmentCancellationReasonsResponse
+            Successful Response
+
+        Examples
+        --------
+        import asyncio
+
+        from junction import AsyncJunction
+
+        client = AsyncJunction(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.lab_tests.get_phlebotomy_cancellation_reasons(
+                order_id="order_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_phlebotomy_cancellation_reasons(
+            order_id, request_options=request_options
         )
         return _response.data
 
@@ -4429,7 +5604,7 @@ class AsyncLabTestsClient:
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.AsyncIterator[bytes]:
         """
-        This endpoint returns the lab results for the order.
+        This endpoint returns the lab results for the order. Deprecated: use `POST /v3/order/{order_id}/create_result_url`.
 
         Parameters
         ----------
@@ -4465,6 +5640,46 @@ class AsyncLabTestsClient:
         async with self._raw_client.get_result_pdf(order_id, request_options=request_options) as r:
             async for _chunk in r.data:
                 yield _chunk
+
+    async def create_result_url(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> CreateFileUrlResponse:
+        """
+        Create a short-lived download URL for the order's result PDF.
+
+        Parameters
+        ----------
+        order_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreateFileUrlResponse
+            Successful Response
+
+        Examples
+        --------
+        import asyncio
+
+        from junction import AsyncJunction
+
+        client = AsyncJunction(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.lab_tests.create_result_url(
+                order_id="order_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.create_result_url(order_id, request_options=request_options)
+        return _response.data
 
     async def get_result_metadata(
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
@@ -4547,6 +5762,49 @@ class AsyncLabTestsClient:
         _response = await self._raw_client.get_result_raw(order_id, request_options=request_options)
         return _response.data
 
+    async def get_clinical_report(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> GetOrderClinicalReportResponse:
+        """
+        Return the current released Labcorp clinical report, including preliminary reports.
+
+        The saved report preserves the lab's specimen, test, observation, and note
+        structure. Lab times retain their source precision and have no inferred timezone.
+
+        Parameters
+        ----------
+        order_id : str
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetOrderClinicalReportResponse
+            Successful Response
+
+        Examples
+        --------
+        import asyncio
+
+        from junction import AsyncJunction
+
+        client = AsyncJunction(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.lab_tests.get_clinical_report(
+                order_id="order_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_clinical_report(order_id, request_options=request_options)
+        return _response.data
+
     async def get_labels_pdf(
         self,
         order_id: str,
@@ -4556,7 +5814,7 @@ class AsyncLabTestsClient:
         request_options: typing.Optional[RequestOptions] = None,
     ) -> typing.AsyncIterator[bytes]:
         """
-        This endpoint returns the printed labels for the order.
+        This endpoint returns the printed labels for the order. Deprecated: use `POST /v3/order/{order_id}/create_labels_url`.
 
         Parameters
         ----------
@@ -4608,6 +5866,67 @@ class AsyncLabTestsClient:
             async for _chunk in r.data:
                 yield _chunk
 
+    async def create_order_labels_url(
+        self,
+        order_id: str,
+        *,
+        collection_date: dt.datetime,
+        number_of_labels: typing.Optional[int] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> CreateFileUrlResponse:
+        """
+        Create a short-lived download URL for the order's printed labels PDF.
+
+        Parameters
+        ----------
+        order_id : str
+
+        collection_date : dt.datetime
+            Collection date
+
+        number_of_labels : typing.Optional[int]
+            Number of labels to generate
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreateFileUrlResponse
+            Successful Response
+
+        Examples
+        --------
+        import asyncio
+        import datetime
+
+        from junction import AsyncJunction
+
+        client = AsyncJunction(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.lab_tests.create_order_labels_url(
+                order_id="order_id",
+                number_of_labels=1,
+                collection_date=datetime.datetime.fromisoformat(
+                    "2024-01-15 09:30:00+00:00",
+                ),
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.create_order_labels_url(
+            order_id,
+            collection_date=collection_date,
+            number_of_labels=number_of_labels,
+            request_options=request_options,
+        )
+        return _response.data
+
     async def get_psc_appointment_availability(
         self,
         *,
@@ -4617,6 +5936,7 @@ class AsyncLabTestsClient:
         zip_code: typing.Optional[str] = None,
         radius: typing.Optional[AllowedRadius] = None,
         allow_stale: typing.Optional[bool] = None,
+        order_id: typing.Optional[str] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> AppointmentAvailabilitySlots:
         """
@@ -4638,7 +5958,10 @@ class AsyncLabTestsClient:
             Radius in which to search in miles
 
         allow_stale : typing.Optional[bool]
-            If true, allows cached availability data to be returned.
+            Defaults to cached availability when supported, otherwise live availability. Set to false to require fresh availability.
+
+        order_id : typing.Optional[str]
+            Order the slots are for. Pass it for paid checkout orders or when searching to reschedule. A live appointment limits availability to its network; otherwise a paid checkout order's quote limits the eligible networks, since booking refuses sites outside them.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -4667,6 +5990,7 @@ class AsyncLabTestsClient:
                 zip_code="zip_code",
                 radius=AllowedRadius.TEN,
                 allow_stale=True,
+                order_id="order_id",
             )
 
 
@@ -4679,6 +6003,7 @@ class AsyncLabTestsClient:
             zip_code=zip_code,
             radius=radius,
             allow_stale=allow_stale,
+            order_id=order_id,
             request_options=request_options,
         )
         return _response.data
@@ -4705,7 +6030,7 @@ class AsyncLabTestsClient:
         booking_key : str
 
         idempotency_key : typing.Optional[str]
-            [!] This feature (Idempotency Key) is under closed beta. Idempotency Key support for booking PSC appointment.
+            Idempotency key for booking a PSC appointment.
 
         idempotency_error : typing.Optional[typing.Literal["no-cache"]]
             If `no-cache`, applies idempotency only to successful outcomes.
@@ -4980,11 +6305,72 @@ class AsyncLabTestsClient:
         _response = await self._raw_client.get_order_tracking(order_id, request_options=request_options)
         return _response.data
 
+    async def get_order_communications(
+        self,
+        order_id: str,
+        *,
+        channel: typing.Optional[OrderCommunicationType] = None,
+        limit: typing.Optional[int] = None,
+        next_cursor: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> GetOrderCommunicationsResponse:
+        """
+        List the email and SMS messages Junction sent for an order, newest first, with each message's latest delivery status.
+
+        Parameters
+        ----------
+        order_id : str
+            Your Order ID.
+
+        channel : typing.Optional[OrderCommunicationType]
+            Return only messages on this channel.
+
+        limit : typing.Optional[int]
+            The maximum number of messages to return.
+
+        next_cursor : typing.Optional[str]
+            The cursor for fetching the next page, or `null` to fetch the first page.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        GetOrderCommunicationsResponse
+            Successful Response
+
+        Examples
+        --------
+        import asyncio
+
+        from junction import AsyncJunction, OrderCommunicationType
+
+        client = AsyncJunction(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.lab_tests.get_order_communications(
+                order_id="order_id",
+                channel=OrderCommunicationType.SMS,
+                limit=1,
+                next_cursor="next_cursor",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.get_order_communications(
+            order_id, channel=channel, limit=limit, next_cursor=next_cursor, request_options=request_options
+        )
+        return _response.data
+
     async def get_order_collection_instruction_pdf(
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.AsyncIterator[bytes]:
         """
-        GET collection instructions for an order
+        GET collection instructions for an order. Deprecated: use `POST /v3/order/{order_id}/create_collection_instruction_url`.
 
         Parameters
         ----------
@@ -5024,11 +6410,54 @@ class AsyncLabTestsClient:
             async for _chunk in r.data:
                 yield _chunk
 
+    async def create_order_collection_instruction_url(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> CreateFileUrlResponse:
+        """
+        Create a short-lived download URL for an order's collection instructions PDF.
+
+        Parameters
+        ----------
+        order_id : str
+            Your Order ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreateFileUrlResponse
+            Successful Response
+
+        Examples
+        --------
+        import asyncio
+
+        from junction import AsyncJunction
+
+        client = AsyncJunction(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.lab_tests.create_order_collection_instruction_url(
+                order_id="order_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.create_order_collection_instruction_url(
+            order_id, request_options=request_options
+        )
+        return _response.data
+
     async def get_order_requistion_pdf(
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.AsyncIterator[bytes]:
         """
-        GET requisition pdf for an order
+        GET requisition pdf for an order. Deprecated: use `POST /v3/order/{order_id}/create_requisition_url`.
 
         Parameters
         ----------
@@ -5066,11 +6495,52 @@ class AsyncLabTestsClient:
             async for _chunk in r.data:
                 yield _chunk
 
+    async def create_order_requisition_url(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> CreateFileUrlResponse:
+        """
+        Create a short-lived download URL for an order's requisition PDF.
+
+        Parameters
+        ----------
+        order_id : str
+            Your Order ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreateFileUrlResponse
+            Successful Response
+
+        Examples
+        --------
+        import asyncio
+
+        from junction import AsyncJunction
+
+        client = AsyncJunction(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.lab_tests.create_order_requisition_url(
+                order_id="order_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.create_order_requisition_url(order_id, request_options=request_options)
+        return _response.data
+
     async def get_order_abn_pdf(
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
     ) -> typing.AsyncIterator[bytes]:
         """
-        GET ABN pdf for an order
+        GET ABN pdf for an order. Deprecated: use `POST /v3/order/{order_id}/create_abn_url`.
 
         Parameters
         ----------
@@ -5107,6 +6577,47 @@ class AsyncLabTestsClient:
         async with self._raw_client.get_order_abn_pdf(order_id, request_options=request_options) as r:
             async for _chunk in r.data:
                 yield _chunk
+
+    async def create_order_abn_url(
+        self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
+    ) -> CreateFileUrlResponse:
+        """
+        Create a short-lived download URL for an order's ABN PDF.
+
+        Parameters
+        ----------
+        order_id : str
+            Your Order ID.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        CreateFileUrlResponse
+            Successful Response
+
+        Examples
+        --------
+        import asyncio
+
+        from junction import AsyncJunction
+
+        client = AsyncJunction(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.lab_tests.create_order_abn_url(
+                order_id="order_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.create_order_abn_url(order_id, request_options=request_options)
+        return _response.data
 
     async def get_order(
         self, order_id: str, *, request_options: typing.Optional[RequestOptions] = None
@@ -5230,6 +6741,7 @@ class AsyncLabTestsClient:
         aoe_answers: typing.Optional[typing.Sequence[AoEAnswer]] = OMIT,
         passthrough: typing.Optional[str] = OMIT,
         clinical_notes: typing.Optional[str] = OMIT,
+        patient_communication_override: typing.Optional[PatientCommunicationOverride] = OMIT,
         lab_account_id: typing.Optional[str] = OMIT,
         creator_member_id: typing.Optional[str] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
@@ -5276,6 +6788,9 @@ class AsyncLabTestsClient:
         passthrough : typing.Optional[str]
 
         clinical_notes : typing.Optional[str]
+
+        patient_communication_override : typing.Optional[PatientCommunicationOverride]
+            Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
 
         lab_account_id : typing.Optional[str]
 
@@ -5347,6 +6862,7 @@ class AsyncLabTestsClient:
             aoe_answers=aoe_answers,
             passthrough=passthrough,
             clinical_notes=clinical_notes,
+            patient_communication_override=patient_communication_override,
             lab_account_id=lab_account_id,
             creator_member_id=creator_member_id,
             request_options=request_options,
@@ -5365,6 +6881,7 @@ class AsyncLabTestsClient:
         sample_id: str,
         physician: typing.Optional[PhysicianCreateRequest] = OMIT,
         lab_account_id: typing.Optional[str] = OMIT,
+        patient_communication_override: typing.Optional[PatientCommunicationOverride] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> PostOrderResponse:
         """
@@ -5389,6 +6906,9 @@ class AsyncLabTestsClient:
         physician : typing.Optional[PhysicianCreateRequest]
 
         lab_account_id : typing.Optional[str]
+
+        patient_communication_override : typing.Optional[PatientCommunicationOverride]
+            Patient communication channels for this order, per category. Categories left out use the team setting. Can't be changed after creation.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -5455,6 +6975,7 @@ class AsyncLabTestsClient:
             sample_id=sample_id,
             physician=physician,
             lab_account_id=lab_account_id,
+            patient_communication_override=patient_communication_override,
             request_options=request_options,
         )
         return _response.data
@@ -5597,6 +7118,54 @@ class AsyncLabTestsClient:
         """
         _response = await self._raw_client.update_on_site_collection_order_draw_completed(
             order_id, request_options=request_options
+        )
+        return _response.data
+
+    async def list_unmatched_result_physicians(
+        self,
+        *,
+        limit: typing.Optional[int] = None,
+        next_cursor: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ListUnmatchedResultPhysiciansResponse:
+        """
+        Parameters
+        ----------
+        limit : typing.Optional[int]
+
+        next_cursor : typing.Optional[str]
+            The cursor for fetching the next page, or `null` to fetch the first page.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListUnmatchedResultPhysiciansResponse
+            Successful Response
+
+        Examples
+        --------
+        import asyncio
+
+        from junction import AsyncJunction
+
+        client = AsyncJunction(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.lab_tests.list_unmatched_result_physicians(
+                limit=1,
+                next_cursor="next_cursor",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.list_unmatched_result_physicians(
+            limit=limit, next_cursor=next_cursor, request_options=request_options
         )
         return _response.data
 
@@ -5765,6 +7334,11 @@ class AsyncLabTestsClient:
         created_at_start: typing.Optional[str] = None,
         created_at_end: typing.Optional[str] = None,
         search_input: typing.Optional[str] = None,
+        critical_only: typing.Optional[bool] = None,
+        physician_npi: typing.Optional[str] = None,
+        physician_npis: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
+        exclude_physician_npis: typing.Optional[typing.Union[str, typing.Sequence[str]]] = None,
+        lab_account_id: typing.Optional[str] = None,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ListUnmatchedResultResponse:
         """
@@ -5782,7 +7356,7 @@ class AsyncLabTestsClient:
             Filter by lab slug (e.g. `labcorp`, `quest`).
 
         status : typing.Optional[MatchReviewStatusFilter]
-            Filter by review status. `pending_customer_review` returns items awaiting your action; `pending_ops_review` returns items you have escalated for review.
+            Filter by review status. `pending_customer_review` returns items awaiting your action; `pending_customer_review:in_progress` returns items your team is working on; `pending_ops_review` returns items you have escalated for review.
 
         created_at_start : typing.Optional[str]
             Filter by result receipt date on or after this date (UTC, inclusive, YYYY-MM-DD).
@@ -5791,7 +7365,22 @@ class AsyncLabTestsClient:
             Filter by result receipt date on or before this date (UTC, inclusive, YYYY-MM-DD).
 
         search_input : typing.Optional[str]
-            Search by patient first name, last name, or date of birth (e.g. `Alice`, `Smith`, or `1990-01-15`).
+            Search by patient first name, last name, or date of birth (e.g. `Alice`, `Smith`, or `1990-01-15`), or by the raw result ID, order ID, or Junction user ID.
+
+        critical_only : typing.Optional[bool]
+            Return only critical unmatched results.
+
+        physician_npi : typing.Optional[str]
+            Filter by the NPI of the ordering physician reported by the lab on the result.
+
+        physician_npis : typing.Optional[typing.Union[str, typing.Sequence[str]]]
+            Filter by several lab-reported ordering physician NPIs; a result matches any of them. Repeat the parameter for each NPI.
+
+        exclude_physician_npis : typing.Optional[typing.Union[str, typing.Sequence[str]]]
+            Exclude results whose lab-reported ordering physician NPI is listed. Repeat the parameter for each NPI. Results without a reported physician are kept.
+
+        lab_account_id : typing.Optional[str]
+            Filter by the lab account reported on the result.
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -5822,6 +7411,11 @@ class AsyncLabTestsClient:
                 created_at_start="created_at_start",
                 created_at_end="created_at_end",
                 search_input="search_input",
+                critical_only=True,
+                physician_npi="physician_npi",
+                physician_npis=["physician_npis"],
+                exclude_physician_npis=["exclude_physician_npis"],
+                lab_account_id="lab_account_id",
             )
 
 
@@ -5836,13 +7430,18 @@ class AsyncLabTestsClient:
             created_at_start=created_at_start,
             created_at_end=created_at_end,
             search_input=search_input,
+            critical_only=critical_only,
+            physician_npi=physician_npi,
+            physician_npis=physician_npis,
+            exclude_physician_npis=exclude_physician_npis,
+            lab_account_id=lab_account_id,
             request_options=request_options,
         )
         return _response.data
 
     async def get_unmatched_result(
         self, raw_result_id: str, *, request_options: typing.Optional[RequestOptions] = None
-    ) -> GetUnmatchedResultResponse:
+    ) -> UnmatchedResult:
         """
         Parameters
         ----------
@@ -5853,7 +7452,7 @@ class AsyncLabTestsClient:
 
         Returns
         -------
-        GetUnmatchedResultResponse
+        UnmatchedResult
             Successful Response
 
         Examples
@@ -5885,6 +7484,7 @@ class AsyncLabTestsClient:
         user_id: typing.Optional[str] = OMIT,
         order_id: typing.Optional[str] = OMIT,
         note: typing.Optional[str] = OMIT,
+        use_result_demographics: typing.Optional[bool] = OMIT,
         request_options: typing.Optional[RequestOptions] = None,
     ) -> ClientFacingOrder:
         """
@@ -5897,6 +7497,8 @@ class AsyncLabTestsClient:
         order_id : typing.Optional[str]
 
         note : typing.Optional[str]
+
+        use_result_demographics : typing.Optional[bool]
 
         request_options : typing.Optional[RequestOptions]
             Request-specific configuration.
@@ -5926,7 +7528,12 @@ class AsyncLabTestsClient:
         asyncio.run(main())
         """
         _response = await self._raw_client.accept_unmatched_result(
-            raw_result_id, user_id=user_id, order_id=order_id, note=note, request_options=request_options
+            raw_result_id,
+            user_id=user_id,
+            order_id=order_id,
+            note=note,
+            use_result_demographics=use_result_demographics,
+            request_options=request_options,
         )
         return _response.data
 
@@ -5978,6 +7585,108 @@ class AsyncLabTestsClient:
         """
         _response = await self._raw_client.resolve_unmatched_result(
             raw_result_id, action=action, note=note, request_options=request_options
+        )
+        return _response.data
+
+    async def list_unmatched_result_updates(
+        self,
+        raw_result_id: str,
+        *,
+        limit: typing.Optional[int] = None,
+        next_cursor: typing.Optional[str] = None,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> ListUnmatchedResultUpdatesResponse:
+        """
+        Parameters
+        ----------
+        raw_result_id : str
+
+        limit : typing.Optional[int]
+
+        next_cursor : typing.Optional[str]
+            The cursor for fetching the next page, or `null` to fetch the first page.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        ListUnmatchedResultUpdatesResponse
+            Successful Response
+
+        Examples
+        --------
+        import asyncio
+
+        from junction import AsyncJunction
+
+        client = AsyncJunction(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.lab_tests.list_unmatched_result_updates(
+                raw_result_id="raw_result_id",
+                limit=1,
+                next_cursor="next_cursor",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.list_unmatched_result_updates(
+            raw_result_id, limit=limit, next_cursor=next_cursor, request_options=request_options
+        )
+        return _response.data
+
+    async def create_unmatched_result_update(
+        self,
+        raw_result_id: str,
+        *,
+        note: typing.Optional[str] = OMIT,
+        status: typing.Optional[UnmatchedResultUpdateStatus] = OMIT,
+        request_options: typing.Optional[RequestOptions] = None,
+    ) -> UnmatchedResult:
+        """
+        Parameters
+        ----------
+        raw_result_id : str
+
+        note : typing.Optional[str]
+
+        status : typing.Optional[UnmatchedResultUpdateStatus]
+            ℹ️ This enum is non-exhaustive.
+
+        request_options : typing.Optional[RequestOptions]
+            Request-specific configuration.
+
+        Returns
+        -------
+        UnmatchedResult
+            Successful Response
+
+        Examples
+        --------
+        import asyncio
+
+        from junction import AsyncJunction
+
+        client = AsyncJunction(
+            api_key="YOUR_API_KEY",
+        )
+
+
+        async def main() -> None:
+            await client.lab_tests.create_unmatched_result_update(
+                raw_result_id="raw_result_id",
+            )
+
+
+        asyncio.run(main())
+        """
+        _response = await self._raw_client.create_unmatched_result_update(
+            raw_result_id, note=note, status=status, request_options=request_options
         )
         return _response.data
 
