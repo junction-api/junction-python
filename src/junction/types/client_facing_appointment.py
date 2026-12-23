@@ -51,6 +51,7 @@ class ClientFacingAppointment(UniversalBaseModel):
     provider_id: str
     external_id: typing.Optional[str] = None
     can_reschedule: bool
+    requires_booked_address: typing.Optional[bool] = None
     appointment_notes: typing.Optional[str] = None
     event_status: AppointmentEventStatus = pydantic.Field()
     """

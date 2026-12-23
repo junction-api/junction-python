@@ -6,6 +6,7 @@ import typing
 import pydantic
 from ..core.pydantic_utilities import IS_PYDANTIC_V2, UniversalBaseModel
 from .checkout_appointment_hold_status import CheckoutAppointmentHoldStatus
+from .checkout_quote_line_item import CheckoutQuoteLineItem
 from .checkout_session_payment_handoff import CheckoutSessionPaymentHandoff
 from .checkout_session_status import CheckoutSessionStatus
 from .checkout_spt_redemption import CheckoutSptRedemption
@@ -37,6 +38,16 @@ class CheckoutSession(UniversalBaseModel):
     payment: typing.Optional[CheckoutSessionPaymentHandoff] = pydantic.Field(default=None)
     """
     Payment handoff returned by authenticated endpoints only while unpaid. Null in row snapshots and webhooks.
+    """
+
+    line_items: typing.List[CheckoutQuoteLineItem] = pydantic.Field()
+    """
+    The quote's lines in display order, adding up to the amount before tax.
+    """
+
+    tax_amount_minor: int = pydantic.Field()
+    """
+    Sales tax charged on top of `line_items`, in cents.
     """
 
     if IS_PYDANTIC_V2:

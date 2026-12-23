@@ -1,3 +1,14 @@
+## 4.0.0 - 2026-12-23
+### Breaking Changes
+* **`CheckoutClient.create_addendum()`**, **`update_addendum()`**, **`submit_addendum()`**, and **`archive_addendum()`** — all four addendum methods have been removed from both sync and async clients; remove all invocations of these methods from your code.
+### Added
+* **`LabTestsClient.get_orders()`** — new optional `sample_id` parameter enables exact, case-insensitive sample ID filtering on both sync and async clients.
+* **`CheckoutSession.line_items`** — ordered list of `CheckoutQuoteLineItem` objects representing the quote's display lines that sum to the pre-tax amount.
+* **`CheckoutSession.tax_amount_minor`** — sales tax in cents charged on top of `line_items`.
+* **`ClientFacingAppointment.requires_booked_address`** — optional boolean indicating whether a booked address is required for the appointment.
+### Changed
+* **`ClientFacingUnassignedOrderChangedData`** — now inherits from `ClientFacingOrder` directly instead of re-declaring order fields inline; the public field surface is unchanged, but `isinstance(obj, ClientFacingOrder)` will now return `True`.
+
 ## 3.0.0 - 2026-12-18
 
 ### Added

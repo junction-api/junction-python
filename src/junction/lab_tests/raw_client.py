@@ -1405,6 +1405,7 @@ class RawLabTestsClient:
         self,
         *,
         search_input: typing.Optional[str] = None,
+        sample_id: typing.Optional[str] = None,
         start_date: typing.Optional[dt.datetime] = None,
         end_date: typing.Optional[dt.datetime] = None,
         updated_start_date: typing.Optional[dt.datetime] = None,
@@ -1438,7 +1439,10 @@ class RawLabTestsClient:
         Parameters
         ----------
         search_input : typing.Optional[str]
-            Search by order id, user id, patient name, shipping dob, or shipping recipient name.
+            Search by order id, user id, exact sample id (case-insensitive), patient name, shipping dob, or shipping recipient name.
+
+        sample_id : typing.Optional[str]
+            Exact, case-insensitive sample ID.
 
         start_date : typing.Optional[dt.datetime]
             Date from in YYYY-MM-DD or ISO formatted date time. If a date is provided without a time, the time will be set to 00:00:00
@@ -1514,6 +1518,7 @@ class RawLabTestsClient:
             method="GET",
             params={
                 "search_input": search_input,
+                "sample_id": sample_id,
                 "start_date": serialize_datetime(start_date) if start_date is not None else None,
                 "end_date": serialize_datetime(end_date) if end_date is not None else None,
                 "updated_start_date": serialize_datetime(updated_start_date)
@@ -6475,6 +6480,7 @@ class AsyncRawLabTestsClient:
         self,
         *,
         search_input: typing.Optional[str] = None,
+        sample_id: typing.Optional[str] = None,
         start_date: typing.Optional[dt.datetime] = None,
         end_date: typing.Optional[dt.datetime] = None,
         updated_start_date: typing.Optional[dt.datetime] = None,
@@ -6508,7 +6514,10 @@ class AsyncRawLabTestsClient:
         Parameters
         ----------
         search_input : typing.Optional[str]
-            Search by order id, user id, patient name, shipping dob, or shipping recipient name.
+            Search by order id, user id, exact sample id (case-insensitive), patient name, shipping dob, or shipping recipient name.
+
+        sample_id : typing.Optional[str]
+            Exact, case-insensitive sample ID.
 
         start_date : typing.Optional[dt.datetime]
             Date from in YYYY-MM-DD or ISO formatted date time. If a date is provided without a time, the time will be set to 00:00:00
@@ -6584,6 +6593,7 @@ class AsyncRawLabTestsClient:
             method="GET",
             params={
                 "search_input": search_input,
+                "sample_id": sample_id,
                 "start_date": serialize_datetime(start_date) if start_date is not None else None,
                 "end_date": serialize_datetime(end_date) if end_date is not None else None,
                 "updated_start_date": serialize_datetime(updated_start_date)
