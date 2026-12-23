@@ -11902,6 +11902,7 @@ client = Junction(
 
 client.lab_tests.get_orders(
     search_input="search_input",
+    sample_id="sample_id",
     start_date=datetime.datetime.fromisoformat("2024-01-15T09:30:00+00:00"),
     end_date=datetime.datetime.fromisoformat("2024-01-15T09:30:00+00:00"),
     updated_start_date=datetime.datetime.fromisoformat("2024-01-15T09:30:00+00:00"),
@@ -11951,7 +11952,15 @@ client.lab_tests.get_orders(
 <dl>
 <dd>
 
-**search_input:** `typing.Optional[str]` — Search by order id, user id, patient name, shipping dob, or shipping recipient name.
+**search_input:** `typing.Optional[str]` — Search by order id, user id, exact sample id (case-insensitive), patient name, shipping dob, or shipping recipient name.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**sample_id:** `typing.Optional[str]` — Exact, case-insensitive sample ID.
     
 </dd>
 </dl>
@@ -14840,6 +14849,7 @@ client = Junction(
 
 client.lab_tests.update_order(
     order_id="order_id",
+    activate_by=None,
 )
 
 ```
@@ -18674,90 +18684,6 @@ client.checkout.list_addenda(
 </dl>
 </details>
 
-<details><summary><code>client.checkout.<a href="src/junction/checkout/client.py">create_addendum</a>(...) -> CheckoutAddendum</code></summary>
-<dl>
-<dd>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from junction import Junction, CheckoutAddendumLineItem, CheckoutAddendumLineItemPublicLineItemCode, CheckoutAddendumCalculationType, TaxLineCategory
-from junction.environment import JunctionEnvironment
-
-client = Junction(
-    api_key="<value>",
-    environment=JunctionEnvironment.PRODUCTION,
-)
-
-client.checkout.create_addendum(
-    description="description",
-    line_items=[
-        CheckoutAddendumLineItem(
-            public_line_item_code=CheckoutAddendumLineItemPublicLineItemCode.ORDER,
-            code="code",
-            description="description",
-            calculation_type=CheckoutAddendumCalculationType.FIXED,
-            tax_category=TaxLineCategory.LAB,
-        )
-    ],
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**description:** `str` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**currency:** `typing.Literal` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**line_items:** `typing.List[CheckoutAddendumLineItem]` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
 <details><summary><code>client.checkout.<a href="src/junction/checkout/client.py">get_addendum</a>(...) -> CheckoutAddendum</code></summary>
 <dl>
 <dd>
@@ -18780,207 +18706,6 @@ client = Junction(
 )
 
 client.checkout.get_addendum(
-    addendum_id="addendum_id",
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**addendum_id:** `str` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.checkout.<a href="src/junction/checkout/client.py">update_addendum</a>(...) -> CheckoutAddendum</code></summary>
-<dl>
-<dd>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from junction import Junction
-from junction.environment import JunctionEnvironment
-
-client = Junction(
-    api_key="<value>",
-    environment=JunctionEnvironment.PRODUCTION,
-)
-
-client.checkout.update_addendum(
-    addendum_id="addendum_id",
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**addendum_id:** `str` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**description:** `typing.Optional[str]` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**currency:** `typing.Optional[typing.Literal]` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**line_items:** `typing.Optional[typing.List[CheckoutAddendumLineItem]]` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.checkout.<a href="src/junction/checkout/client.py">submit_addendum</a>(...) -> CheckoutAddendum</code></summary>
-<dl>
-<dd>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from junction import Junction
-from junction.environment import JunctionEnvironment
-
-client = Junction(
-    api_key="<value>",
-    environment=JunctionEnvironment.PRODUCTION,
-)
-
-client.checkout.submit_addendum(
-    addendum_id="addendum_id",
-)
-
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**addendum_id:** `str` 
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request_options:** `typing.Optional[RequestOptions]` — Request-specific configuration.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.checkout.<a href="src/junction/checkout/client.py">archive_addendum</a>(...) -> CheckoutAddendum</code></summary>
-<dl>
-<dd>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```python
-from junction import Junction
-from junction.environment import JunctionEnvironment
-
-client = Junction(
-    api_key="<value>",
-    environment=JunctionEnvironment.PRODUCTION,
-)
-
-client.checkout.archive_addendum(
     addendum_id="addendum_id",
 )
 

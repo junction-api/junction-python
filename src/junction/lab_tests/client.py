@@ -1067,6 +1067,7 @@ class LabTestsClient:
         self,
         *,
         search_input: typing.Optional[str] = None,
+        sample_id: typing.Optional[str] = None,
         start_date: typing.Optional[dt.datetime] = None,
         end_date: typing.Optional[dt.datetime] = None,
         updated_start_date: typing.Optional[dt.datetime] = None,
@@ -1100,7 +1101,10 @@ class LabTestsClient:
         Parameters
         ----------
         search_input : typing.Optional[str]
-            Search by order id, user id, patient name, shipping dob, or shipping recipient name.
+            Search by order id, user id, exact sample id (case-insensitive), patient name, shipping dob, or shipping recipient name.
+
+        sample_id : typing.Optional[str]
+            Exact, case-insensitive sample ID.
 
         start_date : typing.Optional[dt.datetime]
             Date from in YYYY-MM-DD or ISO formatted date time. If a date is provided without a time, the time will be set to 00:00:00
@@ -1192,6 +1196,7 @@ class LabTestsClient:
         )
         client.lab_tests.get_orders(
             search_input="search_input",
+            sample_id="sample_id",
             start_date=datetime.datetime.fromisoformat(
                 "2024-01-15 09:30:00+00:00",
             ),
@@ -1225,6 +1230,7 @@ class LabTestsClient:
         """
         _response = self._raw_client.get_orders(
             search_input=search_input,
+            sample_id=sample_id,
             start_date=start_date,
             end_date=end_date,
             updated_start_date=updated_start_date,
@@ -4750,6 +4756,7 @@ class AsyncLabTestsClient:
         self,
         *,
         search_input: typing.Optional[str] = None,
+        sample_id: typing.Optional[str] = None,
         start_date: typing.Optional[dt.datetime] = None,
         end_date: typing.Optional[dt.datetime] = None,
         updated_start_date: typing.Optional[dt.datetime] = None,
@@ -4783,7 +4790,10 @@ class AsyncLabTestsClient:
         Parameters
         ----------
         search_input : typing.Optional[str]
-            Search by order id, user id, patient name, shipping dob, or shipping recipient name.
+            Search by order id, user id, exact sample id (case-insensitive), patient name, shipping dob, or shipping recipient name.
+
+        sample_id : typing.Optional[str]
+            Exact, case-insensitive sample ID.
 
         start_date : typing.Optional[dt.datetime]
             Date from in YYYY-MM-DD or ISO formatted date time. If a date is provided without a time, the time will be set to 00:00:00
@@ -4879,6 +4889,7 @@ class AsyncLabTestsClient:
         async def main() -> None:
             await client.lab_tests.get_orders(
                 search_input="search_input",
+                sample_id="sample_id",
                 start_date=datetime.datetime.fromisoformat(
                     "2024-01-15 09:30:00+00:00",
                 ),
@@ -4915,6 +4926,7 @@ class AsyncLabTestsClient:
         """
         _response = await self._raw_client.get_orders(
             search_input=search_input,
+            sample_id=sample_id,
             start_date=start_date,
             end_date=end_date,
             updated_start_date=updated_start_date,
